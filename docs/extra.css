@@ -1,0 +1,15 @@
+/* Palette taken from the logo: fill #CBDCEB, ink #1B2A41 */
+.navbar { border-bottom: 1px solid #b4c9dc; }
+.navbar .navbar-brand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.35rem; color: #1B2A41; }
+.navbar .nav-link { color: #1B2A41; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #000; background: rgba(27, 42, 65, 0.08); border-radius: 4px; }
+h1, h2, h3 { font-weight: 500; }
+h2 { border-bottom: 1px solid #dfe7ef; padding-bottom: 0.25rem; margin-top: 2.2rem; }
+main img { max-width: 100%; height: auto; }
+.template-home img.logo, .page-header img.logo { width: 150px; height: auto; margin-left: 24px; }
+table.table, .table { font-size: 0.92rem; }
+pre, code { font-size: 0.86em; }
+pre { background-color: #f5f8fb; border: 1px solid #e3eaf1; }
+aside h2, aside h3 { border-bottom: none; }
+blockquote { border-left: 3px solid #CBDCEB; color: #33415a; }
+footer { border-top: 1px solid #dfe7ef; }

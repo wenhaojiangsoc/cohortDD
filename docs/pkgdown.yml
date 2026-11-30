@@ -1,0 +1,14 @@
+pandoc: '3.9'
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/bandwidth: bandwidth.html
+  cohortDD: cohortDD.html
+  articles/estimator: estimator.html
+  articles/groups: groups.html
+  articles/tests: tests.html
+  articles/visualization: visualization.html
+last_built: 2026-11-30T22:06Z
+urls:
+  reference: https://wenhaojiangsoc.github.io/cohortDD/reference
+  article: https://wenhaojiangsoc.github.io/cohortDD/articles

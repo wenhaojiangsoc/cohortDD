@@ -1,0 +1,159 @@
+---
+title: "Get started with cohortDD"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with cohortDD}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+options(width = 100, digits = 3)
+```
+
+This article walks through one complete analysis, from the raw surveys to a plot of the effect by age.
+The example is the gay-rights controversy of 1992-93 and its effect on attitudes toward same-sex relations in the General Social Survey.
+
+## The design in one paragraph
+
+A period shock is an event with a date, and it reaches everyone alive at that date.
+Because nobody is unexposed after the shock, a comparison of people within the same survey cannot identify its effect.
+The cohort discontinuity design (CDD) instead holds age fixed and compares birth cohorts.
+Fix an age, say 30.
+The respondents aged 30 in the first survey after the shock belong to one cohort, and the respondents aged 30 in each earlier survey belong to earlier cohorts who reached that age before the shock.
+The outcomes of those earlier cohorts trace a cohort trend at age 30.
+The design extrapolates that trend to the exposed cohort and takes the difference between what the exposed cohort reports and what the trend predicts.
+
+The notation used throughout the site is the following.
+
+| Symbol | Meaning |
+|---|---|
+| $t_0$ | Onset of the shock. |
+| $k$ | Years since onset at which the exposed cohort is observed. The exposed survey is taken in year $t_0 + k$. |
+| $c$ | Birth cohort. A respondent aged $a$ in the exposed survey belongs to cohort $c = t_0 + k - a$. |
+| $\Delta_c(k)$ | Effect of the shock on cohort $c$, $k$ years since onset. This is the estimand. |
+| $u$ | Survey year minus the year of the exposed survey. It is negative for pre-shock surveys. At a fixed age it is also the birth-year distance from the target cohort. |
+| $m(u)$ | Cohort trend at the fixed age: the mean outcome, without the shock, of the cohort born $u$ years from the target cohort. |
+| $m(0)$ | The counterfactual: the mean outcome the target cohort would have had without the shock. |
+
+The estimate is the observed mean of the exposed cohort minus an estimate of $m(0)$ obtained by extrapolating $m(u)$ from the pre-shock surveys.
+
+## The data
+
+`gss_culture` is an extract of the cumulative General Social Survey with one row per respondent.
+The design needs three columns, which are the survey year, the age of the respondent, and a survey weight.
+Their default names are `year`, `age`, and `weight`, and the arguments `year`, `age`, and `weight` of `cdd()` accept other names.
+
+```{r data}
+library(cohortDD)
+data(gss_culture)
+
+gss_culture[1:5, c("year", "age", "sex", "race", "educ", "weight", "homosex")]
+```
+
+The outcome is `homosex`, the item on sexual relations between two adults of the same sex.
+It has four answers, from 1 ("always wrong") to 4 ("not wrong at all").
+The item was not asked in every survey, and `cdd()` drops respondents with a missing outcome before it counts surveys.
+
+```{r surveys}
+with(subset(gss_culture, !is.na(homosex) & year <= 1998), table(year))
+```
+
+The shock onset is $t_0 = 1992$.
+The first exposed survey is 1993, so $k = 1$.
+The pre-shock surveys are those taken before 1992.
+
+## Look at the aggregate series first
+
+`plot_design()` draws the design for all ages pooled, which is a useful first check that the pre-shock trend is close to a line.
+
+```{r design, fig.alt = "Share answering always wrong by survey year, with the local-linear fit through 1987 to 1991 extrapolated to 1993."}
+plot_design(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
+            lo = 20, hi = 70, from = 1985, level = 1, scale = 100) +
+  ggplot2::labs(y = "Share answering \"always wrong\" (percent)")
+```
+
+Filled points are survey means of the share answering "always wrong" among respondents aged 20 to 70.
+The shaded region marks the five pre-shock surveys used in the fit, 1987 to 1991.
+The solid line is the local-linear fit through those surveys and the dotted segment is its extrapolation to 1993.
+The grey point is the extrapolated counterfactual, the open points are the observed means after the shock, and the arrow is the gap between the observed 1993 mean and the counterfactual.
+
+## Estimate the effect by age
+
+`cdd()` repeats this comparison at each target age.
+
+```{r fit}
+fit <- cdd(gss_culture, outcome = "homosex",
+           onset = 1992,       # shock onset t0
+           wave  = 1993,       # exposed survey
+           H     = 5,          # number of pre-shock surveys
+           b     = 5,          # age half-width: pool ages a - 5 to a + 5
+           order = 1,          # 1 = local-linear fit, 0 = kernel mean
+           ages  = 20:70,      # target ages in the exposed survey
+           levels = 1,         # outcome level: 1 = "always wrong"
+           controls = c("factor(race)", "factor(sex)", "educ"),
+           reweight = c("factor(race)", "factor(sex)"))
+```
+
+The arguments have the following roles.
+
+* `onset` and `wave` give $t_0$ and the year of the exposed survey. Surveys taken before `onset` are pre-shock surveys.
+* `H` is the number of pre-shock surveys used, counted back from the most recent one. Here these are the surveys of 1987, 1988, 1989, 1990, and 1991.
+* `b` is the age half-width. For target age 30 and `b = 5` the estimate uses respondents aged 25 to 35 in every survey. A wider band lowers the variance and averages the effect over more cohorts.
+* `order` selects the extrapolant. `order = 1` is the local-linear fit, a weighted regression line through the pre-shock surveys evaluated at the exposed survey. `order = 0` is the kernel mean, a weighted average of the pre-shock surveys.
+* `levels` selects levels of a categorical outcome. Each level is analysed as a 0/1 indicator, so the effect is a change in the probability of that answer. Leaving `levels` at its default estimates every level. Set `continuous = TRUE` for a numeric outcome.
+* `controls` lists covariates that enter the fit additively. The counterfactual is then evaluated at the covariate values of the exposed respondents.
+* `reweight` lists time-invariant covariates used to hold the composition of each cohort fixed across surveys by inverse-probability weighting.
+
+## Read the output
+
+The result is a data frame with one row per target age and outcome level.
+
+```{r output}
+fit
+```
+
+The header repeats the settings.
+The columns are these.
+
+| Column | Meaning |
+|---|---|
+| `age`, `cohort` | Target age in the exposed survey and the birth cohort, `wave - age`. |
+| `ate` | Estimated effect $\hat\Delta_c(k)$. For a categorical outcome it is on the probability scale, so `-0.15` is a fall of 15 percentage points. |
+| `se` | Standard error. It combines the sampling variance of the exposed mean and the variance of the extrapolated counterfactual. |
+| `lower`, `higher` | 95 percent confidence interval, `ate` plus or minus 1.96 `se`. |
+| `bb` | Bias factor $B$. Multiplying it by a bound $M$ on the curvature of the cohort trend gives the largest possible bias of the local-linear fit. |
+| `curv` | A rule-of-thumb value of $M$ estimated from the pre-shock surveys. |
+| `n1` | Number of exposed respondents in the age band. |
+
+Further columns are stored and can be reached after converting to a plain data frame, for example `as.data.frame(fit)$honest_lower`.
+The article on [the estimator and its inference](estimator.html) explains each of them.
+
+`summary()` condenses the profile.
+
+```{r summary}
+summary(fit)
+```
+
+`mean_ate` is the average effect across the target ages and `share_signif` is the share of ages whose confidence interval excludes zero.
+
+## Plot the age profile
+
+```{r profile, fig.alt = "Estimated effect by age in 1993 with the confidence interval and the bias-aware interval."}
+plot_profile(fit, level = "1", scale = 100, ylab = "Effect (percentage points)")
+```
+
+The line is the estimated effect at each age in 1993, in percentage points.
+The dark band is the 95 percent confidence interval.
+The light band is the bias-aware interval, which widens the confidence interval by $M \times B$ on each side to allow for curvature in the cohort trend.
+In this example the share answering "always wrong" fell among cohorts younger than about 60 in 1993, and the estimates for older cohorts are close to zero.
+Neighbouring ages share most of their respondents because the age bands overlap, so the profile should be read as a smooth curve and not as 51 independent estimates.
+
+## Next steps
+
+* [The estimator and its inference](estimator.html) explains the weights, the bias factor, the standard error, and the two intervals.
+* [Choosing the extrapolant and the window](bandwidth.html) shows how to choose between the kernel mean and the local-linear fit and how many pre-shock surveys to use.
+* [Tests and falsification](tests.html) covers placebo shocks, the permutation test, negative-control outcomes, and covariate checks.
+* [Visualization](visualization.html) shows every plotting function.
+* [Groups, trajectories and population averages](groups.html) summarizes the profile by age group and follows cohorts across later surveys.

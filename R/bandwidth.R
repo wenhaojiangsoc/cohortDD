@@ -1,0 +1,211 @@
+#' Estimated risk and bandwidth selection for the two extrapolants
+#'
+#' For each number of pre-shock waves `H` in `grid` and each polynomial order,
+#' runs [cdd()] and evaluates the estimated mean squared error of the effect at
+#' each target age. For the local-linear extrapolant (order 1) the bias term is
+#' the exact worst-case bias over the curvature class, `(M * B_ell)^2`, so the
+#' minimizer is the minimax-MSE window. For the kernel-weighted mean (order 0)
+#' the leading bias is `beta * ubar_ell`, proportional to the slope of the cohort
+#' trend, which the smoothness class does not bound; it is therefore estimated
+#' by plugging in a pilot slope, the slope at the target wave of the global
+#' quadratic fitted to all pre-shock waves (the same fit that supplies `M`), and
+#' the worst-case remainder `M * B_ell` is added. Taking the slope at the target
+#' rather than over the window matters when the trend is curved, since the
+#' window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
+#' variance of the effect in both cases.
+#'
+#' @inheritParams cdd
+#' @param grid Integer vector of candidate `H` values.
+#' @param orders Which extrapolants to evaluate, a subset of `c(0, 1)`.
+#' @param M Curvature bound. `NULL` uses the rule-of-thumb curvature estimated
+#'   at each age (a global quadratic over all pre-shock waves), which does not
+#'   depend on `H`.
+#' @param pilot_H The window of the pilot local-linear fit whose curvature
+#'   estimate is used; defaults to `max(grid)`. (The pilot slope comes from the
+#'   global quadratic and does not depend on it.)
+#' @param ... Further arguments passed to [cdd()] (`b`, `ages`, `kernel`,
+#'   `controls`, `reweight`, `continuous`, `levels`, `year`, `age`, `weight`).
+#'
+#' @return A list of class `cdd_bandwidth` with elements `risk` (one row per
+#'   `H`, order, level, and age with `bias2`, `var`, `risk`), `summary`
+#'   (risk averaged over ages, per `H`, order, level), and `selected` (per order
+#'   and level, the `H` minimizing average risk, and the order with the smaller
+#'   minimized risk flagged by `best`).
+#' @examples
+#' data(gss_culture)
+#' bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
+#'                     grid = 3:6, ages = c(30, 50), b = 5, levels = 1)
+#' bw$selected
+#' @export
+cdd_bandwidth <- function(data, outcome, onset, wave, grid = 3:8, orders = c(0, 1),
+                          M = NULL, pilot_H = NULL, ...) {
+  if (is.null(pilot_H)) pilot_H <- max(grid)
+  ## the pilot fit supplies the slope and curvature; step down if fewer pre-shock surveys carry the outcome than max(grid)
+  pilot <- NULL
+  for (hp in seq(pilot_H, 2)) {
+    pilot <- try(cdd(data, outcome, onset, wave, H = hp, order = 1, permutation = FALSE, ...), silent = TRUE)
+    if (!inherits(pilot, "try-error")) { pilot_H <- hp; break }
+  }
+  if (is.null(pilot) || inherits(pilot, "try-error")) stop("no feasible pilot fit: fewer than two pre-shock surveys carry the outcome")
+  pil <- as.data.frame(pilot)[, c("age", "level", "slope_q", "curv")]
+  names(pil)[3:4] <- c("slope_pilot", "curv_pilot")
+  rows <- list()
+  for (H in grid) for (p in orders) {
+    f <- try(cdd(data, outcome, onset, wave, H = H, order = p, permutation = FALSE, ...), silent = TRUE)
+    if (inherits(f, "try-error")) next
+    x <- merge(as.data.frame(f), pil, by = c("age", "level"), all.x = TRUE)
+    Mi <- if (is.null(M)) x$curv_pilot else M
+    bias <- if (p == 1) Mi * x$bb else abs(x$slope_pilot * x$ubar) + Mi * x$bb
+    rows[[length(rows) + 1]] <- data.frame(H = H, order = p, level = x$level, age = x$age,
+                                           bias = bias, bias2 = bias^2, var = x$se^2, risk = bias^2 + x$se^2,
+                                           bb = x$bb, ubar = x$ubar, sum_l2 = x$sum_l2, n0 = x$n0, stringsAsFactors = FALSE)
+  }
+  risk <- do.call(rbind, rows)
+  agg <- stats::aggregate(cbind(bias2, var, risk) ~ H + order + level, data = risk, FUN = mean, na.rm = TRUE)
+  agg <- agg[order(agg$level, agg$order, agg$H), ]
+  sel <- do.call(rbind, lapply(split(agg, list(agg$order, agg$level), drop = TRUE), function(s) s[which.min(s$risk), ]))
+  sel$best <- FALSE
+  for (l in unique(sel$level)) { i <- which(sel$level == l); sel$best[i[which.min(sel$risk[i])]] <- TRUE }
+  rownames(sel) <- NULL
+  structure(list(risk = risk, summary = agg, selected = sel, pilot_H = pilot_H, M = M,
+                 settings = attr(pilot, "settings")), class = "cdd_bandwidth")
+}
+
+#' @export
+print.cdd_bandwidth <- function(x, ...) {
+  cat("Estimated mean squared error by number of pre-shock surveys H (averaged over ages; column `risk`)\n")
+  cat("  local-linear fit (order 1): worst-case curvature bias (M B)^2 + variance\n")
+  cat("  kernel mean (order 0): (|slope| |ubar| + M B)^2 + variance; slope = slope at the target of a quadratic fitted to the pre-shock series\n")
+  print(x$summary, digits = 4, row.names = FALSE)
+  cat("\nSelected:\n"); print(x$selected, digits = 4, row.names = FALSE)
+  invisible(x)
+}
+
+#' Closed-form mean squared error and optimal window in the evenly spread design
+#'
+#' Evaluates the mean squared error of the two extrapolants in the evenly
+#' spread design of the paper: errors with common variance `sigma2`, equal
+#' weights, and `rho` comparison respondents per year spread evenly over a
+#' window of `h` years that ends `k` years before the exposed survey. For the
+#' kernel mean the bias is `beta (k + h/2)` plus a curvature term of at most
+#' `M ((k + h/2)^2 + h^2/12)/2`, and the variance is `sigma2/(rho h)`. For the
+#' local-linear fit the worst-case bias is `M (k^2/2 + k h/2 + h^2/12)` and the
+#' variance is `sigma2 (4/h + 12 k/h^2 + 12 k^2/h^3)/rho`. The variance of the
+#' exposed mean is the same for both and is left out.
+#'
+#' The optimal windows solve the first-order conditions
+#' `h^4 (h^2 + 6 k h + 6 k^2) = 144 sigma2 (h + 3k)/(rho M^2)` (local-linear
+#' fit, worst case) and `h^2 (h + 2k) = 2 sigma2/(rho beta^2)` (kernel mean,
+#' linear trend). At `k = 0` these give `(144 sigma2/(rho M^2))^(1/5)` and
+#' `(2 sigma2/(rho beta^2))^(1/3)`.
+#'
+#' @param h Vector of window lengths (years).
+#' @param k Extrapolation distance (years).
+#' @param beta Slope of the cohort trend at the target.
+#' @param M Curvature bound.
+#' @param sigma2 Error variance.
+#' @param rho Comparison respondents per year in the window.
+#' @return A data frame with `h`, the two mean squared errors (`risk0`,
+#'   `risk1`), and their components. The attribute `"h_star"` holds the
+#'   minimizing `h` for each order over the grid supplied; the attribute
+#'   `"h_foc"` holds the solutions of the two first-order conditions (`NA`
+#'   when `beta = 0` or `M = 0`, where the optimal window is unbounded).
+#' @examples
+#' r <- cdd_risk_ideal(h = seq(2, 20, by = 0.5), k = 2, beta = 0.01, M = 0.002, sigma2 = 0.2, rho = 50)
+#' attr(r, "h_star")
+#' attr(r, "h_foc")
+#' @export
+cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
+  bias0 <- abs(beta) * (k + h / 2) + M * ((k + h / 2)^2 + h^2 / 12) / 2
+  var0 <- sigma2 / (rho * h)
+  bias1 <- M * (k^2 / 2 + k * h / 2 + h^2 / 12)
+  var1 <- sigma2 * (4 / h + 12 * k / h^2 + 12 * k^2 / h^3) / rho
+  out <- data.frame(h = h, bias0 = bias0, var0 = var0, risk0 = bias0^2 + var0,
+                    bias1 = bias1, var1 = var1, risk1 = bias1^2 + var1)
+  attr(out, "h_star") <- c(order0 = h[which.min(out$risk0)], order1 = h[which.min(out$risk1)])
+  foc <- function(f) tryCatch(stats::uniroot(f, c(1e-8, 1e6), tol = 1e-10)$root, error = function(e) NA_real_)
+  h0 <- if (beta == 0) NA_real_ else foc(function(x) x^2 * (x + 2 * k) - 2 * sigma2 / (rho * beta^2))
+  h1 <- if (M == 0) NA_real_ else foc(function(x) x^4 * (x^2 + 6 * k * x + 6 * k^2) - 144 * sigma2 * (x + 3 * k) / (rho * M^2))
+  attr(out, "h_foc") <- c(order0 = h0, order1 = h1)
+  out
+}
+
+#' Cross-validation over the number of pre-shock waves
+#'
+#' Two criteria. `"forward"` holds out the last `gap` pre-shock waves, fits on
+#' the `H` waves that precede them, and records the squared extrapolation error
+#' at the held-out wave; it targets the design's own risk, extrapolation `gap`
+#' waves ahead, and is computed for every feasible holdout position. `"loo"`
+#' leaves one wave inside the window out at a time and predicts it from the
+#' others (interpolation), as in the earlier applications.
+#'
+#' @inheritParams cdd
+#' @param grid Candidate `H` values.
+#' @param type `"forward"` or `"loo"`.
+#' @param gap For `"forward"`, number of waves held out between the training
+#'   window and the predicted wave (1 = predict the next wave).
+#' @param max_pre For `"forward"`, use only the `max_pre` most recent pre-shock
+#'   waves as training and holdout material (default `2 * max(grid)`), so that
+#'   the criterion describes extrapolation in the period near the shock rather
+#'   than over the whole history of the survey. `Inf` uses every pre-shock wave.
+#' @param ... Further arguments passed to [cdd()] for `"forward"`.
+#' @return A data frame with `H`, `type`, `level`, `age`, the held-out wave
+#'   (`forward`) and the mean squared prediction error `mse`; the attribute
+#'   `"summary"` averages over ages and holdouts.
+#' @examples
+#' data(gss_culture)
+#' cv <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 3:5, type = "forward",
+#'              ages = c(30, 50), b = 5, levels = 1)
+#' attr(cv, "summary")
+#' @export
+cdd_cv <- function(data, outcome, onset, grid = 3:8, type = c("forward", "loo"), gap = 1, max_pre = 2 * max(grid),
+                   b = 5, ages = 20:70, order = 1, kernel = "triangular", controls = NULL,
+                   continuous = FALSE, levels = NULL, year = "year", age = "age", weight = "weight", ...) {
+  type <- match.arg(type)
+  d <- prep_data(data, outcome, year, age, weight, term_vars(controls))
+  pre <- sort(unique(d$.yr[d$.yr < onset]))
+  if (type == "forward" && is.finite(max_pre) && length(pre) > max_pre) pre <- utils::tail(pre, max_pre)
+  rows <- list()
+  if (type == "forward") {
+    for (H in grid) {
+      for (j in seq_along(pre)) {
+        if (j - gap < H) next
+        train_end <- pre[j - gap]
+        f <- try(cdd(d, outcome, onset = train_end + 1e-6, wave = pre[j], H = H, b = b, ages = ages, order = order,
+                     kernel = kernel, controls = controls, continuous = continuous, levels = levels,
+                     year = ".yr", age = ".age", weight = ".w", ...), silent = TRUE)
+        if (inherits(f, "try-error")) next
+        rows[[length(rows) + 1]] <- data.frame(H = H, type = type, level = f$level, age = f$age, holdout = pre[j],
+                                               k = pre[j] - train_end, mse = f$ate^2, stringsAsFactors = FALSE)
+      }
+    }
+  } else {
+    waves <- rev(pre)
+    lv <- if (continuous) "y" else { al <- sort(unique(d[[outcome]])); if (is.null(levels)) al else intersect(levels, al) }
+    for (H in grid) {
+      if (length(waves) < H) next
+      use <- waves[seq_len(H)]
+      for (a in ages) {
+        band <- d[d$.age >= a - b & d$.age <= a + b & d$.yr %in% use, ]
+        for (l in lv) {
+          sse <- 0; nn <- 0
+          for (w in use) {
+            tr <- band[band$.yr != w, ]; te <- band[band$.yr == w, ]
+            tr$.y <- if (continuous) tr[[outcome]] else as.numeric(tr[[outcome]] == l)
+            te$.y <- if (continuous) te[[outcome]] else as.numeric(te[[outcome]] == l)
+            tr$.u <- tr$.yr; te$.u <- te$.yr
+            m <- suppressWarnings(stats::lm(rhs_formula(".y", c(".u", controls)), data = tr, weights = tr$.w))
+            pr <- tryCatch(stats::predict(m, te), error = function(e) rep(NA_real_, nrow(te)))  # unseen covariate level: skip
+            ok <- !is.na(pr) & !is.na(te$.y)
+            sse <- sse + sum((te$.y[ok] - pr[ok])^2); nn <- nn + sum(ok)
+          }
+          rows[[length(rows) + 1]] <- data.frame(H = H, type = type, level = as.character(l), age = a, holdout = NA,
+                                                 k = NA, mse = sse / nn, stringsAsFactors = FALSE)
+        }
+      }
+    }
+  }
+  out <- do.call(rbind, rows)
+  attr(out, "summary") <- stats::aggregate(mse ~ H + type + level, data = out[!is.na(out$mse), ], FUN = mean)
+  out
+}

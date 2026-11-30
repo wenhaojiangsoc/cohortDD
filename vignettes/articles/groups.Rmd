@@ -1,0 +1,182 @@
+---
+title: "Groups, trajectories and population averages"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 100, digits = 3)
+```
+
+The single-year profile from `cdd()` has one estimate per age, each with a wide interval.
+Three wrappers summarize the same design at a coarser level.
+
+* `cdd_groups()` estimates the effect for age groups, either by age in the exposed survey or by age at onset.
+* `cdd_popavg()` estimates one effect for the whole age range.
+* `cdd_design()` runs all of these, with placebo dates, in one call.
+
+```{r load}
+library(cohortDD)
+library(ggplot2)
+data(gss_culture)
+
+ctl <- c("factor(race)", "factor(sex)", "educ")
+```
+
+The running example is the 1992-93 shock, outcome `homosex`, level 1 ("always wrong"), onset $t_0 = 1992$, first exposed survey 1993.
+
+## How a group estimate is computed
+
+A group estimate is one call to `cdd()` in which the target age is the midpoint of the group and the age half-width is half the width of the group.
+The group aged 30 to 44 has midpoint 37 and half-width 7, so all respondents aged 30 to 44 enter one comparison.
+The estimate is the effect averaged over the cohorts in the group, weighted by their numbers in the exposed survey.
+
+Groups are described by a data frame with the columns `label`, `mid`, and `hw`.
+The default has four groups.
+
+```{r groups-default}
+data.frame(label = c("20-30", "30-44", "45-59", "60-74"),
+           mid   = c(25, 37, 52, 67),
+           hw    = c(5, 7, 7, 7))
+```
+
+Because each group sets its own age band, `cdd_groups()` and `cdd_popavg()` ignore the arguments `b` and `ages`.
+All other arguments of `cdd()`, such as `H`, `order`, `levels`, `controls`, and `reweight`, are passed through.
+
+## Age groups in one exposed survey
+
+With `align = "interview"`, groups are defined by age in the exposed survey.
+This is the grouped version of the age profile.
+
+```{r interview}
+g93 <- cdd_groups(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
+                  order = 1, levels = 1, align = "interview", controls = ctl)
+g93[, c("group", "wave", "age", "cohort", "ate", "se", "lower", "higher", "n1")]
+```
+
+Each row is one group.
+`age` is the midpoint age, `cohort` is the birth year of the midpoint, and the remaining columns are as in the output of `cdd()`.
+
+The groups can be overlaid on the single-year profile.
+
+```{r interview-plot, fig.alt = "Single-year age profile with the four age-group estimates overlaid."}
+fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+           order = 1, ages = 20:70, levels = 1, controls = ctl)
+plot_profile(fit, level = "1", groups = g93, scale = 100,
+             ylab = "Effect (percentage points)")
+```
+
+### Custom groups
+
+Pass a data frame to `groups` to use other age ranges.
+The example uses ten-year groups.
+
+```{r custom}
+decades <- data.frame(label = c("20-29", "30-39", "40-49", "50-59", "60-69"),
+                      mid   = c(24.5, 34.5, 44.5, 54.5, 64.5),
+                      hw    = 4.5)
+g_dec <- cdd_groups(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
+                    order = 1, levels = 1, align = "interview", controls = ctl,
+                    groups = decades)
+g_dec[, c("group", "ate", "se", "n1")]
+```
+
+## Following cohorts across surveys
+
+A group defined by age in the exposed survey contains different people in each survey: the respondents aged 20 to 30 in 1998 are not the cohorts who were 20 to 30 in 1993.
+To follow the same cohorts, define the groups by age at onset.
+With `align = "onset"` the labels refer to age at $t_0$, and the target age is advanced by $k$ years in the survey taken $k$ years since onset.
+
+```{r onset}
+traj <- cdd_groups(gss_culture, "homosex", onset = 1992,
+                   waves = c(1993, 1994, 1996, 1998), H = 5, order = 1,
+                   levels = 1, align = "onset", controls = ctl)
+traj[, c("group", "wave", "k", "age", "cohort", "ate", "se")]
+```
+
+The column `cohort` is constant within a group, which confirms that the same birth cohorts are followed, and `age` rises with `k`.
+The sequence of estimates for one group is the trajectory $\hat\Delta_c(k)$ of that group over $k$.
+
+In every row the counterfactual comes from the same pre-shock surveys, 1987 to 1991.
+What changes with `wave` is the distance of the extrapolation.
+The standard error and the bias factor grow with that distance.
+
+```{r onset-bias}
+subset(traj, group == "20-30", select = c(wave, k, ate, se, bb))
+```
+
+`plot_dynamics()` draws the trajectories.
+
+```{r dynamics, fig.alt = "Trajectories of the effect by years since onset for four cohort groups."}
+plot_dynamics(traj, level = "1", focal = "20-30", scale = 100,
+              ylab = "Effect (percentage points)")
+```
+
+The black line with confidence bars is the group named in `focal` and the grey lines are the other groups.
+A trajectory that moves further from zero as $k$ grows indicates a response that continued after the shock, and a flat trajectory indicates a shift that was retained without further change.
+The wide bars at large $k$ are a reminder that long extrapolations are less certain, and a trajectory should be read together with the placebo checks in [Tests and falsification](tests.html).
+
+## Population average
+
+`cdd_popavg()` pools all respondents aged `lo` to `hi` into one estimate per exposed survey.
+It is the number to report when a single summary of the shock is needed, and it is the natural statistic for placebo comparisons across dates.
+
+```{r popavg}
+pa <- cdd_popavg(gss_culture, "homosex", onset = 1992,
+                 waves = c(1993, 1994, 1996, 1998), lo = 20, hi = 70,
+                 H = 5, order = 1, levels = 1, controls = ctl)
+pa[, c("group", "wave", "k", "ate", "se", "lower", "higher", "honest_lower", "honest_higher")]
+```
+
+The population average is defined by age in the exposed survey, so the cohorts it covers shift by $k$ years from one survey to the next.
+It has the smallest standard error of all the summaries because it uses every respondent in the age range.
+Its bias-aware interval is often not much narrower than that of a group, because pooling ages does not reduce the bias factor, which depends on the spacing of the surveys.
+
+## Everything in one call: `cdd_design()`
+
+`cdd_design()` runs the population average, the single-year profile, the age groups, the cohort groups, and the placebo versions for one outcome, and returns one data frame.
+
+```{r design}
+des <- cdd_design(gss_culture, "homosex", onset = 1992,
+                  waves = c(1993, 1994, 1996),
+                  placebos = list(c(1991, 1991)),
+                  ages = seq(20, 70, by = 5), b = 5,
+                  H = 5, order = 1, levels = 1, controls = ctl)
+with(des, table(type, wave))
+```
+
+The column `type` identifies the rows.
+
+| `type` | Content | Produced by |
+|---|---|---|
+| `popavg` | Population-average effect per exposed survey | `cdd_popavg()` |
+| `main` | Single-year age profile per exposed survey | `cdd()` with `ages` and `b` |
+| `group` | Age groups by age in the exposed survey | `cdd_groups(align = "interview")` |
+| `cgroup` | Cohort groups by age at onset | `cdd_groups(align = "onset")` |
+| `placebo_popavg`, `placebo`, `placebo_cgroup` | The same quantities at each placebo date | the same functions with the placebo onset |
+
+Each placebo date is a pair `c(onset, wave)`, as in `cdd_placebo()`.
+Set `profile = FALSE` to skip the single-year profile, which is the slowest part.
+
+Subsets of the result feed the plotting functions.
+
+```{r design-use, fig.height = 3.8, fig.alt = "Age profiles in 1993, 1994 and 1996 taken from the cdd_design output."}
+plot_profile(subset(des, type == "main"), level = "1", scale = 100, facet = "wave",
+             ylab = "Effect (percentage points)")
+```
+
+```{r design-dyn, fig.height = 3.8, fig.alt = "Trajectories of the cohort groups taken from the cdd_design output."}
+plot_dynamics(subset(des, type == "cgroup"), level = "1", focal = "30-44", scale = 100,
+              ylab = "Effect (percentage points)")
+```
+
+```{r design-pop}
+subset(des, type %in% c("popavg", "placebo_popavg"),
+       select = c(type, onset, wave, k, ate, se))
+```
+
+## Which summary to report
+
+* Use the **population average** for the overall size of the shock and for comparisons with placebo dates.
+* Use **age groups by age in the exposed survey** to describe who responded at a given date.
+* Use **cohort groups by age at onset** to describe what happened to the same people afterwards.
+* Use the **single-year profile** as the detailed picture behind the group estimates, keeping in mind that neighbouring ages are not independent.

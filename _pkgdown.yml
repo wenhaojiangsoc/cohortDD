@@ -1,0 +1,103 @@
+url: https://wenhaojiangsoc.github.io/cohortDD/
+
+title: cohortDD
+
+template:
+  bootstrap: 5
+  light-switch: false
+  bslib:
+    primary: "#1B2A41"
+    link-color: "#2A5B8C"
+    body-color: "#1F2733"
+    headings-color: "#1B2A41"
+    base_font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+    heading_font: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif'
+    code_font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace'
+    navbar-bg: "#CBDCEB"
+    pkgdown-nav-height: 56px
+
+home:
+  title: Cohort Discontinuity Design for period shocks
+  description: >
+    Estimate the effect of a dated period shock on each birth cohort from
+    repeated cross-sectional surveys.
+
+navbar:
+  structure:
+    left: [intro, articles, reference]
+    right: [search]
+
+figures:
+  dev: ragg::agg_png
+  dpi: 96
+  fig.width: 7
+  fig.height: 4.2
+  fig.retina: 2
+  fig.asp: ~
+
+articles:
+- title: Using the package
+  navbar: ~
+  contents:
+  - articles/estimator
+  - articles/bandwidth
+  - articles/tests
+  - articles/visualization
+  - articles/groups
+
+reference:
+- title: Estimation
+  desc: The estimator, its print and summary methods.
+  contents:
+  - cdd
+  - summary.cdd
+  - cdd_bootstrap
+- title: Choosing the extrapolant and window
+  desc: >
+    Estimated mean squared error of the kernel mean and the local-linear fit
+    for each number of pre-shock surveys, forward cross-validation, and the
+    closed-form comparison in an idealized design.
+  contents:
+  - cdd_bandwidth
+  - cdd_cv
+  - cdd_risk_ideal
+- title: Placebo and falsification tests
+  desc: Placebo shocks, placebo adjustment, and the breakdown curvature.
+  contents:
+  - cdd_placebo
+  - cdd_placebo_summary
+  - cdd_adjust
+  - cdd_breakdown
+- title: Group and population summaries
+  desc: Age groups, cohort groups followed across surveys, and the population average.
+  contents:
+  - cdd_groups
+  - cdd_popavg
+  - cdd_design
+- title: Plotting
+  contents:
+  - starts_with("plot_")
+  - theme_cdd
+- title: Data
+  contents:
+  - gss_culture
+- title: Utilities
+  desc: Kernels, survey weights of the kernel, and anything not listed above.
+  contents:
+  - matches(".")
+  - -cdd
+  - -summary.cdd
+  - -cdd_bootstrap
+  - -cdd_bandwidth
+  - -cdd_cv
+  - -cdd_risk_ideal
+  - -cdd_placebo
+  - -cdd_placebo_summary
+  - -cdd_adjust
+  - -cdd_breakdown
+  - -cdd_groups
+  - -cdd_popavg
+  - -cdd_design
+  - -starts_with("plot_")
+  - -theme_cdd
+  - -gss_culture

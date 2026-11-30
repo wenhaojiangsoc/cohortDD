@@ -1,0 +1,31 @@
+Package: cohortDD
+Type: Package
+Title: Cohort Discontinuity Design for Period Shocks in Repeated Cross-Sections
+Version: 0.2.0
+Authors@R: c(
+    person("Wenhao", "Jiang", email = "111535219+wenhaojiangsoc@users.noreply.github.com", role = c("aut", "cre")),
+    person("Nicholas", "Mark", role = "aut"),
+    person("Lawrence L.", "Wu", role = "aut"))
+Description: Estimates the causal effect of a dated period shock on each birth
+    cohort from repeated cross-sectional surveys by extrapolating, at fixed age,
+    the cohort trend observed in the surveys immediately before the shock. Two
+    kernel-weighted extrapolants are provided, the local-linear fit (order 1)
+    and the kernel-weighted mean (order 0), each as a linear smoother with an
+    exact worst-case bias bound, a plug-in variance, a bias-aware (honest)
+    interval, and an estimated mean squared error rule for choosing the number of pre-shock
+    waves. Also included are composition reweighting, placebo shocks and
+    placebo adjustment, permutation tests, forward and leave-one-out
+    cross-validation, age-group and cohort-aligned summaries, and plotting
+    functions.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: stats, utils, nnet, ggplot2, rlang, grid
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, dplyr
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+LazyData: true
+URL: https://wenhaojiangsoc.github.io/cohortDD/, https://github.com/wenhaojiangsoc/cohortDD
+BugReports: https://github.com/wenhaojiangsoc/cohortDD/issues
