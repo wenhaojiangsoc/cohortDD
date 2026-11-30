@@ -13,7 +13,7 @@ template:
     base_font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     heading_font: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif'
     code_font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace'
-    navbar-bg: "#CBDCEB"
+    navbar-bg: "#DADEE2"
     pkgdown-nav-height: 56px
 
 home:
