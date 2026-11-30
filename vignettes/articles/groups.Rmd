@@ -17,12 +17,14 @@ Three wrappers summarize the same design at a coarser level.
 ```{r load}
 library(cohortDD)
 library(ggplot2)
-data(gss_culture)
+data(ces_police)
 
-ctl <- c("factor(race)", "factor(sex)", "educ")
+ctl <- c("factor(sex)", "factor(educ)")
 ```
 
-The running example is the 1992-93 shock, outcome `homosex`, level 1 ("always wrong"), onset $t_0 = 1992$, first exposed survey 1993.
+The running example is the killing of George Floyd in May 2020 and the outcome `unsafe` ("Do the police make you feel safe?", from 0 mostly safe to 1 mostly unsafe) among non-Hispanic Whites in the Cooperative Election Study, the case studied by Keskintürk (2026).
+The onset is $t_0 = 2020$ and the exposed surveys are 2020 ($k = 0$) and 2022 ($k = 2$).
+The item has one pre-shock survey, 2016, so every call uses the kernel mean with `H = 1` and `order = 0`: each group is compared with respondents who were the same age in 2016.
 
 ## How a group estimate is computed
 
@@ -48,57 +50,62 @@ With `align = "interview"`, groups are defined by age in the exposed survey.
 This is the grouped version of the age profile.
 
 ```{r interview}
-g93 <- cdd_groups(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
-                  order = 1, levels = 1, align = "interview", controls = ctl)
-g93[, c("group", "wave", "age", "cohort", "ate", "se", "lower", "higher", "n1")]
+g20 <- cdd_groups(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1,
+                  order = 0, continuous = TRUE, align = "interview", controls = ctl)
+g20[, c("group", "wave", "age", "cohort", "ate", "se", "lower", "higher", "n1")]
 ```
 
 Each row is one group.
 `age` is the midpoint age, `cohort` is the birth year of the midpoint, and the remaining columns are as in the output of `cdd()`.
+The two groups under 45 moved toward feeling unsafe, by 0.10 and 0.07 on the 0-1 scale, and the two older groups did not.
 
 The groups can be overlaid on the single-year profile.
 
 ```{r interview-plot, fig.alt = "Single-year age profile with the four age-group estimates overlaid."}
-fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
-           order = 1, ages = 20:70, levels = 1, controls = ctl)
-plot_profile(fit, level = "1", groups = g93, scale = 100,
-             ylab = "Effect (percentage points)")
+fit <- cdd(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1, b = 2,
+           order = 0, ages = 20:70, continuous = TRUE, controls = ctl)
+plot_profile(fit, groups = g20, honest = FALSE,
+             ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
 ### Custom groups
 
 Pass a data frame to `groups` to use other age ranges.
-The example uses ten-year groups.
+The example uses the two groups of the difference-in-differences in Keskintürk (2026), respondents aged 18 to 29 in 2020 and everyone older.
 
 ```{r custom}
-decades <- data.frame(label = c("20-29", "30-39", "40-49", "50-59", "60-69"),
-                      mid   = c(24.5, 34.5, 44.5, 54.5, 64.5),
-                      hw    = 4.5)
-g_dec <- cdd_groups(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
-                    order = 1, levels = 1, align = "interview", controls = ctl,
-                    groups = decades)
-g_dec[, c("group", "ate", "se", "n1")]
+two <- data.frame(label = c("18-29", "30-74"),
+                  mid   = c(23.5, 52),
+                  hw    = c(5.5, 22))
+g_two <- cdd_groups(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1,
+                    order = 0, continuous = TRUE, align = "interview", controls = ctl,
+                    groups = two)
+g_two[, c("group", "ate", "se", "n1")]
+diff(rev(g_two$ate))   # young minus old
 ```
+
+The difference between the two group estimates, about 0.09, is the difference-in-differences.
+It is one contrast between two parts of the profile, and the four-group table above shows that the "old" group mixes cohorts aged 30 to 44, who moved almost as much as the young, with cohorts over 45, who did not.
 
 ## Following cohorts across surveys
 
-A group defined by age in the exposed survey contains different people in each survey: the respondents aged 20 to 30 in 1998 are not the cohorts who were 20 to 30 in 1993.
+A group defined by age in the exposed survey contains different people in each survey: the respondents aged 20 to 30 in 2022 are not the cohorts who were 20 to 30 in 2020.
 To follow the same cohorts, define the groups by age at onset.
 With `align = "onset"` the labels refer to age at $t_0$, and the target age is advanced by $k$ years in the survey taken $k$ years since onset.
 
 ```{r onset}
-traj <- cdd_groups(gss_culture, "homosex", onset = 1992,
-                   waves = c(1993, 1994, 1996, 1998), H = 5, order = 1,
-                   levels = 1, align = "onset", controls = ctl)
+traj <- cdd_groups(ces_police, "unsafe", onset = 2020,
+                   waves = c(2020, 2022), H = 1, order = 0,
+                   continuous = TRUE, align = "onset", controls = ctl)
 traj[, c("group", "wave", "k", "age", "cohort", "ate", "se")]
 ```
 
 The column `cohort` is constant within a group, which confirms that the same birth cohorts are followed, and `age` rises with `k`.
 The sequence of estimates for one group is the trajectory $\hat\Delta_c(k)$ of that group over $k$.
 
-In every row the counterfactual comes from the same pre-shock surveys, 1987 to 1991.
-What changes with `wave` is the distance of the extrapolation.
-The standard error and the bias factor grow with that distance.
+In every row the counterfactual comes from the same pre-shock survey, 2016.
+What changes with `wave` is the distance of the extrapolation, four years for 2020 and six for 2022.
+The bias factor `bb` grows with that distance, from $\tfrac12 4^2 = 8$ to $\tfrac12 6^2 = 18$.
 
 ```{r onset-bias}
 subset(traj, group == "20-30", select = c(wave, k, ate, se, bb))
@@ -107,13 +114,15 @@ subset(traj, group == "20-30", select = c(wave, k, ate, se, bb))
 `plot_dynamics()` draws the trajectories.
 
 ```{r dynamics, fig.alt = "Trajectories of the effect by years since onset for four cohort groups."}
-plot_dynamics(traj, level = "1", focal = "20-30", scale = 100,
-              ylab = "Effect (percentage points)")
+plot_dynamics(traj, focal = "20-30", ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
 The black line with confidence bars is the group named in `focal` and the grey lines are the other groups.
 A trajectory that moves further from zero as $k$ grows indicates a response that continued after the shock, and a flat trajectory indicates a shift that was retained without further change.
-The wide bars at large $k$ are a reminder that long extrapolations are less certain, and a trajectory should be read together with the placebo checks in [Tests and falsification](tests.html).
+Here every group is higher in 2022 than in 2020, including the two older groups that had not moved in 2020.
+A rise of similar size in every group is what a drift of the item at fixed age would also produce, and with one pre-shock survey the design cannot separate the two.
+The gap between the young and the old groups is about the same in both years (0.11 and then 0.12 between the youngest and the oldest), and that gap does not depend on the drift.
+The [get-started article](../cohortDD.html) sizes the drift with a related item.
 
 ## Population average
 
@@ -121,26 +130,26 @@ The wide bars at large $k$ are a reminder that long extrapolations are less cert
 It is the number to report when a single summary of the shock is needed, and it is the natural statistic for placebo comparisons across dates.
 
 ```{r popavg}
-pa <- cdd_popavg(gss_culture, "homosex", onset = 1992,
-                 waves = c(1993, 1994, 1996, 1998), lo = 20, hi = 70,
-                 H = 5, order = 1, levels = 1, controls = ctl)
-pa[, c("group", "wave", "k", "ate", "se", "lower", "higher", "honest_lower", "honest_higher")]
+pa <- cdd_popavg(ces_police, "unsafe", onset = 2020,
+                 waves = c(2020, 2022), lo = 20, hi = 70,
+                 H = 1, order = 0, continuous = TRUE, controls = ctl)
+pa[, c("group", "wave", "k", "ate", "se", "lower", "higher")]
 ```
 
 The population average is defined by age in the exposed survey, so the cohorts it covers shift by $k$ years from one survey to the next.
 It has the smallest standard error of all the summaries because it uses every respondent in the age range.
-Its bias-aware interval is often not much narrower than that of a group, because pooling ages does not reduce the bias factor, which depends on the spacing of the surveys.
+Pooling ages does not reduce the bias factor, which depends on the spacing of the surveys, so the population average is no less exposed to drift than a group estimate.
+Here it is 0.035 in 2020, an average of a clear response under 45 and none above.
 
 ## Everything in one call: `cdd_design()`
 
 `cdd_design()` runs the population average, the single-year profile, the age groups, the cohort groups, and the placebo versions for one outcome, and returns one data frame.
 
 ```{r design}
-des <- cdd_design(gss_culture, "homosex", onset = 1992,
-                  waves = c(1993, 1994, 1996),
-                  placebos = list(c(1991, 1991)),
-                  ages = seq(20, 70, by = 5), b = 5,
-                  H = 5, order = 1, levels = 1, controls = ctl)
+des <- cdd_design(ces_police, "unsafe", onset = 2020,
+                  waves = c(2020, 2022),
+                  ages = seq(20, 70, by = 5), b = 2,
+                  H = 1, order = 0, continuous = TRUE, controls = ctl)
 with(des, table(type, wave))
 ```
 
@@ -154,24 +163,24 @@ The column `type` identifies the rows.
 | `cgroup` | Cohort groups by age at onset | `cdd_groups(align = "onset")` |
 | `placebo_popavg`, `placebo`, `placebo_cgroup` | The same quantities at each placebo date | the same functions with the placebo onset |
 
-Each placebo date is a pair `c(onset, wave)`, as in `cdd_placebo()`.
+Placebo dates are given in the argument `placebos`, a list of pairs `c(onset, wave)` as in `cdd_placebo()`.
+The `unsafe` item has no survey before 2016, so no placebo date is available and the call above leaves `placebos` empty.
 Set `profile = FALSE` to skip the single-year profile, which is the slowest part.
 
 Subsets of the result feed the plotting functions.
 
-```{r design-use, fig.height = 3.8, fig.alt = "Age profiles in 1993, 1994 and 1996 taken from the cdd_design output."}
-plot_profile(subset(des, type == "main"), level = "1", scale = 100, facet = "wave",
-             ylab = "Effect (percentage points)")
+```{r design-use, fig.height = 3.8, fig.alt = "Age profiles in 2020 and 2022 taken from the cdd_design output."}
+plot_profile(subset(des, type == "main"), facet = "wave", honest = FALSE,
+             ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
 ```{r design-dyn, fig.height = 3.8, fig.alt = "Trajectories of the cohort groups taken from the cdd_design output."}
-plot_dynamics(subset(des, type == "cgroup"), level = "1", focal = "30-44", scale = 100,
-              ylab = "Effect (percentage points)")
+plot_dynamics(subset(des, type == "cgroup"), focal = "30-44",
+              ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
 ```{r design-pop}
-subset(des, type %in% c("popavg", "placebo_popavg"),
-       select = c(type, onset, wave, k, ate, se))
+subset(des, type == "popavg", select = c(type, onset, wave, k, ate, se))
 ```
 
 ## Which summary to report
@@ -180,3 +189,7 @@ subset(des, type %in% c("popavg", "placebo_popavg"),
 * Use **age groups by age in the exposed survey** to describe who responded at a given date.
 * Use **cohort groups by age at onset** to describe what happened to the same people afterwards.
 * Use the **single-year profile** as the detailed picture behind the group estimates, keeping in mind that neighbouring ages are not independent.
+
+## Reference
+
+Keskintürk, T. (2026). Generational imprinting: How political events shape cohorts. *Social Forces*. doi:10.1093/sf/soag143

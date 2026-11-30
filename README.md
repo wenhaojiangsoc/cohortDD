@@ -27,49 +27,57 @@ remotes::install_github("wenhaojiangsoc/cohortDD")
 
 ## A minimal example
 
-The bundled extract of the General Social Survey, `gss_culture`,
-contains the item on sexual relations between adults of the same sex
-(`homosex`, where level 1 is “always wrong”). The share answering
-“always wrong” was flat for two decades and fell after the gay-rights
-controversy of 1992-93. The shock onset is 1992 and the first exposed
-survey is 1993. The call below estimates the effect on each cohort aged
-20 to 70 in 1993, using a local-linear fit (`order = 1`) through the
-five pre-shock surveys of 1987 to 1991 (`H = 5`) and pooling respondents
-within five years of each target age (`b = 5`).
+The running example is the killing of George Floyd on May 25, 2020 and
+its effect on how safe the police make people feel. Keskintürk (2026)
+studied it with a difference-in-differences between young and older
+respondents, and the example here estimates the response of every
+cohort. The bundled extract of the Cooperative Election Study,
+`ces_police`, contains non-Hispanic White respondents of 2016, 2018,
+2020 and 2022. The outcome `unsafe` is the answer to “Do the police make
+you feel safe?”, coded from 0 (mostly safe) to 1 (mostly unsafe).
+
+The item was asked once before the shock, in 2016, and then in 2020 and
+2022. With one pre-shock survey (`H = 1`) the only available extrapolant
+is the kernel mean (`order = 0`): each cohort in 2020 is compared with
+respondents who were the same age in 2016. The call below estimates the
+effect on each cohort aged 20 to 70 in 2020, pooling respondents within
+two years of each target age (`b = 2`).
 
 ``` r
 library(cohortDD)
-data(gss_culture)
+data(ces_police)
 
-fit <- cdd(gss_culture, outcome = "homosex", onset = 1992, wave = 1993,
-           H = 5, b = 5, order = 1, ages = 20:70, levels = 1,
-           controls = c("factor(race)", "factor(sex)", "educ"),
-           reweight = c("factor(race)", "factor(sex)"))
+fit <- cdd(ces_police, outcome = "unsafe", onset = 2020, wave = 2020,
+           H = 1, b = 2, order = 0, ages = 20:70, continuous = TRUE,
+           controls = c("factor(sex)", "factor(educ)"),
+           reweight = "factor(sex)")
 
 head(as.data.frame(fit)[, c("age", "cohort", "ate", "se", "lower", "higher")])
-#>   age cohort    ate     se  lower  higher
-#> 1  20   1973 -0.175 0.0747 -0.322 -0.0288
-#> 2  21   1972 -0.175 0.0723 -0.317 -0.0335
-#> 3  22   1971 -0.205 0.0671 -0.337 -0.0738
-#> 4  23   1970 -0.174 0.0627 -0.297 -0.0514
-#> 5  24   1969 -0.140 0.0597 -0.257 -0.0225
-#> 6  25   1968 -0.136 0.0590 -0.252 -0.0205
+#>   age cohort    ate     se  lower higher
+#> 1  20   2000 0.1073 0.0170 0.0741  0.141
+#> 2  21   1999 0.1078 0.0161 0.0763  0.139
+#> 3  22   1998 0.0996 0.0148 0.0706  0.129
+#> 4  23   1997 0.0966 0.0133 0.0704  0.123
+#> 5  24   1996 0.0950 0.0123 0.0709  0.119
+#> 6  25   1995 0.0915 0.0117 0.0685  0.114
 ```
 
 Each row is one cohort. The column `ate` is the estimated effect on the
-probability of answering “always wrong”, `se` is its standard error, and
-`lower` and `higher` bound the 95 percent confidence interval.
+0-1 scale, `se` is its standard error, and `lower` and `higher` bound
+the 95 percent confidence interval.
 
 ``` r
-plot_profile(fit, level = "1", scale = 100, ylab = "Effect (percentage points)")
+plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
-<img src="man/figures/README-profile-1.png" alt="Estimated effect of the 1992-93 shock on the share answering always wrong, by age in 1993." width="100%" />
+<img src="man/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%" />
 
-The line is the estimated effect by age in 1993. The dark band is the 95
-percent confidence interval and the light band is the bias-aware
-interval, which adds the largest bias the extrapolation can have when
-the curvature of the cohort trend is bounded.
+The line is the estimated effect by age in 2020 and the band is the 95
+percent confidence interval. Cohorts younger than about 45 moved toward
+feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock
+standard deviation), and older cohorts did not move. A young-versus-old
+difference-in-differences reports one number for this pattern; the
+profile shows where the response stops.
 
 ## Where to go next
 
@@ -82,7 +90,10 @@ the curvature of the cohort trend is bounded.
 | Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_dynamics()`, `plot_bandwidth()` |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](articles/groups.html) | `cdd_groups()`, `cdd_popavg()`, `cdd_design()` |
 
-## Reference
+## References
 
 Jiang, W., Mark, N., and Wu, L. L. The Cohort Discontinuity Design.
 Working paper.
+
+Keskintürk, T. (2026). Generational imprinting: How political events
+shape cohorts. *Social Forces*. <doi:10.1093/sf/soag143>

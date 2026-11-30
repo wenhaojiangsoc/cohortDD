@@ -69,6 +69,9 @@ average.
 
 - [`gss_culture`](https://wenhaojiangsoc.github.io/cohortDD/reference/gss_culture.md)
   : General Social Survey extract for cultural attitudes, 1985-2018
+- [`ces_police`](https://wenhaojiangsoc.github.io/cohortDD/reference/ces_police.md)
+  : Cooperative Election Study extract on attitudes toward the police,
+  2016-2022
 
 ## Utilities
 

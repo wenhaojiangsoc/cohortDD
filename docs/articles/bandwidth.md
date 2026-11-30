@@ -19,6 +19,12 @@ data(gss_culture)
 ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
+The choice exists only when there are several pre-shock surveys. The
+George Floyd example of the [get-started
+article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one,
+so this article uses the 1992-93 shock in the General Social Survey,
+outcome `homosex`, level 1 (“always wrong”).
+
 ## The trade-off
 
 The error of the estimate has a bias part and a variance part, and the

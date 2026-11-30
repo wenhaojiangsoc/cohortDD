@@ -17,13 +17,16 @@ data(gss_culture)
 ## Setup at one target age
 
 The running example is the 1992-93 shock and the outcome `homosex`,
-level 1 (“always wrong”). The onset is $`t_0 = 1992`$ and the exposed
-survey is 1993, so $`k = 1`$. Take the target age 45 with age half-width
-`b = 5`. The age band then contains respondents aged 40 to 50 in every
-survey. In the 1993 survey these respondents were born around
-$`c = 1993 - 45 = 1948`$. In an earlier survey the respondents of the
-same ages were born earlier by the number of years between the two
-surveys.
+level 1 (“always wrong”). The George Floyd example of the [get-started
+article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one
+pre-shock survey, which leaves no cohort trend to fit; this article
+therefore uses a General Social Survey example with five pre-shock
+surveys. The onset is $`t_0 = 1992`$ and the exposed survey is 1993, so
+$`k = 1`$. Take the target age 45 with age half-width `b = 5`. The age
+band then contains respondents aged 40 to 50 in every survey. In the
+1993 survey these respondents were born around $`c = 1993 - 45 = 1948`$.
+In an earlier survey the respondents of the same ages were born earlier
+by the number of years between the two surveys.
 
 Let $`u`$ be the survey year minus the year of the exposed survey. For
 the pre-shock surveys of 1987 to 1991, $`u`$ runs from $`-6`$ to $`-2`$.

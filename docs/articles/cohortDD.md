@@ -1,9 +1,13 @@
 # Get started with cohortDD
 
 This article walks through one complete analysis, from the raw surveys
-to a plot of the effect by age. The example is the gay-rights
-controversy of 1992-93 and its effect on attitudes toward same-sex
-relations in the General Social Survey.
+to a plot of the effect by age. The example is the killing of George
+Floyd on May 25, 2020 and its effect on how safe the police make people
+feel, in the Cooperative Election Study (CES). Keskintürk (2026) studied
+this case with a difference-in-differences between respondents aged 29
+or younger in 2020 and older respondents, among non-Hispanic Whites. The
+analysis here uses the same sample and item and estimates the response
+of every cohort.
 
 ## The design in one paragraph
 
@@ -37,9 +41,9 @@ pre-shock surveys.
 
 ## The data
 
-`gss_culture` is an extract of the cumulative General Social Survey with
-one row per respondent. The design needs three columns, which are the
-survey year, the age of the respondent, and a survey weight. Their
+`ces_police` is an extract of the CES common content with one row per
+non-Hispanic White respondent. The design needs three columns, which are
+the survey year, the age of the respondent, and a survey weight. Their
 default names are `year`, `age`, and `weight`, and the arguments `year`,
 `age`, and `weight` of
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
@@ -48,59 +52,88 @@ accept other names.
 ``` r
 
 library(cohortDD)
-data(gss_culture)
+data(ces_police)
 
-gss_culture[1:5, c("year", "age", "sex", "race", "educ", "weight", "homosex")]
-#>   year age sex race educ weight homosex
-#> 1 1985  33   1    1   16  0.847       3
-#> 2 1985  49   1    1   19  0.632       3
-#> 3 1985  23   2    1   16  3.344       4
-#> 4 1985  26   2    1   20  0.687       4
-#> 5 1985  24   2    1   17  0.685       4
+ces_police[1:5, c("year", "age", "cohort", "sex", "educ", "party", "weight", "unsafe")]
+#>   year age cohort sex educ       party weight unsafe
+#> 1 2016  47   1969   2    2 Independent  0.945  0.333
+#> 2 2016  22   1994   2    2 Independent  0.767  0.667
+#> 3 2016  34   1982   2    5    Democrat  1.206  0.333
+#> 4 2016  54   1962   1    2  Republican  1.112  0.333
+#> 5 2016  25   1991   2    1 Independent  2.288  0.333
 ```
 
-The outcome is `homosex`, the item on sexual relations between two
-adults of the same sex. It has four answers, from 1 (“always wrong”) to
-4 (“not wrong at all”). The item was not asked in every survey, and
+The outcome is `unsafe`, the answer to “Do the police make you feel
+safe?”. It runs from 0 (mostly safe) to 1 (mostly unsafe) in steps of
+one third, which is the coding of Keskintürk (2026). The item was asked
+in 2016, 2020, and 2022, and
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 drops respondents with a missing outcome before it counts surveys.
 
 ``` r
 
-with(subset(gss_culture, !is.na(homosex) & year <= 1998), table(year))
+with(subset(ces_police, !is.na(unsafe)), table(year))
 #> year
-#> 1985 1987 1988 1989 1990 1991 1993 1994 1996 1998 
-#> 1477 1736  934  972  872  922 1005 1881 1777 1744
+#>  2016  2020  2022 
+#> 44284 42627 39425
 ```
 
-The shock onset is $`t_0 = 1992`$. The first exposed survey is 1993, so
-$`k = 1`$. The pre-shock surveys are those taken before 1992.
+The shock onset is $`t_0 = 2020`$. The first exposed survey is the 2020
+survey, fielded four to five months after the killing, so $`k = 0`$. The
+2022 survey observes the same cohorts at $`k = 2`$.
 
-## Look at the aggregate series first
+There is one pre-shock survey, 2016. One survey gives one point of the
+cohort trend $`m(u)`$ and no slope, so the local-linear fit is not
+available. The only extrapolant is the kernel mean with `H = 1`: the
+counterfactual for a cohort in 2020 is the mean of respondents who were
+the same age in 2016. This assumes that the item did not drift at fixed
+age between 2016 and 2020, and the section on drift below returns to
+that assumption.
 
-[`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md)
-draws the design for all ages pooled, which is a useful first check that
-the pre-shock trend is close to a line.
+## Look at the raw means first
+
+At a fixed age, the gap between the 2020 mean and the 2016 mean is the
+estimate before any adjustment.
 
 ``` r
 
-plot_design(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5,
-            lo = 20, hi = 70, from = 1985, level = 1, scale = 100) +
-  ggplot2::labs(y = "Share answering \"always wrong\" (percent)")
+d <- subset(ces_police, !is.na(unsafe))
+d$age_group <- cut(d$age, c(17, 29, 44, 59, 74), labels = c("18-29", "30-44", "45-59", "60-74"))
+raw <- sapply(split(d, d$year), function(x)
+  sapply(split(x, x$age_group), function(g) weighted.mean(g$unsafe, g$weight)))
+round(raw, 3)
+#>        2016  2020  2022
+#> 18-29 0.261 0.361 0.393
+#> 30-44 0.229 0.299 0.336
+#> 45-59 0.186 0.180 0.238
+#> 60-74 0.145 0.136 0.165
 ```
 
-![Share answering always wrong by survey year, with the local-linear fit
-through 1987 to 1991 extrapolated to
-1993.](cohortDD_files/figure-html/design-1.png)
+Respondents under 45 report feeling less safe in 2020 than respondents
+of the same age did in 2016, and respondents over 45 report about the
+same. By 2022 every age group is above its 2016 level.
 
-Filled points are survey means of the share answering “always wrong”
-among respondents aged 20 to 70. The shaded region marks the five
-pre-shock surveys used in the fit, 1987 to 1991. The solid line is the
-local-linear fit through those surveys and the dotted segment is its
-extrapolation to 1993. The grey point is the extrapolated
-counterfactual, the open points are the observed means after the shock,
-and the arrow is the gap between the observed 1993 mean and the
-counterfactual.
+[`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md)
+draws the same comparison for all ages pooled.
+
+``` r
+
+plot_design(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1,
+            lo = 20, hi = 70, digits = 3) +
+  ggplot2::labs(y = "Police make me feel unsafe (0-1)")
+#> `geom_line()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+```
+
+![Mean of the unsafe item by survey year, with the 2016 mean carried
+forward to 2020 as the
+counterfactual.](cohortDD_files/figure-html/design-1.png)
+
+The filled point is the 2016 mean among respondents aged 20 to 70, and
+the shaded region marks the pre-shock survey. The dotted segment carries
+that mean forward to 2020, the grey point is the counterfactual, and the
+arrow is the gap between the observed 2020 mean and the counterfactual.
+The open points are the observed means after the shock.
 
 ## Estimate the effect by age
 
@@ -109,16 +142,16 @@ repeats this comparison at each target age.
 
 ``` r
 
-fit <- cdd(gss_culture, outcome = "homosex",
-           onset = 1992,       # shock onset t0
-           wave  = 1993,       # exposed survey
-           H     = 5,          # number of pre-shock surveys
-           b     = 5,          # age half-width: pool ages a - 5 to a + 5
-           order = 1,          # 1 = local-linear fit, 0 = kernel mean
+fit <- cdd(ces_police, outcome = "unsafe",
+           onset = 2020,       # shock onset t0
+           wave  = 2020,       # exposed survey
+           H     = 1,          # number of pre-shock surveys (only 2016 exists)
+           b     = 2,          # age half-width: pool ages a - 2 to a + 2
+           order = 0,          # 0 = kernel mean, 1 = local-linear fit
            ages  = 20:70,      # target ages in the exposed survey
-           levels = 1,         # outcome level: 1 = "always wrong"
-           controls = c("factor(race)", "factor(sex)", "educ"),
-           reweight = c("factor(race)", "factor(sex)"))
+           continuous = TRUE,  # treat the 0-1 scale as a numeric outcome
+           controls = c("factor(sex)", "factor(educ)"),
+           reweight = "factor(sex)")
 ```
 
 The arguments have the following roles.
@@ -126,19 +159,21 @@ The arguments have the following roles.
 - `onset` and `wave` give $`t_0`$ and the year of the exposed survey.
   Surveys taken before `onset` are pre-shock surveys.
 - `H` is the number of pre-shock surveys used, counted back from the
-  most recent one. Here these are the surveys of 1987, 1988, 1989, 1990,
-  and 1991.
-- `b` is the age half-width. For target age 30 and `b = 5` the estimate
-  uses respondents aged 25 to 35 in every survey. A wider band lowers
-  the variance and averages the effect over more cohorts.
-- `order` selects the extrapolant. `order = 1` is the local-linear fit,
-  a weighted regression line through the pre-shock surveys evaluated at
-  the exposed survey. `order = 0` is the kernel mean, a weighted average
-  of the pre-shock surveys.
-- `levels` selects levels of a categorical outcome. Each level is
-  analysed as a 0/1 indicator, so the effect is a change in the
-  probability of that answer. Leaving `levels` at its default estimates
-  every level. Set `continuous = TRUE` for a numeric outcome.
+  most recent one. Here there is one, 2016.
+- `b` is the age half-width. For target age 30 and `b = 2` the estimate
+  uses respondents aged 28 to 32 in every survey. A wider band lowers
+  the variance and averages the effect over more cohorts. The CES has
+  about 800 exposed respondents per single year of age, so a narrow band
+  is enough. A survey the size of the General Social Survey needs
+  `b = 5`.
+- `order` selects the extrapolant. `order = 0` is the kernel mean, a
+  weighted average of the pre-shock surveys. `order = 1` is the
+  local-linear fit, a weighted regression line through the pre-shock
+  surveys evaluated at the exposed survey. It needs at least two
+  pre-shock surveys.
+- `continuous = TRUE` analyses the outcome as a number. Without it the
+  outcome is treated as categorical, each level is analysed as a 0/1
+  indicator, and `levels` selects which ones.
 - `controls` lists covariates that enter the fit additively. The
   counterfactual is then evaluated at the covariate values of the
   exposed respondents.
@@ -148,65 +183,64 @@ The arguments have the following roles.
 
 ## Read the output
 
-The result is a data frame with one row per target age and outcome
-level.
+The result is a data frame with one row per target age.
 
 ``` r
 
 fit
-#> Cohort Discontinuity estimates: homosex, onset 1992, exposed survey 1993 (k = 1), H = 5 pre-shock surveys (1987/1988/1989/1990/1991), b = 5, local-linear fit, triangular kernel
-#>  age cohort level      ate      se   lower    higher    bb      curv  n1
-#>   20   1973     1 -0.17522 0.07469 -0.3216 -0.028834 15.97 2.886e-03 110
-#>   21   1972     1 -0.17510 0.07225 -0.3167 -0.033493 15.61 1.968e-03 125
-#>   22   1971     1 -0.20531 0.06711 -0.3368 -0.073779 15.59 3.163e-03 144
-#>   23   1970     1 -0.17422 0.06266 -0.2970 -0.051407 15.59 3.588e-03 174
-#>   24   1969     1 -0.13955 0.05973 -0.2566 -0.022486 15.70 4.749e-04 193
-#>   25   1968     1 -0.13607 0.05895 -0.2516 -0.020525 15.69 2.527e-03 205
-#>   26   1967     1 -0.13257 0.05821 -0.2467 -0.018473 15.59 2.243e-03 215
-#>   27   1966     1 -0.10671 0.05732 -0.2191  0.005637 15.93 1.639e-03 218
-#>   28   1965     1 -0.08539 0.05614 -0.1954  0.024633 16.08 4.373e-04 228
-#>   29   1964     1 -0.08133 0.05574 -0.1906  0.027913 15.93 1.171e-03 227
-#>   30   1963     1 -0.10980 0.05432 -0.2163 -0.003338 15.78 1.348e-04 235
-#>   31   1962     1 -0.12942 0.05444 -0.2361 -0.022718 15.94 7.747e-04 237
-#>   32   1961     1 -0.08465 0.05274 -0.1880  0.018713 16.23 3.859e-03 245
-#>   33   1960     1 -0.05543 0.05215 -0.1576  0.046783 16.29 7.131e-03 249
-#>   34   1959     1 -0.05998 0.05261 -0.1631  0.043137 16.12 9.806e-03 250
-#>   35   1958     1 -0.06339 0.05209 -0.1655  0.038715 16.01 8.438e-03 252
-#>   36   1957     1 -0.05930 0.05143 -0.1601  0.041501 15.81 1.246e-02 256
-#>   37   1956     1 -0.03790 0.05129 -0.1384  0.062633 15.78 1.416e-02 250
-#>   38   1955     1 -0.08976 0.05120 -0.1901  0.010596 15.52 8.153e-03 256
-#>   39   1954     1 -0.09406 0.05175 -0.1955  0.007369 15.32 6.076e-03 255
-#>   40   1953     1 -0.09748 0.05239 -0.2002  0.005204 15.45 3.720e-03 259
-#>   41   1952     1 -0.08550 0.05383 -0.1910  0.020012 15.70 5.589e-03 257
-#>   42   1951     1 -0.08202 0.05445 -0.1887  0.024700 15.64 3.679e-03 252
-#>   43   1950     1 -0.13681 0.05363 -0.2419 -0.031702 15.47 6.146e-05 242
-#>   44   1949     1 -0.14028 0.05427 -0.2466 -0.033909 15.40 2.982e-03 238
-#>   45   1948     1 -0.15688 0.05396 -0.2626 -0.051132 15.49 3.192e-03 221
-#>   46   1947     1 -0.17952 0.05517 -0.2877 -0.071383 15.76 1.857e-03 213
-#>   47   1946     1 -0.20543 0.05508 -0.3134 -0.097478 15.89 3.209e-03 199
-#>   48   1945     1 -0.22275 0.05598 -0.3325 -0.113032 15.98 2.425e-03 193
-#>   49   1944     1 -0.17228 0.05674 -0.2835 -0.061076 16.13 3.757e-03 183
-#>   50   1943     1 -0.16621 0.05768 -0.2793 -0.053160 16.32 5.721e-04 179
-#>   51   1942     1 -0.18596 0.05752 -0.2987 -0.073215 15.79 5.991e-03 168
-#>   52   1941     1 -0.19513 0.05676 -0.3064 -0.083879 15.29 2.785e-05 160
-#>   53   1940     1 -0.18002 0.05631 -0.2904 -0.069650 15.37 5.534e-04 155
-#>   54   1939     1 -0.16030 0.05784 -0.2737 -0.046934 15.53 9.136e-04 151
-#>   55   1938     1 -0.14081 0.05932 -0.2571 -0.024539 15.66 3.217e-03 144
-#>   56   1937     1 -0.11293 0.06112 -0.2327  0.006861 15.93 5.998e-03 139
-#>   57   1936     1 -0.06622 0.06076 -0.1853  0.052878 15.68 5.969e-03 137
-#>   58   1935     1 -0.06417 0.06428 -0.1902  0.061819 15.57 1.519e-03 134
-#>   59   1934     1 -0.06226 0.06512 -0.1899  0.065370 15.67 1.258e-03 131
-#>   60   1933     1 -0.10038 0.06532 -0.2284  0.027651 16.18 1.004e-03 127
-#>   61   1932     1 -0.10540 0.06940 -0.2414  0.030632 16.37 8.632e-04 126
-#>   62   1931     1 -0.08589 0.06840 -0.2200  0.048174 16.21 5.992e-03 121
-#>   63   1930     1 -0.01967 0.06924 -0.1554  0.116041 16.30 1.520e-03 119
-#>   64   1929     1 -0.01441 0.06949 -0.1506  0.121787 16.54 5.556e-04 114
-#>   65   1928     1 -0.04379 0.06960 -0.1802  0.092614 16.76 3.408e-03 110
-#>   66   1927     1 -0.01845 0.06726 -0.1503  0.113385 16.60 1.197e-03 111
-#>   67   1926     1 -0.04602 0.06603 -0.1754  0.083400 16.09 2.572e-03 114
-#>   68   1925     1 -0.02375 0.06802 -0.1571  0.109563 15.86 1.478e-03 113
-#>   69   1924     1 -0.05262 0.06577 -0.1815  0.076293 15.96 4.421e-03 113
-#>   70   1923     1 -0.03235 0.06310 -0.1560  0.091311 15.87 6.005e-03 120
+#> Cohort Discontinuity estimates: unsafe, onset 2020, exposed survey 2020 (k = 0), H = 1 pre-shock surveys (2016), b = 2, kernel mean, triangular kernel
+#>  age cohort level        ate       se     lower     higher bb curv   n1
+#>   20   2000     y  0.1073276 0.016962  0.074082  0.1405729  8   NA 2186
+#>   21   1999     y  0.1078241 0.016069  0.076330  0.1393183  8   NA 2432
+#>   22   1998     y  0.0995901 0.014811  0.070561  0.1286194  8   NA 2731
+#>   23   1997     y  0.0965591 0.013345  0.070404  0.1227146  8   NA 2864
+#>   24   1996     y  0.0949680 0.012290  0.070880  0.1190565  8   NA 3013
+#>   25   1995     y  0.0914911 0.011717  0.068526  0.1144565  8   NA 3238
+#>   26   1994     y  0.0918075 0.011154  0.069946  0.1136688  8   NA 3464
+#>   27   1993     y  0.0970146 0.010590  0.076258  0.1177711  8   NA 3722
+#>   28   1992     y  0.0985696 0.010575  0.077844  0.1192955  8   NA 3649
+#>   29   1991     y  0.1054304 0.010590  0.084675  0.1261856  8   NA 3606
+#>   30   1990     y  0.1134677 0.010338  0.093206  0.1337295  8   NA 3496
+#>   31   1989     y  0.1140664 0.010231  0.094015  0.1341179  8   NA 3354
+#>   32   1988     y  0.1173004 0.010470  0.096779  0.1378216  8   NA 3149
+#>   33   1987     y  0.1237950 0.010040  0.104118  0.1434724  8   NA 3238
+#>   34   1986     y  0.1143568 0.009688  0.095370  0.1333441  8   NA 3280
+#>   35   1985     y  0.1040248 0.009718  0.084978  0.1230712  8   NA 3330
+#>   36   1984     y  0.0952960 0.009764  0.076159  0.1144328  8   NA 3391
+#>   37   1983     y  0.0830025 0.009395  0.064588  0.1014166  8   NA 3446
+#>   38   1982     y  0.0662580 0.009539  0.047562  0.0849540  8   NA 3491
+#>   39   1981     y  0.0541491 0.009633  0.035269  0.0730287  8   NA 3508
+#>   40   1980     y  0.0365719 0.009598  0.017760  0.0553842  8   NA 3545
+#>   41   1979     y  0.0371993 0.009679  0.018229  0.0561699  8   NA 3535
+#>   42   1978     y  0.0256480 0.010009  0.006030  0.0452662  8   NA 3478
+#>   43   1977     y  0.0215327 0.010019  0.001896  0.0411692  8   NA 3172
+#>   44   1976     y  0.0257420 0.010305  0.005544  0.0459397  8   NA 2982
+#>   45   1975     y  0.0248420 0.010434  0.004391  0.0452925  8   NA 2749
+#>   46   1974     y  0.0139839 0.010118 -0.005846  0.0338140  8   NA 2551
+#>   47   1973     y  0.0105066 0.009936 -0.008967  0.0299800  8   NA 2494
+#>   48   1972     y  0.0094536 0.009826 -0.009804  0.0287112  8   NA 2773
+#>   49   1971     y  0.0049963 0.009122 -0.012882  0.0228748  8   NA 2999
+#>   50   1970     y -0.0001437 0.008462 -0.016730  0.0164422  8   NA 3226
+#>   51   1969     y -0.0023123 0.007869 -0.017734  0.0131098  8   NA 3432
+#>   52   1968     y -0.0012044 0.007810 -0.016511  0.0141023  8   NA 3572
+#>   53   1967     y -0.0090962 0.007067 -0.022947  0.0047548  8   NA 3715
+#>   54   1966     y -0.0201878 0.006736 -0.033390 -0.0069856  8   NA 3936
+#>   55   1965     y -0.0143530 0.006376 -0.026849 -0.0018572  8   NA 4216
+#>   56   1964     y -0.0168484 0.006168 -0.028938 -0.0047591  8   NA 4530
+#>   57   1963     y -0.0170055 0.005674 -0.028127 -0.0058845  8   NA 4805
+#>   58   1962     y -0.0122882 0.005962 -0.023974 -0.0006028  8   NA 4811
+#>   59   1961     y -0.0143870 0.006353 -0.026838 -0.0019357  8   NA 4787
+#>   60   1960     y -0.0181663 0.006752 -0.031400 -0.0049330  8   NA 4583
+#>   61   1959     y -0.0132608 0.006681 -0.026355 -0.0001671  8   NA 4612
+#>   62   1958     y -0.0171587 0.006820 -0.030526 -0.0037909  8   NA 4543
+#>   63   1957     y -0.0191634 0.006870 -0.032627 -0.0056994  8   NA 4447
+#>   64   1956     y -0.0084110 0.006530 -0.021209  0.0043874  8   NA 4175
+#>   65   1955     y -0.0041370 0.006727 -0.017322  0.0090480  8   NA 3976
+#>   66   1954     y -0.0076736 0.006981 -0.021356  0.0060092  8   NA 3713
+#>   67   1953     y  0.0064047 0.006284 -0.005911  0.0187202  8   NA 3601
+#>   68   1952     y  0.0046961 0.006101 -0.007262  0.0166547  8   NA 3511
+#>   69   1951     y  0.0033835 0.006099 -0.008571  0.0153378  8   NA 3418
+#>   70   1950     y  0.0029385 0.006006 -0.008833  0.0147098  8   NA 3486
 ```
 
 The header repeats the settings. The columns are these.
@@ -214,16 +248,16 @@ The header repeats the settings. The columns are these.
 | Column | Meaning |
 |----|----|
 | `age`, `cohort` | Target age in the exposed survey and the birth cohort, `wave - age`. |
-| `ate` | Estimated effect $`\hat\Delta_c(k)`$. For a categorical outcome it is on the probability scale, so `-0.15` is a fall of 15 percentage points. |
-| `se` | Standard error. It combines the sampling variance of the exposed mean and the variance of the extrapolated counterfactual. |
+| `ate` | Estimated effect $`\hat\Delta_c(k)`$, in units of the outcome. Here `0.10` is a rise of 0.10 on the 0-1 scale. |
+| `se` | Standard error. It combines the sampling variance of the exposed mean and the variance of the counterfactual. |
 | `lower`, `higher` | 95 percent confidence interval, `ate` plus or minus 1.96 `se`. |
-| `bb` | Bias factor $`B`$. Multiplying it by a bound $`M`$ on the curvature of the cohort trend gives the largest possible bias of the local-linear fit. |
-| `curv` | A rule-of-thumb value of $`M`$ estimated from the pre-shock surveys. |
+| `bb` | Bias factor $`B`$. Multiplying it by a bound $`M`$ on the curvature of the cohort trend gives the largest possible bias of a local-linear fit. With one pre-shock survey it is $`\tfrac12 u^2 = 8`$ for $`u = -4`$. |
+| `curv` | A rule-of-thumb value of $`M`$ estimated from the pre-shock surveys. It cannot be estimated from one survey and is missing here, so the bias-aware interval is missing too. |
 | `n1` | Number of exposed respondents in the age band. |
 
 Further columns are stored and can be reached after converting to a
-plain data frame, for example `as.data.frame(fit)$honest_lower`. The
-article on [the estimator and its
+plain data frame, for example `as.data.frame(fit)$n0`. The article on
+[the estimator and its
 inference](https://wenhaojiangsoc.github.io/cohortDD/articles/estimator.md)
 explains each of them.
 
@@ -234,7 +268,7 @@ profile.
 
 summary(fit)
 #>   level ages mean_ate share_signif mean_bb mean_n1
-#> 1     1   51   -0.109        0.431    15.9     184
+#> 1     y   51   0.0394        0.706       8    3529
 ```
 
 `mean_ate` is the average effect across the target ages and
@@ -245,21 +279,82 @@ zero.
 
 ``` r
 
-plot_profile(fit, level = "1", scale = 100, ylab = "Effect (percentage points)")
+plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
-![Estimated effect by age in 1993 with the confidence interval and the
-bias-aware interval.](cohortDD_files/figure-html/profile-1.png)
+![Estimated effect by age in 2020 with the confidence
+interval.](cohortDD_files/figure-html/profile-1.png)
 
-The line is the estimated effect at each age in 1993, in percentage
-points. The dark band is the 95 percent confidence interval. The light
-band is the bias-aware interval, which widens the confidence interval by
-$`M \times B`$ on each side to allow for curvature in the cohort trend.
-In this example the share answering “always wrong” fell among cohorts
-younger than about 60 in 1993, and the estimates for older cohorts are
-close to zero. Neighbouring ages share most of their respondents because
-the age bands overlap, so the profile should be read as a smooth curve
-and not as 51 independent estimates.
+The line is the estimated effect at each age in 2020 and the band is the
+95 percent confidence interval. Cohorts in their twenties moved by about
+0.10, which is 0.4 of the pre-shock standard deviation of the item
+(0.25). The effect is largest in the early thirties, declines steeply
+after 35, and is close to zero by the late forties. Cohorts older than
+that did not move, and those in their late fifties and early sixties
+moved slightly toward feeling safe. Neighbouring ages share most of
+their respondents because the age bands overlap, so the profile should
+be read as a smooth curve and not as 51 independent estimates.
+
+## Compare with the difference-in-differences
+
+A difference-in-differences between young and old is one contrast
+between two parts of this profile.
+[`cdd_groups()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_groups.md)
+estimates the effect for groups of cohorts, and with the two groups of
+Keskintürk (2026), aged 18 to 29 and 30 to 74 in 2020, their difference
+reproduces his estimate.
+
+``` r
+
+two <- data.frame(label = c("18-29", "30-74"), mid = c(23.5, 52), hw = c(5.5, 22))
+g <- cdd_groups(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1, order = 0,
+                continuous = TRUE, groups = two, controls = c("factor(sex)", "factor(educ)"))
+g[, c("group", "ate", "se", "n1")]
+#>   group    ate      se    n1
+#> 1 18-29 0.1014 0.00843  7058
+#> 2 30-74 0.0148 0.00273 32294
+diff(rev(g$ate))   # young minus old
+#> [1] 0.0866
+```
+
+The contrast is about 0.09, close to the regression
+difference-in-differences on these data. The profile adds what the
+contrast leaves out. The older group did not move in 2020, so the
+contrast is almost entirely the response of the young, and the response
+stops near age 45 and not at 29. Moving the cut for “young” from 29
+toward 44 makes the difference-in-differences larger. The article on
+[groups, trajectories and population
+averages](https://wenhaojiangsoc.github.io/cohortDD/articles/groups.md)
+follows the same cohorts to 2022.
+
+## How much could the item have drifted?
+
+With one pre-shock survey the estimate attributes to the shock every
+change at fixed age between 2016 and 2020. The `unsafe` item cannot show
+how large that change would have been without a shock. A related item
+can: `grade_police`, a grade given to the local police, was asked in
+2016 and 2018, before the shock. Applying the same estimator to a
+pretend onset in 2018 measures two years of drift.
+
+``` r
+
+drift <- cdd_popavg(ces_police, "grade_police", onset = 2018, wave = 2018, H = 1, order = 0,
+                    continuous = TRUE, controls = c("factor(sex)", "factor(educ)"))
+drift[, c("group", "wave", "ate", "se")]
+#>   group wave    ate      se
+#> 1 20-70 2018 0.0258 0.00245
+```
+
+The grade moved by about 0.026 in two years with no shock, which is 0.11
+of its standard deviation. Over four years that would be about 0.2
+standard deviations, more than the population-average effect on `unsafe`
+in 2020 (0.14 standard deviations). The level of the estimates is
+therefore fragile. The drift was nearly the same at every age, so
+differences between cohorts are not affected by it: the gap of about 0.1
+between cohorts in their twenties and cohorts over 45 is the robust
+finding. The article on [tests and
+falsification](https://wenhaojiangsoc.github.io/cohortDD/articles/tests.md)
+describes these checks in general.
 
 ## Next steps
 
@@ -281,3 +376,8 @@ and not as 51 independent estimates.
   averages](https://wenhaojiangsoc.github.io/cohortDD/articles/groups.md)
   summarizes the profile by age group and follows cohorts across later
   surveys.
+
+## Reference
+
+Keskintürk, T. (2026). Generational imprinting: How political events
+shape cohorts. *Social Forces*. <doi:10.1093/sf/soag143>

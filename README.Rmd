@@ -28,32 +28,37 @@ remotes::install_github("wenhaojiangsoc/cohortDD")
 
 ## A minimal example
 
-The bundled extract of the General Social Survey, `gss_culture`, contains the item on sexual relations between adults of the same sex (`homosex`, where level 1 is "always wrong").
-The share answering "always wrong" was flat for two decades and fell after the gay-rights controversy of 1992-93.
-The shock onset is 1992 and the first exposed survey is 1993.
-The call below estimates the effect on each cohort aged 20 to 70 in 1993, using a local-linear fit (`order = 1`) through the five pre-shock surveys of 1987 to 1991 (`H = 5`) and pooling respondents within five years of each target age (`b = 5`).
+The running example is the killing of George Floyd on May 25, 2020 and its effect on how safe the police make people feel.
+Keskintürk (2026) studied it with a difference-in-differences between young and older respondents, and the example here estimates the response of every cohort.
+The bundled extract of the Cooperative Election Study, `ces_police`, contains non-Hispanic White respondents of 2016, 2018, 2020 and 2022.
+The outcome `unsafe` is the answer to "Do the police make you feel safe?", coded from 0 (mostly safe) to 1 (mostly unsafe).
+
+The item was asked once before the shock, in 2016, and then in 2020 and 2022.
+With one pre-shock survey (`H = 1`) the only available extrapolant is the kernel mean (`order = 0`): each cohort in 2020 is compared with respondents who were the same age in 2016.
+The call below estimates the effect on each cohort aged 20 to 70 in 2020, pooling respondents within two years of each target age (`b = 2`).
 
 ```{r example}
 library(cohortDD)
-data(gss_culture)
+data(ces_police)
 
-fit <- cdd(gss_culture, outcome = "homosex", onset = 1992, wave = 1993,
-           H = 5, b = 5, order = 1, ages = 20:70, levels = 1,
-           controls = c("factor(race)", "factor(sex)", "educ"),
-           reweight = c("factor(race)", "factor(sex)"))
+fit <- cdd(ces_police, outcome = "unsafe", onset = 2020, wave = 2020,
+           H = 1, b = 2, order = 0, ages = 20:70, continuous = TRUE,
+           controls = c("factor(sex)", "factor(educ)"),
+           reweight = "factor(sex)")
 
 head(as.data.frame(fit)[, c("age", "cohort", "ate", "se", "lower", "higher")])
 ```
 
 Each row is one cohort.
-The column `ate` is the estimated effect on the probability of answering "always wrong", `se` is its standard error, and `lower` and `higher` bound the 95 percent confidence interval.
+The column `ate` is the estimated effect on the 0-1 scale, `se` is its standard error, and `lower` and `higher` bound the 95 percent confidence interval.
 
-```{r profile, fig.alt = "Estimated effect of the 1992-93 shock on the share answering always wrong, by age in 1993."}
-plot_profile(fit, level = "1", scale = 100, ylab = "Effect (percentage points)")
+```{r profile, fig.alt = "Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020."}
+plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
-The line is the estimated effect by age in 1993.
-The dark band is the 95 percent confidence interval and the light band is the bias-aware interval, which adds the largest bias the extrapolation can have when the curvature of the cohort trend is bounded.
+The line is the estimated effect by age in 2020 and the band is the 95 percent confidence interval.
+Cohorts younger than about 45 moved toward feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock standard deviation), and older cohorts did not move.
+A young-versus-old difference-in-differences reports one number for this pattern; the profile shows where the response stops.
 
 ## Where to go next
 
@@ -66,6 +71,8 @@ The dark band is the 95 percent confidence interval and the light band is the bi
 | Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_dynamics()`, `plot_bandwidth()` |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](articles/groups.html) | `cdd_groups()`, `cdd_popavg()`, `cdd_design()` |
 
-## Reference
+## References
 
 Jiang, W., Mark, N., and Wu, L. L. The Cohort Discontinuity Design. Working paper.
+
+Keskintürk, T. (2026). Generational imprinting: How political events shape cohorts. *Social Forces*. doi:10.1093/sf/soag143

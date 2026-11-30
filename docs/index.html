@@ -81,29 +81,30 @@
 <div class="section level2">
 <h2 id="a-minimal-example">A minimal example<a class="anchor" aria-label="anchor" href="#a-minimal-example"></a>
 </h2>
-<p>The bundled extract of the General Social Survey, <code>gss_culture</code>, contains the item on sexual relations between adults of the same sex (<code>homosex</code>, where level 1 is “always wrong”). The share answering “always wrong” was flat for two decades and fell after the gay-rights controversy of 1992-93. The shock onset is 1992 and the first exposed survey is 1993. The call below estimates the effect on each cohort aged 20 to 70 in 1993, using a local-linear fit (<code>order = 1</code>) through the five pre-shock surveys of 1987 to 1991 (<code>H = 5</code>) and pooling respondents within five years of each target age (<code>b = 5</code>).</p>
+<p>The running example is the killing of George Floyd on May 25, 2020 and its effect on how safe the police make people feel. Keskintürk (2026) studied it with a difference-in-differences between young and older respondents, and the example here estimates the response of every cohort. The bundled extract of the Cooperative Election Study, <code>ces_police</code>, contains non-Hispanic White respondents of 2016, 2018, 2020 and 2022. The outcome <code>unsafe</code> is the answer to “Do the police make you feel safe?”, coded from 0 (mostly safe) to 1 (mostly unsafe).</p>
+<p>The item was asked once before the shock, in 2016, and then in 2020 and 2022. With one pre-shock survey (<code>H = 1</code>) the only available extrapolant is the kernel mean (<code>order = 0</code>): each cohort in 2020 is compared with respondents who were the same age in 2016. The call below estimates the effect on each cohort aged 20 to 70 in 2020, pooling respondents within two years of each target age (<code>b = 2</code>).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ces_police</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, outcome <span class="op">=</span> <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>,</span>
-<span>           H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>           controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span>
-<span>           reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">ces_police</span>, outcome <span class="op">=</span> <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, wave <span class="op">=</span> <span class="fl">2020</span>,</span>
+<span>           H <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">2</span>, order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, continuous <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>           controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(sex)"</span>, <span class="st">"factor(educ)"</span><span class="op">)</span>,</span>
+<span>           reweight <span class="op">=</span> <span class="st">"factor(sex)"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   age cohort    ate     se  lower  higher</span></span>
-<span><span class="co">#&gt; 1  20   1973 -0.175 0.0747 -0.322 -0.0288</span></span>
-<span><span class="co">#&gt; 2  21   1972 -0.175 0.0723 -0.317 -0.0335</span></span>
-<span><span class="co">#&gt; 3  22   1971 -0.205 0.0671 -0.337 -0.0738</span></span>
-<span><span class="co">#&gt; 4  23   1970 -0.174 0.0627 -0.297 -0.0514</span></span>
-<span><span class="co">#&gt; 5  24   1969 -0.140 0.0597 -0.257 -0.0225</span></span>
-<span><span class="co">#&gt; 6  25   1968 -0.136 0.0590 -0.252 -0.0205</span></span></code></pre></div>
-<p>Each row is one cohort. The column <code>ate</code> is the estimated effect on the probability of answering “always wrong”, <code>se</code> is its standard error, and <code>lower</code> and <code>higher</code> bound the 95 percent confidence interval.</p>
+<span><span class="co">#&gt;   age cohort    ate     se  lower higher</span></span>
+<span><span class="co">#&gt; 1  20   2000 0.1073 0.0170 0.0741  0.141</span></span>
+<span><span class="co">#&gt; 2  21   1999 0.1078 0.0161 0.0763  0.139</span></span>
+<span><span class="co">#&gt; 3  22   1998 0.0996 0.0148 0.0706  0.129</span></span>
+<span><span class="co">#&gt; 4  23   1997 0.0966 0.0133 0.0704  0.123</span></span>
+<span><span class="co">#&gt; 5  24   1996 0.0950 0.0123 0.0709  0.119</span></span>
+<span><span class="co">#&gt; 6  25   1995 0.0915 0.0117 0.0685  0.114</span></span></code></pre></div>
+<p>Each row is one cohort. The column <code>ate</code> is the estimated effect on the 0-1 scale, <code>se</code> is its standard error, and <code>lower</code> and <code>higher</code> bound the 95 percent confidence interval.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-profile-1.png" alt="Estimated effect of the 1992-93 shock on the share answering always wrong, by age in 1993." width="100%"></p>
-<p>The line is the estimated effect by age in 1993. The dark band is the 95 percent confidence interval and the light band is the bias-aware interval, which adds the largest bias the extrapolation can have when the curvature of the cohort trend is bounded.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, ylab <span class="op">=</span> <span class="st">"Effect on feeling unsafe (0-1 scale)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%"></p>
+<p>The line is the estimated effect by age in 2020 and the band is the 95 percent confidence interval. Cohorts younger than about 45 moved toward feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock standard deviation), and older cohorts did not move. A young-versus-old difference-in-differences reports one number for this pattern; the profile shows where the response stops.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -166,9 +167,10 @@
 </table>
 </div>
 <div class="section level2">
-<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Jiang, W., Mark, N., and Wu, L. L. The Cohort Discontinuity Design. Working paper.</p>
+<p>Keskintürk, T. (2026). Generational imprinting: How political events shape cohorts. <em>Social Forces</em>. <a href="doi:10.1093/sf/soag143" class="uri">doi:10.1093/sf/soag143</a></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

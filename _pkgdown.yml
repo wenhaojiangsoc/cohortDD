@@ -81,6 +81,7 @@ reference:
 - title: Data
   contents:
   - gss_culture
+  - ces_police
 - title: Utilities
   desc: Kernels, survey weights of the kernel, and anything not listed above.
   contents:
@@ -101,3 +102,4 @@ reference:
   - -starts_with("plot_")
   - -theme_cdd
   - -gss_culture
+  - -ces_police

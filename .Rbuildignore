@@ -8,3 +8,4 @@
 ^pkgdown$
 ^vignettes/articles$
 ^\.gitignore$
+^data-raw$

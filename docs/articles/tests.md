@@ -26,7 +26,13 @@ ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
 The running example is the 1992-93 shock with outcome `homosex`, level 1
-(“always wrong”), onset $`t_0 = 1992`$, and exposed survey 1993.
+(“always wrong”), onset $`t_0 = 1992`$, and exposed survey 1993. Most of
+these checks need several pre-shock surveys, which the George Floyd
+example of the [get-started
+article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) does not
+have, so this article uses a General Social Survey example. The
+get-started article shows the one check that example allows, a null-date
+estimate on a related item.
 
 ## Placebo shocks
 
