@@ -100,7 +100,11 @@ cdd(
 
   Character vector of terms for composition stabilization within cohorts
   (inverse-probability reweighting toward each cohort's pooled covariate
-  distribution), applied to every cohort that enters an age band. Use
+  distribution), applied to every cohort that enters an age band. The
+  weights are built from the surveys before the window (the reference)
+  and the surveys from the start of the window through the exposed
+  survey `wave`; surveys fielded after `wave` do not enter, so an
+  estimate does not change when later surveys are added to the data. Use
   time-invariant covariates only. `NULL` to skip.
 
 - balance:
@@ -164,8 +168,8 @@ fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
            ages = c(25, 45, 65), controls = c("factor(race)", "factor(sex)", "educ"),
            reweight = c("factor(race)", "factor(sex)"))
 fit[fit$level == "1", c("age", "ate", "se", "bb")]
-#>  age     ate      se    bb
-#>   25 -0.1343 0.05907 15.66
-#>   45 -0.1482 0.05442 15.54
-#>   65 -0.0353 0.06614 16.80
+#>  age      ate      se    bb
+#>   25 -0.12850 0.05938 15.83
+#>   45 -0.14639 0.05409 15.51
+#>   65 -0.03386 0.06622 16.87
 ```

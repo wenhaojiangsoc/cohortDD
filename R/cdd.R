@@ -33,8 +33,11 @@
 #'   entering the extrapolation additively. `NULL` for none.
 #' @param reweight Character vector of terms for composition stabilization within
 #'   cohorts (inverse-probability reweighting toward each cohort's pooled covariate
-#'   distribution), applied to every cohort that enters an age band. Use
-#'   time-invariant covariates only. `NULL` to skip.
+#'   distribution), applied to every cohort that enters an age band. The weights
+#'   are built from the surveys before the window (the reference) and the surveys
+#'   from the start of the window through the exposed survey `wave`; surveys
+#'   fielded after `wave` do not enter, so an estimate does not change when later
+#'   surveys are added to the data. Use time-invariant covariates only. `NULL` to skip.
 #' @param balance Logical; also reweight the comparison sample toward the treated
 #'   sample's covariate distribution (`controls`) by inverse odds.
 #' @param continuous Logical; treat the outcome as continuous (single equation).
@@ -80,7 +83,7 @@ cdd <- function(data, outcome, onset, wave, H = 5, b = 5, ages = 20:70,
   kw <- wave_weights(W, kernel)
 
   ## ---- composition stabilization within cohorts -------------------------
-  if (!is.null(reweight)) d <- stabilize_composition(d, reweight, b, ages, pre_start)
+  if (!is.null(reweight)) d <- stabilize_composition(d, reweight, b, ages, pre_start, wave)
 
   ## ---- outcome levels ---------------------------------------------------
   y <- d[[outcome]]
@@ -200,13 +203,16 @@ empty_row <- function(a, wave, l) {
 
 ## Inverse-probability reweighting of each cohort's window observations toward
 ## the cohort's covariate distribution pooled over the waves before the window.
-stabilize_composition <- function(d, reweight, b, ages, pre_start) {
+## Only surveys from the start of the window through the exposed survey are reweighted
+## and enter the propensity model: surveys fielded after the exposed one must not
+## influence an estimate for it.
+stabilize_composition <- function(d, reweight, b, ages, pre_start, wave = Inf) {
   f <- rhs_formula(".src", reweight)
   ## every cohort that can enter an age band [a - b, a + b] for some target age a
-  incl <- sort(unique(d$.cohort[d$.age >= min(ages) - b & d$.age <= max(ages) + b & d$.yr >= pre_start]))
+  incl <- sort(unique(d$.cohort[d$.age >= min(ages) - b & d$.age <= max(ages) + b & d$.yr >= pre_start & d$.yr <= wave]))
   for (cc in incl) {
     pooled <- d[abs(d$.cohort - cc) <= b & d$.yr < pre_start, , drop = FALSE]
-    tomatch <- d[d$.cohort == cc & d$.yr >= pre_start, , drop = FALSE]
+    tomatch <- d[d$.cohort == cc & d$.yr >= pre_start & d$.yr <= wave, , drop = FALSE]
     if (nrow(pooled) == 0 || nrow(tomatch) == 0) next
     pooled$.src <- 1; tomatch$.src <- 0
     comb <- rbind(pooled, tomatch)

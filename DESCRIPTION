@@ -1,7 +1,7 @@
 Package: cohortDD
 Type: Package
 Title: Cohort Discontinuity Design for Period Shocks in Repeated Cross-Sections
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: c(
     person("Wenhao", "Jiang", email = "111535219+wenhaojiangsoc@users.noreply.github.com", role = c("aut", "cre")),
     person("Nicholas", "Mark", role = "aut"),

@@ -172,9 +172,9 @@ The population estimate does not depend on `b`, because it pools all ages in one
 ## Covariates and composition: `controls` and `reweight`
 
 Successive surveys differ in who answers them, and cohorts lose members selectively as they age.
-`controls` adjusts the comparison for differences between the exposed and the comparison samples, and `reweight` rescales each cohort's respondents toward the cohort's long-run composition.
+`controls` adjusts the comparison for differences between the exposed and the comparison samples, and `reweight` rescales each cohort's respondents toward the cohort's long-run composition. The weights are built only from surveys up to the exposed one, so an estimate for 2016 does not change when later surveys are added to the data.
 Without any adjustment the estimate is `r pts(raw$ate)` points, with controls `r pts(ctl$ate)`, and with both `r pts(main$ate)` (panel C).
-The adjustment moves the estimate by about a point and a half, which is small relative to the estimate itself, so the shift is not produced by a change in who was interviewed.
+The adjustment moves the estimate by `r formatC(100 * abs(main$ate - raw$ate), format = "f", digits = 1)` points, which is small relative to the estimate itself, so the shift is not produced by a change in who was interviewed.
 
 ## The curvature bound: `M`
 

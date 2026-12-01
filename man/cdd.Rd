@@ -54,8 +54,11 @@ entering the extrapolation additively. \code{NULL} for none.}
 
 \item{reweight}{Character vector of terms for composition stabilization within
 cohorts (inverse-probability reweighting toward each cohort's pooled covariate
-distribution), applied to every cohort that enters an age band. Use
-time-invariant covariates only. \code{NULL} to skip.}
+distribution), applied to every cohort that enters an age band. The weights
+are built from the surveys before the window (the reference) and the surveys
+from the start of the window through the exposed survey \code{wave}; surveys
+fielded after \code{wave} do not enter, so an estimate does not change when later
+surveys are added to the data. Use time-invariant covariates only. \code{NULL} to skip.}
 
 \item{balance}{Logical; also reweight the comparison sample toward the treated
 sample's covariate distribution (\code{controls}) by inverse odds.}

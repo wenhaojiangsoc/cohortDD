@@ -408,9 +408,9 @@ fit_cov <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
                reweight = c("factor(race)", "factor(sex)"))
 as.data.frame(fit_cov)[, c("age", "ate", "se", "bb")]
 #>   age     ate     se   bb
-#> 1  25 -0.1343 0.0591 15.7
-#> 2  45 -0.1482 0.0544 15.5
-#> 3  65 -0.0353 0.0661 16.8
+#> 1  25 -0.1285 0.0594 15.8
+#> 2  45 -0.1464 0.0541 15.5
+#> 3  65 -0.0339 0.0662 16.9
 ```
 
 ## Summary of the output columns

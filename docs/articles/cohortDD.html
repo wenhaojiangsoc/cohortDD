@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -170,9 +170,9 @@ surveys.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>,</span>
 <span>                       <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span>, <span class="st">"n1"</span>, <span class="st">"n0"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   age cohort   ate     se   lower higher honest_lower honest_higher  n1   n0</span></span>
-<span><span class="co">#&gt; 1  25   1991 0.219 0.0573  0.1066  0.331       0.0984         0.340 277  831</span></span>
-<span><span class="co">#&gt; 2  45   1971 0.140 0.0576  0.0276  0.253       0.0213         0.260 206 1033</span></span>
-<span><span class="co">#&gt; 3  65   1951 0.104 0.0630 -0.0200  0.227      -0.0203         0.227 218  717</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  25   1991 0.220 0.0575  0.1073  0.333       0.0992         0.341 277  831</span></span>
+<span><span class="co">#&gt; 2  45   1971 0.130 0.0582  0.0163  0.244       0.0103         0.250 206 1033</span></span>
+<span><span class="co">#&gt; 3  65   1951 0.109 0.0628 -0.0143  0.232      -0.0144         0.232 218  717</span></span></code></pre></div>
 <p>Each row is one target age. The column <code>ate</code> is the
 estimated effect as a share, <code>lower</code> and <code>higher</code>
 bound the 95 percent sampling interval, and <code>honest_lower</code>
@@ -192,10 +192,10 @@ small wrapper keeps the settings in one place.</p>
 <span><span class="va">main</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">main</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;     ate     se lower higher honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1 0.172 0.0273 0.119  0.226        0.114          0.23</span></span></code></pre></div>
-<p>The share saying too little was 17.2 points above the extrapolated
-trend in 2016, with a sampling interval of 11.9 to 22.6 and a bias-aware
-interval of 11.4 to 23.0.</p>
+<span><span class="co">#&gt; 1 0.167 0.0274 0.114  0.221        0.109         0.225</span></span></code></pre></div>
+<p>The share saying too little was 16.7 points above the extrapolated
+trend in 2016, with a sampling interval of 11.4 to 22.1 and a bias-aware
+interval of 10.9 to 22.5.</p>
 </div>
 <div class="section level2">
 <h2 id="four-specifications-at-a-glance">Four specifications at a glance<a class="anchor" aria-label="anchor" href="#four-specifications-at-a-glance"></a>
@@ -229,7 +229,7 @@ Every specification gives an estimate inside that band.</p>
 </h2>
 <p>More surveys make the fitted trend more precise, and they also reach
 further into the past, where the trend may have been different. Panel A
-shows that the estimate moves between 14.0 and 17.3 points across three
+shows that the estimate moves between 14.1 and 16.8 points across three
 to eight surveys and is least precise with three.</p>
 <p><code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code> makes the choice from the pre-event
 surveys alone. For each window and each extrapolant it estimates the
@@ -273,14 +273,14 @@ surveys before it.</p>
 <td align="center">1.9</td>
 <td align="center">2.3</td>
 <td align="center">2.9</td>
-<td align="center">3.4</td>
+<td align="center">3.5</td>
 <td align="center">4.0</td>
-<td align="center">4.5</td>
+<td align="center">4.6</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">Standard error</td>
-<td align="center">4.7</td>
+<td align="center">4.6</td>
 <td align="center">4.5</td>
 <td align="center">4.4</td>
 <td align="center">4.3</td>
@@ -293,29 +293,29 @@ surveys before it.</p>
 <td align="center"><strong>5.0</strong></td>
 <td align="center">5.1</td>
 <td align="center">5.3</td>
-<td align="center">5.5</td>
-<td align="center">5.8</td>
+<td align="center">5.6</td>
+<td align="center">5.9</td>
 <td align="center">6.2</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">Estimate</td>
-<td align="center">16.9</td>
-<td align="center">16.7</td>
 <td align="center">16.4</td>
-<td align="center">16.1</td>
-<td align="center">16.1</td>
 <td align="center">16.0</td>
+<td align="center">15.8</td>
+<td align="center">15.5</td>
+<td align="center">15.5</td>
+<td align="center">15.4</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left">95% sampling interval</td>
-<td align="center">(12.7, 21.1)</td>
-<td align="center">(12.6, 20.8)</td>
-<td align="center">(12.4, 20.4)</td>
-<td align="center">(12.2, 20.1)</td>
-<td align="center">(12.2, 20.0)</td>
-<td align="center">(12.1, 19.8)</td>
+<td align="center">(12.2, 20.6)</td>
+<td align="center">(12.0, 20.1)</td>
+<td align="center">(11.8, 19.8)</td>
+<td align="center">(11.6, 19.5)</td>
+<td align="center">(11.6, 19.4)</td>
+<td align="center">(11.5, 19.3)</td>
 </tr>
 <tr class="even">
 <td align="left">Local-linear fit</td>
@@ -325,7 +325,7 @@ surveys before it.</p>
 <td align="center">0.5</td>
 <td align="center">0.7</td>
 <td align="center">0.9</td>
-<td align="center">1.0</td>
+<td align="center">1.1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -343,29 +343,29 @@ surveys before it.</p>
 <td align="center">7.5</td>
 <td align="center">6.5</td>
 <td align="center">5.9</td>
-<td align="center">5.6</td>
-<td align="center">5.4</td>
+<td align="center">5.7</td>
+<td align="center">5.5</td>
 <td align="center"><strong>5.3</strong></td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left">Estimate</td>
-<td align="center">14.0</td>
+<td align="center">14.1</td>
+<td align="center">15.9</td>
+<td align="center">16.7</td>
+<td align="center">16.8</td>
 <td align="center">16.3</td>
-<td align="center">17.2</td>
-<td align="center">17.3</td>
-<td align="center">16.8</td>
-<td align="center">16.8</td>
+<td align="center">16.3</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">95% sampling interval</td>
 <td align="center">(7.3, 20.8)</td>
-<td align="center">(10.4, 22.2)</td>
-<td align="center">(11.9, 22.6)</td>
-<td align="center">(12.2, 22.4)</td>
-<td align="center">(12.0, 21.7)</td>
-<td align="center">(12.1, 21.6)</td>
+<td align="center">(10.0, 21.8)</td>
+<td align="center">(11.4, 22.1)</td>
+<td align="center">(11.7, 21.8)</td>
+<td align="center">(11.4, 21.2)</td>
+<td align="center">(11.5, 21.0)</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -402,8 +402,8 @@ data is not covered by the stated intervals.</p>
 the pre-event surveys, which is precise but biased when the trend has a
 slope. With <code>order = 1</code> it is a line through them, which
 removes the slope bias at the cost of a larger variance. On the same
-five surveys the two give 17.2 and 16.4 points, and the kernel mean that
-the rule selects gives 16.9 (panel B). The kernel mean has the narrower
+five surveys the two give 16.7 and 15.8 points, and the kernel mean that
+the rule selects gives 16.4 (panel B). The kernel mean has the narrower
 interval in each case, and the agreement among the three shows that the
 choice does not drive the result here.</p>
 </div>
@@ -421,12 +421,12 @@ per age can use <code>b = 1</code> or <code>b = 2</code>.</p>
 <span>                                 ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">byb</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"n1"</span>, <span class="st">"n0"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   b    ate     se  n1   n0</span></span>
-<span><span class="co">#&gt; 1 2 0.0804 0.0801  98  473</span></span>
-<span><span class="co">#&gt; 2 3 0.0863 0.0729 134  644</span></span>
-<span><span class="co">#&gt; 3 5 0.1405 0.0576 206 1033</span></span>
-<span><span class="co">#&gt; 4 7 0.1177 0.0495 290 1400</span></span></code></pre></div>
-<p>At age 45 the standard error falls from 8.0 points with
-<code>b = 2</code> to 4.9 with <code>b = 7</code>, as the number of
+<span><span class="co">#&gt; 1 2 0.0770 0.0793  98  473</span></span>
+<span><span class="co">#&gt; 2 3 0.0797 0.0737 134  644</span></span>
+<span><span class="co">#&gt; 3 5 0.1304 0.0582 206 1033</span></span>
+<span><span class="co">#&gt; 4 7 0.1134 0.0500 290 1400</span></span></code></pre></div>
+<p>At age 45 the standard error falls from 7.9 points with
+<code>b = 2</code> to 5.0 with <code>b = 7</code>, as the number of
 exposed respondents rises from 98 to 290. The population estimate does
 not depend on <code>b</code>, because it pools all ages in one band.</p>
 </div>
@@ -438,11 +438,13 @@ not depend on <code>b</code>, because it pools all ages in one band.</p>
 members selectively as they age. <code>controls</code> adjusts the
 comparison for differences between the exposed and the comparison
 samples, and <code>reweight</code> rescales each cohort’s respondents
-toward the cohort’s long-run composition. Without any adjustment the
-estimate is 15.8 points, with controls 16.0, and with both 17.2 (panel
-C). The adjustment moves the estimate by about a point and a half, which
-is small relative to the estimate itself, so the shift is not produced
-by a change in who was interviewed.</p>
+toward the cohort’s long-run composition. The weights are built only
+from surveys up to the exposed one, so an estimate for 2016 does not
+change when later surveys are added to the data. Without any adjustment
+the estimate is 15.8 points, with controls 16.0, and with both 16.7
+(panel C). The adjustment moves the estimate by 0.9 points, which is
+small relative to the estimate itself, so the shift is not produced by a
+change in who was interviewed.</p>
 </div>
 <div class="section level2">
 <h2 id="the-curvature-bound-m">The curvature bound: <code>M</code><a class="anchor" aria-label="anchor" href="#the-curvature-bound-m"></a>
@@ -458,9 +460,9 @@ would first reach zero.</p>
 <code class="sourceCode R"><span><span class="va">brk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">main</span><span class="op">)</span></span>
 <span><span class="va">brk</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;     ate     se     curv      M0</span></span>
-<span><span class="co">#&gt; 1 0.172 0.0273 0.000173 0.00482</span></span></code></pre></div>
-<p>The breakdown value is 28 times the calibrated curvature. Even at ten
-times the calibrated value the bias-aware interval runs from 7.6 to 26.8
+<span><span class="co">#&gt; 1 0.167 0.0274 0.000172 0.00461</span></span></code></pre></div>
+<p>The breakdown value is 27 times the calibrated curvature. Even at ten
+times the calibrated value the bias-aware interval runs from 7.1 to 26.4
 points, so the conclusion does not rest on the calibration.</p>
 </div>
 <div class="section level2">
@@ -481,9 +483,9 @@ exposed.</p>
 <span>               xlab <span class="op">=</span> <span class="st">"Survey treated as the first one after an event"</span>, ylab <span class="op">=</span> <span class="st">"Estimate (points)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2006</span>, <span class="fl">2018</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cohortDD_files/figure-html/placebo-1.png" class="r-plt" alt="" width="672"></p>
-<p>The estimates at 2006, 2012, and 2014 (open markers) are 2.2, 1.5,
-1.8 points, and none is distinguishable from zero. The estimates at 2016
-and 2018 are 17.2 and 20.9. <code><a href="../reference/cdd_placebo.html">cdd_placebo()</a></code> returns the same
+<p>The estimates at 2006, 2012, and 2014 (open markers) are 2.6, 1.4,
+2.1 points, and none is distinguishable from zero. The estimates at 2016
+and 2018 are 16.7 and 21.1. <code><a href="../reference/cdd_placebo.html">cdd_placebo()</a></code> returns the same
 placebo estimates age by age.</p>
 </div>
 <div class="section level2">
@@ -503,13 +505,13 @@ into later surveys.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grp</span><span class="op">[</span><span class="va">grp</span><span class="op">$</span><span class="va">wave</span> <span class="op">==</span> <span class="fl">2016</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"n1"</span>, <span class="st">"n0"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   group   ate     se  n1   n0</span></span>
-<span><span class="co">#&gt; 1 20-30 0.187 0.0582 288  869</span></span>
-<span><span class="co">#&gt; 2 30-44 0.142 0.0519 309 1369</span></span>
-<span><span class="co">#&gt; 3 45-59 0.188 0.0467 338 1392</span></span>
-<span><span class="co">#&gt; 4 60-74 0.143 0.0563 246  856</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 20-30 0.184 0.0584 288  869</span></span>
+<span><span class="co">#&gt; 2 30-44 0.139 0.0521 309 1369</span></span>
+<span><span class="co">#&gt; 3 45-59 0.190 0.0468 338 1392</span></span>
+<span><span class="co">#&gt; 4 60-74 0.149 0.0560 246  856</span></span></code></pre></div>
 <p>The filled markers are the 2016 survey and the open ones the 2018
 survey, with the population estimate at the left. In 2016 the four
-groups moved by 18.7, 14.2, 18.8, 14.3 points from the youngest to the
+groups moved by 18.4, 13.9, 19.0, 14.9 points from the youngest to the
 oldest, all inside the band of the population estimate. Adults in their
 sixties responded as much as adults in their twenties, a result that a
 comparison of the young with the old would have reported as no
@@ -539,13 +541,13 @@ its shape.</p>
 </h2>
 <p>The 2018 survey observes the same cohorts three years after the
 onset, and the group figure above shows it as the lighter series. The
-population estimate is 20.9 points, and the bias-aware interval is wider
+population estimate is 21.1 points, and the bias-aware interval is wider
 than in 2016 because the trend is extended further.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wave"</span>, <span class="st">"k"</span>, <span class="st">"ate"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   wave k   ate lower higher honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1 2016 1 0.172 0.119  0.226        0.114         0.230</span></span>
-<span><span class="co">#&gt; 2 2018 3 0.209 0.143  0.276        0.132         0.287</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 2016 1 0.167 0.114  0.221        0.109         0.225</span></span>
+<span><span class="co">#&gt; 2 2018 3 0.211 0.145  0.278        0.134         0.289</span></span></code></pre></div>
 <p>An estimate at a later survey measures everything that moved the item
 since the last pre-event survey, and the 2018 survey also follows the
 2016 election, so it is best read as the effect of the period.</p>
@@ -574,19 +576,19 @@ since the last pre-event survey, and the 2018 survey also follows the
 <tr class="even">
 <td>Pre-event surveys</td>
 <td><code>H</code></td>
-<td>14.0 to 17.3 points across 3 to 8 surveys; least precise at 3.</td>
+<td>14.1 to 16.8 points across 3 to 8 surveys; least precise at 3.</td>
 </tr>
 <tr class="odd">
 <td>Extrapolant</td>
 <td><code>order</code></td>
-<td>Kernel mean 16.4, local-linear 17.2 on the same surveys; smaller
+<td>Kernel mean 15.8, local-linear 16.7 on the same surveys; smaller
 standard error for the mean.</td>
 </tr>
 <tr class="even">
 <td>Age band</td>
 <td><code>b</code></td>
 <td>No effect on the population estimate; standard error at one age
-falls from 8.0 to 4.9 points between 2 and 7.</td>
+falls from 7.9 to 5.0 points between 2 and 7.</td>
 </tr>
 <tr class="odd">
 <td>Covariates</td>
@@ -596,30 +598,30 @@ falls from 8.0 to 4.9 points between 2 and 7.</td>
 <tr class="even">
 <td>Composition weights</td>
 <td><code>reweight</code></td>
-<td>16.0 without, 17.2 with.</td>
+<td>16.0 without, 16.7 with.</td>
 </tr>
 <tr class="odd">
 <td>Curvature bound</td>
 <td><code>M</code></td>
 <td>Interval still excludes zero at ten times the calibrated value;
-breakdown at 28 times.</td>
+breakdown at 27 times.</td>
 </tr>
 <tr class="even">
 <td>Placebo dates</td>
 <td>
 <code>onset</code>, <code>wave</code>
 </td>
-<td>2.2, 1.5, 1.8 points before the event against 17.2 after.</td>
+<td>2.6, 1.4, 2.1 points before the event against 16.7 after.</td>
 </tr>
 <tr class="odd">
 <td>Cohort groups</td>
 <td><code><a href="../reference/cdd_groups.html">cdd_groups()</a></code></td>
-<td>18.7, 14.2, 18.8, 14.3 points; no gradient by age.</td>
+<td>18.4, 13.9, 19.0, 14.9 points; no gradient by age.</td>
 </tr>
 <tr class="even">
 <td>Later survey</td>
 <td><code>wave</code></td>
-<td>20.9 points in 2018, with a wider bias-aware interval.</td>
+<td>21.1 points in 2018, with a wider bias-aware interval.</td>
 </tr>
 </tbody>
 </table>

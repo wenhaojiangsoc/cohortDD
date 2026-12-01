@@ -41,7 +41,7 @@ sum of squared smoother weights."><meta property="og:image" content="https://wen
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -172,8 +172,11 @@ entering the extrapolation additively. <code>NULL</code> for none.</p></dd>
 <dt id="arg-reweight">reweight<a class="anchor" aria-label="anchor" href="#arg-reweight"></a></dt>
 <dd><p>Character vector of terms for composition stabilization within
 cohorts (inverse-probability reweighting toward each cohort's pooled covariate
-distribution), applied to every cohort that enters an age band. Use
-time-invariant covariates only. <code>NULL</code> to skip.</p></dd>
+distribution), applied to every cohort that enters an age band. The weights
+are built from the surveys before the window (the reference) and the surveys
+from the start of the window through the exposed survey <code>wave</code>; surveys
+fielded after <code>wave</code> do not enter, so an estimate does not change when later
+surveys are added to the data. Use time-invariant covariates only. <code>NULL</code> to skip.</p></dd>
 
 
 <dt id="arg-balance">balance<a class="anchor" aria-label="anchor" href="#arg-balance"></a></dt>
@@ -235,10 +238,10 @@ stored in <code>attr(x, "settings")</code>.</p>
 <span class="r-in"><span>           ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>           reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">[</span><span class="va">fit</span><span class="op">$</span><span class="va">level</span> <span class="op">==</span> <span class="st">"1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  age     ate      se    bb</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   25 -0.1343 0.05907 15.66</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   45 -0.1482 0.05442 15.54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   65 -0.0353 0.06614 16.80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age      ate      se    bb</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   25 -0.12850 0.05938 15.83</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   45 -0.14639 0.05409 15.51</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   65 -0.03386 0.06622 16.87</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

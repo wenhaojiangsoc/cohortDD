@@ -47,10 +47,10 @@ fit <- cdd(d, outcome = "natrace", onset = 2015, wave = 2016,
 
 head(as.data.frame(fit)[, c("age", "cohort", "ate", "se", "lower", "higher")], 4)
 #>   age cohort   ate     se  lower higher
-#> 1  20   1996 0.213 0.0762 0.0638  0.363
-#> 2  21   1995 0.226 0.0704 0.0876  0.363
-#> 3  22   1994 0.219 0.0653 0.0908  0.347
-#> 4  23   1993 0.218 0.0613 0.0975  0.338
+#> 1  20   1996 0.211 0.0765 0.0611  0.361
+#> 2  21   1995 0.225 0.0705 0.0871  0.363
+#> 3  22   1994 0.220 0.0656 0.0911  0.348
+#> 4  23   1993 0.220 0.0616 0.0991  0.341
 ```
 
 Each row is one cohort. The column `ate` is the estimated effect on the
