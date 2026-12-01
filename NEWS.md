@@ -1,3 +1,7 @@
+# cohortDD 0.2.4
+
+* `cdd_bandwidth_table()` also marks in bold the smallest leave-one-out error and the smallest forward cross-validation error of each extrapolant's block.
+
 # cohortDD 0.2.3
 
 * `cdd_cv(type = "loo")` now computes the survey-level leave-one-out criterion: each window survey is dropped in turn, the extrapolant of the given `order` is fitted through the others with the window's kernel weights, and the dropped survey's mean is compared with its fitted value. The earlier version ignored `order` and the kernel and was on the scale of individual responses.

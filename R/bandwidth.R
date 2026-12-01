@@ -102,8 +102,11 @@ print.cdd_bandwidth <- function(x, ...) {
 #' @param level Outcome level.
 #' @param scale Multiply by this (100 for percentage points).
 #' @param digits Digits after the decimal point.
-#' @param bold Logical; mark the smallest root mean squared error of each
-#'   block with `**`, which [knitr::kable()] renders in bold.
+#' @param bold Logical; mark with `**`, which [knitr::kable()] renders in
+#'   bold, the smallest root mean squared error of each block and, when `cv` is
+#'   given, the smallest leave-one-out error and the smallest forward
+#'   cross-validation error of each block. The minimum is taken on the
+#'   unrounded values, so cells that tie after rounding are not both marked.
 #' @return A data frame of character cells with columns `Estimator`,
 #'   `Quantity`, and one column per `H`, ready for [knitr::kable()].
 #' @examples
@@ -133,7 +136,12 @@ cdd_bandwidth_table <- function(bw, estimates = NULL, cv = NULL, level = NULL, s
       if (!"order" %in% names(v)) v$order <- 1          # output of earlier versions: local-linear fit
       if (!"type" %in% names(v)) v$type <- "forward"
       v <- v[v$order == o, ]
-      cvrow <- function(tp) vapply(Hs, function(h) { m <- v$mse[v$H == h & v$type == tp]; if (length(m)) f(sqrt(mean(m, na.rm = TRUE))) else "" }, "")
+      cvrow <- function(tp) {
+        val <- vapply(Hs, function(h) { m <- v$mse[v$H == h & v$type == tp]; if (length(m)) sqrt(mean(m, na.rm = TRUE)) else NA_real_ }, 0)
+        out <- ifelse(is.na(val), "", f(val)); i <- which.min(val)      # minimum of the unrounded values
+        if (bold && length(i)) out[i] <- paste0("**", out[i], "**")
+        out
+      }
       if (any(v$type == "loo")) blk[["Leave-one-out error"]] <- cvrow("loo")
       if (any(v$type == "forward")) blk[["Forward cross-validation error"]] <- cvrow("forward")
     }

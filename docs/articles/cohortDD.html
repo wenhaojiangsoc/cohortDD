@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -336,7 +336,7 @@ estimator performs and therefore the one to rely on.</p>
 <tr class="even">
 <td align="left"></td>
 <td align="left">Leave-one-out error</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 <td align="center">5.1</td>
 <td align="center">5.0</td>
 <td align="center">4.7</td>
@@ -349,7 +349,7 @@ estimator performs and therefore the one to rely on.</p>
 <td align="center">5.1</td>
 <td align="center">4.8</td>
 <td align="center">4.6</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 <td align="center">4.4</td>
 <td align="center">4.7</td>
 </tr>
@@ -411,7 +411,7 @@ estimator performs and therefore the one to rely on.</p>
 <td align="center">5.7</td>
 <td align="center">5.0</td>
 <td align="center">4.8</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -421,27 +421,33 @@ estimator performs and therefore the one to rely on.</p>
 <td align="center">6.0</td>
 <td align="center">5.3</td>
 <td align="center">5.3</td>
-<td align="center">5.0</td>
+<td align="center"><strong>5.0</strong></td>
 </tr>
 </tbody>
 </table>
 <p>All entries are in percentage points. The bias, standard error, and
 root mean squared error refer to a single target age, which is why they
 are larger than the standard error of the population estimate, and bold
-marks the smallest error for each extrapolant. The two cross-validation
-rows are root mean squared prediction errors, and they include the
-sampling error of the survey being predicted. The rows show the
-trade-off: the kernel mean has the smaller standard error at every
-window but a bias that grows as surveys are added, whereas the
-local-linear fit has almost no bias and a standard error that falls with
-the window. Because the series was nearly flat before 2014, the rule
-prefers the kernel mean with three surveys, and for the local-linear fit
-it prefers the longest window. We nonetheless keep <code>H = 5</code>
-with the local-linear fit as the main specification, since it was fixed
-before looking at the exposed survey, and report the selected one beside
-it. A local-linear fit applied to a flat trend remains valid and only
-has a wider interval, whereas a specification chosen after seeing the
-data is not covered by the stated intervals.</p>
+marks the smallest value of each error row within an extrapolant’s
+block. The two cross-validation rows are root mean squared prediction
+errors, and they include the sampling error of the survey being
+predicted. The rows show the trade-off: the kernel mean has the smaller
+standard error at every window but a bias that grows as surveys are
+added, whereas the local-linear fit has almost no bias and a standard
+error that falls with the window. Because the series was nearly flat
+before 2014, the rule prefers the kernel mean with three surveys, and
+for the local-linear fit it prefers the longest window. For the
+local-linear fit the two cross-validation criteria agree with the rule,
+as all three are smallest at eight surveys. For the kernel mean the
+three rows are nearly flat and do not agree: the estimated error and the
+leave-one-out error are smallest at three surveys, whereas the forward
+error is smallest at 6, so the data do not single out one window for it.
+We nonetheless keep <code>H = 5</code> with the local-linear fit as the
+main specification, since it was fixed before looking at the exposed
+survey, and report the selected one beside it. A local-linear fit
+applied to a flat trend remains valid and only has a wider interval,
+whereas a specification chosen after seeing the data is not covered by
+the stated intervals.</p>
 </div>
 <div class="section level2">
 <h2 id="the-extrapolant-order">The extrapolant: <code>order</code><a class="anchor" aria-label="anchor" href="#the-extrapolant-order"></a>

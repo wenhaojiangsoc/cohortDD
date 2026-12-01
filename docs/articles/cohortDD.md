@@ -217,33 +217,39 @@ knitr::kable(cdd_bandwidth_table(bw, estimates = rbind(km, ll), cv = cv, scale =
 |  | Root mean squared error | **5.0** | 5.1 | 5.3 | 5.6 | 5.9 | 6.2 |
 |  | Estimate | 16.4 | 16.0 | 15.8 | 15.5 | 15.5 | 15.4 |
 |  | 95% sampling interval | (12.2, 20.6) | (12.0, 20.1) | (11.8, 19.8) | (11.6, 19.5) | (11.6, 19.4) | (11.5, 19.3) |
-|  | Leave-one-out error | 4.4 | 5.1 | 5.0 | 4.7 | 4.7 | 4.7 |
-|  | Forward cross-validation error | 5.1 | 4.8 | 4.6 | 4.4 | 4.4 | 4.7 |
+|  | Leave-one-out error | **4.4** | 5.1 | 5.0 | 4.7 | 4.7 | 4.7 |
+|  | Forward cross-validation error | 5.1 | 4.8 | 4.6 | **4.4** | 4.4 | 4.7 |
 | Local-linear fit | Worst-case bias | 0.3 | 0.4 | 0.5 | 0.7 | 0.9 | 1.1 |
 |  | Standard error | 7.5 | 6.5 | 5.9 | 5.6 | 5.4 | 5.2 |
 |  | Root mean squared error | 7.5 | 6.5 | 5.9 | 5.7 | 5.5 | **5.3** |
 |  | Estimate | 14.1 | 15.9 | 16.7 | 16.8 | 16.3 | 16.3 |
 |  | 95% sampling interval | (7.3, 20.8) | (10.0, 21.8) | (11.4, 22.1) | (11.7, 21.8) | (11.4, 21.2) | (11.5, 21.0) |
-|  | Leave-one-out error | 9.2 | 7.7 | 5.7 | 5.0 | 4.8 | 4.4 |
-|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | 5.0 |
+|  | Leave-one-out error | 9.2 | 7.7 | 5.7 | 5.0 | 4.8 | **4.4** |
+|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | **5.0** |
 
 All entries are in percentage points. The bias, standard error, and root
 mean squared error refer to a single target age, which is why they are
 larger than the standard error of the population estimate, and bold
-marks the smallest error for each extrapolant. The two cross-validation
-rows are root mean squared prediction errors, and they include the
-sampling error of the survey being predicted. The rows show the
-trade-off: the kernel mean has the smaller standard error at every
-window but a bias that grows as surveys are added, whereas the
-local-linear fit has almost no bias and a standard error that falls with
-the window. Because the series was nearly flat before 2014, the rule
-prefers the kernel mean with three surveys, and for the local-linear fit
-it prefers the longest window. We nonetheless keep `H = 5` with the
-local-linear fit as the main specification, since it was fixed before
-looking at the exposed survey, and report the selected one beside it. A
-local-linear fit applied to a flat trend remains valid and only has a
-wider interval, whereas a specification chosen after seeing the data is
-not covered by the stated intervals.
+marks the smallest value of each error row within an extrapolant’s
+block. The two cross-validation rows are root mean squared prediction
+errors, and they include the sampling error of the survey being
+predicted. The rows show the trade-off: the kernel mean has the smaller
+standard error at every window but a bias that grows as surveys are
+added, whereas the local-linear fit has almost no bias and a standard
+error that falls with the window. Because the series was nearly flat
+before 2014, the rule prefers the kernel mean with three surveys, and
+for the local-linear fit it prefers the longest window. For the
+local-linear fit the two cross-validation criteria agree with the rule,
+as all three are smallest at eight surveys. For the kernel mean the
+three rows are nearly flat and do not agree: the estimated error and the
+leave-one-out error are smallest at three surveys, whereas the forward
+error is smallest at 6, so the data do not single out one window for it.
+We nonetheless keep `H = 5` with the local-linear fit as the main
+specification, since it was fixed before looking at the exposed survey,
+and report the selected one beside it. A local-linear fit applied to a
+flat trend remains valid and only has a wider interval, whereas a
+specification chosen after seeing the data is not covered by the stated
+intervals.
 
 ## The extrapolant: `order`
 

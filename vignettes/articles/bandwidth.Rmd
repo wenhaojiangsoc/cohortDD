@@ -82,7 +82,7 @@ best <- if (sel$best[sel$order == 0]) "kernel mean" else "local-linear fit"
 Here the estimated MSE of the kernel mean is smallest at `H = ` `r h0`, that of the local-linear fit is smallest at `H = ` `r h1`, and the smaller of the two belongs to the `r best`.
 
 `cdd_bandwidth_table()` lays the same numbers out for reporting, with one column per window and one block per extrapolant, in percentage points here.
-Bold marks the smallest root mean squared error in each block.
+Bold marks the smallest root mean squared error in each block, and likewise the smallest value of each cross-validation row when those rows are added.
 Its arguments `estimates` and `cv` add the estimates at each window and the forward cross-validation error as further rows, as in the [Get started](cohortDD.html) article.
 
 ```{r bw-table}
@@ -207,6 +207,9 @@ lo0 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "loo",
               order = 0, ages = seq(20, 70, by = 5), b = 5, levels = 1, controls = ctl)
 knitr::kable(cdd_bandwidth_table(bw, cv = rbind(lo0, cv0, lo1, cv1), scale = 100), align = "llcccccc")
 ```
+
+For the local-linear fit the three criteria agree, each being smallest at eight surveys.
+For the kernel mean they do not: the estimated error and the leave-one-out error are smallest at three surveys, whereas the forward error is smallest at `r with(attr(cv0, "summary"), H[which.min(mse)])`, and all three rows are nearly flat, so the choice of window for the kernel mean is not pinned down by the data here.
 
 ## The comparison in an idealized design
 

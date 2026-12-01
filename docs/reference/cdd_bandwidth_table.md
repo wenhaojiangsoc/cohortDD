@@ -61,10 +61,13 @@ cdd_bandwidth_table(
 
 - bold:
 
-  Logical; mark the smallest root mean squared error of each block with
-  `**`, which
+  Logical; mark with `**`, which
   [`knitr::kable()`](https://rdrr.io/pkg/knitr/man/kable.html) renders
-  in bold.
+  in bold, the smallest root mean squared error of each block and, when
+  `cv` is given, the smallest leave-one-out error and the smallest
+  forward cross-validation error of each block. The minimum is taken on
+  the unrounded values, so cells that tie after rounding are not both
+  marked.
 
 ## Value
 

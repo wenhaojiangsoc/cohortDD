@@ -1,5 +1,11 @@
 # Changelog
 
+## cohortDD 0.2.4
+
+- [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+  also marks in bold the smallest leave-one-out error and the smallest
+  forward cross-validation error of each extrapolant’s block.
+
 ## cohortDD 0.2.3
 
 - `cdd_cv(type = "loo")` now computes the survey-level leave-one-out

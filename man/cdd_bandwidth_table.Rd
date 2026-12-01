@@ -33,8 +33,11 @@ are present.}
 
 \item{digits}{Digits after the decimal point.}
 
-\item{bold}{Logical; mark the smallest root mean squared error of each
-block with \verb{**}, which \code{\link[knitr:kable]{knitr::kable()}} renders in bold.}
+\item{bold}{Logical; mark with \verb{**}, which \code{\link[knitr:kable]{knitr::kable()}} renders in
+bold, the smallest root mean squared error of each block and, when \code{cv} is
+given, the smallest leave-one-out error and the smallest forward
+cross-validation error of each block. The minimum is taken on the
+unrounded values, so cells that tie after rounding are not both marked.}
 }
 \value{
 A data frame of character cells with columns \code{Estimator},

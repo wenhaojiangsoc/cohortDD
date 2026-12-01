@@ -137,9 +137,10 @@ two belongs to the kernel mean.
 [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
 lays the same numbers out for reporting, with one column per window and
 one block per extrapolant, in percentage points here. Bold marks the
-smallest root mean squared error in each block. Its arguments
-`estimates` and `cv` add the estimates at each window and the forward
-cross-validation error as further rows, as in the [Get
+smallest root mean squared error in each block, and likewise the
+smallest value of each cross-validation row when those rows are added.
+Its arguments `estimates` and `cv` add the estimates at each window and
+the forward cross-validation error as further rows, as in the [Get
 started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md)
 article.
 
@@ -387,13 +388,20 @@ knitr::kable(cdd_bandwidth_table(bw, cv = rbind(lo0, cv0, lo1, cv1), scale = 100
 | Kernel mean | Worst-case bias | 2.0 | 2.5 | 3.1 | 3.7 | 4.3 | 4.9 |
 |  | Standard error | 4.6 | 4.5 | 4.3 | 4.2 | 4.2 | 4.1 |
 |  | Root mean squared error | **5.0** | 5.1 | 5.3 | 5.6 | 6.0 | 6.4 |
-|  | Leave-one-out error | 4.4 | 5.1 | 5.0 | 4.7 | 4.7 | 4.7 |
-|  | Forward cross-validation error | 5.1 | 4.8 | 4.6 | 4.4 | 4.4 | 4.7 |
+|  | Leave-one-out error | **4.4** | 5.1 | 5.0 | 4.7 | 4.7 | 4.7 |
+|  | Forward cross-validation error | 5.1 | 4.8 | 4.6 | **4.4** | 4.4 | 4.7 |
 | Local-linear fit | Worst-case bias | 0.3 | 0.4 | 0.6 | 0.8 | 1.0 | 1.1 |
 |  | Standard error | 7.2 | 6.3 | 5.7 | 5.4 | 5.2 | 5.1 |
 |  | Root mean squared error | 7.2 | 6.3 | 5.7 | 5.5 | 5.3 | **5.2** |
-|  | Leave-one-out error | 9.2 | 7.7 | 5.7 | 5.0 | 4.8 | 4.4 |
-|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | 5.0 |
+|  | Leave-one-out error | 9.2 | 7.7 | 5.7 | 5.0 | 4.8 | **4.4** |
+|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | **5.0** |
+
+For the local-linear fit the three criteria agree, each being smallest
+at eight surveys. For the kernel mean they do not: the estimated error
+and the leave-one-out error are smallest at three surveys, whereas the
+forward error is smallest at 6, and all three rows are nearly flat, so
+the choice of window for the kernel mean is not pinned down by the data
+here.
 
 ## The comparison in an idealized design
 

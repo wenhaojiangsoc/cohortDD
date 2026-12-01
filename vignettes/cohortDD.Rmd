@@ -151,9 +151,11 @@ knitr::kable(cdd_bandwidth_table(bw, estimates = rbind(km, ll), cv = cv, scale =
 ```
 
 All entries are in percentage points.
-The bias, standard error, and root mean squared error refer to a single target age, which is why they are larger than the standard error of the population estimate, and bold marks the smallest error for each extrapolant. The two cross-validation rows are root mean squared prediction errors, and they include the sampling error of the survey being predicted.
+The bias, standard error, and root mean squared error refer to a single target age, which is why they are larger than the standard error of the population estimate, and bold marks the smallest value of each error row within an extrapolant's block. The two cross-validation rows are root mean squared prediction errors, and they include the sampling error of the survey being predicted.
 The rows show the trade-off: the kernel mean has the smaller standard error at every window but a bias that grows as surveys are added, whereas the local-linear fit has almost no bias and a standard error that falls with the window.
 Because the series was nearly flat before 2014, the rule prefers the kernel mean with three surveys, and for the local-linear fit it prefers the longest window.
+For the local-linear fit the two cross-validation criteria agree with the rule, as all three are smallest at eight surveys.
+For the kernel mean the three rows are nearly flat and do not agree: the estimated error and the leave-one-out error are smallest at three surveys, whereas the forward error is smallest at `r with(aggregate(mse ~ H, cv[cv$type == "forward" & cv$order == 0, ], mean), H[which.min(mse)])`, so the data do not single out one window for it.
 We nonetheless keep `H = 5` with the local-linear fit as the main specification, since it was fixed before looking at the exposed survey, and report the selected one beside it.
 A local-linear fit applied to a flat trend remains valid and only has a wider interval, whereas a specification chosen after seeing the data is not covered by the stated intervals.
 

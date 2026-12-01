@@ -121,4 +121,9 @@ test_that("leave-one-out cross-validation is a survey-level criterion that respo
                              cv = rbind(l1, l0, f1), scale = 100)
   expect_equal(sum(tab$Quantity == "Leave-one-out error"), 2)
   expect_equal(sum(tab$Quantity == "Forward cross-validation error"), 1)
+  cells <- as.matrix(tab[tab$Quantity %in% c("Leave-one-out error", "Forward cross-validation error"), -(1:2)])
+  expect_true(all(rowSums(matrix(grepl("^\\*\\*", cells), nrow = nrow(cells))) == 1))   # one bold minimum per row
+  plain <- cdd_bandwidth_table(cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:5, ages = ages, b = 5, levels = 1),
+                               cv = rbind(l1, l0, f1), scale = 100, bold = FALSE)
+  expect_false(any(grepl("\\*", as.matrix(plain))))
 })

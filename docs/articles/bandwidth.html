@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,10 +193,10 @@ mean.</p>
 <p><code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code> lays the same numbers out for
 reporting, with one column per window and one block per extrapolant, in
 percentage points here. Bold marks the smallest root mean squared error
-in each block. Its arguments <code>estimates</code> and <code>cv</code>
-add the estimates at each window and the forward cross-validation error
-as further rows, as in the <a href="cohortDD.html">Get started</a>
-article.</p>
+in each block, and likewise the smallest value of each cross-validation
+row when those rows are added. Its arguments <code>estimates</code> and
+<code>cv</code> add the estimates at each window and the forward
+cross-validation error as further rows, as in the <a href="cohortDD.html">Get started</a> article.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, align <span class="op">=</span> <span class="st">"llcccccc"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -487,14 +487,14 @@ shows both, as two rows in each extrapolant’s block.</p>
 <span><span class="va">lo0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"loo"</span>,</span>
 <span>              order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">lo0</span>, <span class="va">cv0</span>, <span class="va">lo1</span>, <span class="va">cv1</span><span class="op">)</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, align <span class="op">=</span> <span class="st">"llcccccc"</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="18%">
+<col width="17%">
 <col width="32%">
 <col width="9%">
 <col width="7%">
 <col width="7%">
-<col width="7%">
+<col width="9%">
 <col width="7%">
 <col width="9%">
 </colgroup>
@@ -542,7 +542,7 @@ shows both, as two rows in each extrapolant’s block.</p>
 <tr class="even">
 <td align="left"></td>
 <td align="left">Leave-one-out error</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 <td align="center">5.1</td>
 <td align="center">5.0</td>
 <td align="center">4.7</td>
@@ -555,7 +555,7 @@ shows both, as two rows in each extrapolant’s block.</p>
 <td align="center">5.1</td>
 <td align="center">4.8</td>
 <td align="center">4.6</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 <td align="center">4.4</td>
 <td align="center">4.7</td>
 </tr>
@@ -597,7 +597,7 @@ shows both, as two rows in each extrapolant’s block.</p>
 <td align="center">5.7</td>
 <td align="center">5.0</td>
 <td align="center">4.8</td>
-<td align="center">4.4</td>
+<td align="center"><strong>4.4</strong></td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -607,10 +607,16 @@ shows both, as two rows in each extrapolant’s block.</p>
 <td align="center">6.0</td>
 <td align="center">5.3</td>
 <td align="center">5.3</td>
-<td align="center">5.0</td>
+<td align="center"><strong>5.0</strong></td>
 </tr>
 </tbody>
 </table>
+<p>For the local-linear fit the three criteria agree, each being
+smallest at eight surveys. For the kernel mean they do not: the
+estimated error and the leave-one-out error are smallest at three
+surveys, whereas the forward error is smallest at 6, and all three rows
+are nearly flat, so the choice of window for the kernel mean is not
+pinned down by the data here.</p>
 </div>
 <div class="section level2">
 <h2 id="the-comparison-in-an-idealized-design">The comparison in an idealized design<a class="anchor" aria-label="anchor" href="#the-comparison-in-an-idealized-design"></a>

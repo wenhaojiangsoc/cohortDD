@@ -15,7 +15,7 @@ errors can be added as further rows."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,8 +104,11 @@ are present.</p></dd>
 
 
 <dt id="arg-bold">bold<a class="anchor" aria-label="anchor" href="#arg-bold"></a></dt>
-<dd><p>Logical; mark the smallest root mean squared error of each
-block with <code>**</code>, which <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> renders in bold.</p></dd>
+<dd><p>Logical; mark with <code>**</code>, which <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> renders in
+bold, the smallest root mean squared error of each block and, when <code>cv</code> is
+given, the smallest leave-one-out error and the smallest forward
+cross-validation error of each block. The minimum is taken on the
+unrounded values, so cells that tie after rounding are not both marked.</p></dd>
 
 </dl></div>
     <div class="section level2">
