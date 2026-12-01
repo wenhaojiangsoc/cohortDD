@@ -26,13 +26,6 @@ cdd_cv(
 )
 }
 \arguments{
-\item{data}{A data frame of repeated cross-sections.}
-
-\item{outcome}{Name of the outcome column. Categorical outcomes are expanded
-into one linear probability equation per level unless \code{continuous = TRUE}.}
-
-\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
-
 \item{grid}{Candidate \code{H} values.}
 
 \item{type}{\code{"forward"} or \code{"loo"}.}
@@ -45,27 +38,10 @@ waves as training and holdout material (default \code{2 * max(grid)}), so that
 the criterion describes extrapolation in the period near the event rather
 than over the whole history of the survey. \code{Inf} uses every pre-event wave.}
 
-\item{b}{Age half-width; respondents aged \code{a - b} to \code{a + b} are pooled.}
-
-\item{ages}{Integer vector of target ages.}
-
-\item{order}{0 for the kernel-weighted mean, 1 for the local-linear extrapolant.}
-
-\item{kernel}{Kernel over wave rank, see \code{\link[=cdd_kernel]{cdd_kernel()}}.}
-
-\item{controls}{Character vector of regression terms (e.g. \code{c("factor(race)", "educ")})
-entering the extrapolation additively. \code{NULL} for none.}
-
-\item{continuous}{Logical; treat the outcome as continuous (single equation).}
-
-\item{levels}{Optional subset of outcome levels to estimate.}
-
-\item{year, age, weight}{Names of the survey-year, age, and survey-weight columns.}
-
 \item{...}{Further arguments passed to \code{\link[=cdd]{cdd()}} for \code{"forward"}.}
 }
 \value{
-A data frame with \code{H}, \code{type}, \code{level}, \code{age}, the held-out wave
+A data frame with \code{H}, \code{type}, \code{order}, \code{level}, \code{age}, the held-out wave
 (\code{forward}) and the mean squared prediction error \code{mse}; the attribute
 \code{"summary"} averages over ages and holdouts.
 }
@@ -74,8 +50,11 @@ Two criteria. \code{"forward"} holds out the last \code{gap} pre-event waves, fi
 the \code{H} waves that precede them, and records the squared extrapolation error
 at the held-out wave; it targets the design's own risk, extrapolation \code{gap}
 waves ahead, and is computed for every feasible holdout position. \code{"loo"}
-leaves one wave inside the window out at a time and predicts it from the
-others (interpolation), as in the earlier applications.
+drops each of the \code{H} window surveys in turn, fits the extrapolant (\code{order}) through the
+other \code{H - 1} with the kernel weights of the window, and compares the dropped survey's
+mean with the fitted value there; the criterion is the mean squared difference over
+surveys. It measures interpolation inside the window, whereas \code{"forward"} measures
+the extrapolation the estimator performs.
 }
 \examples{
 data(gss_ferguson)

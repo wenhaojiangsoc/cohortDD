@@ -94,8 +94,11 @@ print.cdd_bandwidth <- function(x, ...) {
 #' @param estimates Optional data frame with columns `H`, `order`, `ate`,
 #'   `lower`, `higher` (for example stacked rows of [cdd_popavg()]); adds the
 #'   estimate and its sampling interval under each block.
-#' @param cv Optional output of [cdd_cv()] with `type = "forward"`; adds the
-#'   root mean squared forward prediction error under the local-linear block.
+#' @param cv Optional output of [cdd_cv()], or several outputs stacked with
+#'   `rbind()` (both types, both values of `order`). Each extrapolant's block
+#'   then gains a leave-one-out row and a forward cross-validation row, the
+#'   root mean squared prediction error of each criterion, for the rows that
+#'   are present.
 #' @param level Outcome level.
 #' @param scale Multiply by this (100 for percentage points).
 #' @param digits Digits after the decimal point.
@@ -125,10 +128,14 @@ cdd_bandwidth_table <- function(bw, estimates = NULL, cv = NULL, level = NULL, s
       blk[["Estimate"]] <- vapply(Hs, function(h) { r <- e[e$H == h, ]; if (nrow(r)) f(r$ate[1]) else "" }, "")
       blk[["95% sampling interval"]] <- vapply(Hs, function(h) { r <- e[e$H == h, ]; if (nrow(r)) paste0("(", f(r$lower[1]), ", ", f(r$higher[1]), ")") else "" }, "")
     }
-    if (o == 1 && !is.null(cv)) {
+    if (!is.null(cv)) {
       v <- as.data.frame(cv); if ("level" %in% names(v)) v <- v[v$level == level, ]
-      if ("type" %in% names(v)) v <- v[v$type == "forward", ]
-      blk[["Forward cross-validation error"]] <- vapply(Hs, function(h) { m <- v$mse[v$H == h]; if (length(m)) f(sqrt(mean(m, na.rm = TRUE))) else "" }, "")
+      if (!"order" %in% names(v)) v$order <- 1          # output of earlier versions: local-linear fit
+      if (!"type" %in% names(v)) v$type <- "forward"
+      v <- v[v$order == o, ]
+      cvrow <- function(tp) vapply(Hs, function(h) { m <- v$mse[v$H == h & v$type == tp]; if (length(m)) f(sqrt(mean(m, na.rm = TRUE))) else "" }, "")
+      if (any(v$type == "loo")) blk[["Leave-one-out error"]] <- cvrow("loo")
+      if (any(v$type == "forward")) blk[["Forward cross-validation error"]] <- cvrow("forward")
     }
     for (q in names(blk)) rows[[length(rows) + 1]] <- c(nm[[as.character(o)]], q, blk[[q]])
   }
@@ -197,10 +204,12 @@ cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
 #' the `H` waves that precede them, and records the squared extrapolation error
 #' at the held-out wave; it targets the design's own risk, extrapolation `gap`
 #' waves ahead, and is computed for every feasible holdout position. `"loo"`
-#' leaves one wave inside the window out at a time and predicts it from the
-#' others (interpolation), as in the earlier applications.
+#' drops each of the `H` window surveys in turn, fits the extrapolant (`order`) through the
+#' other `H - 1` with the kernel weights of the window, and compares the dropped survey's
+#' mean with the fitted value there; the criterion is the mean squared difference over
+#' surveys. It measures interpolation inside the window, whereas `"forward"` measures
+#' the extrapolation the estimator performs.
 #'
-#' @inheritParams cdd
 #' @param grid Candidate `H` values.
 #' @param type `"forward"` or `"loo"`.
 #' @param gap For `"forward"`, number of waves held out between the training
@@ -210,7 +219,7 @@ cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
 #'   the criterion describes extrapolation in the period near the event rather
 #'   than over the whole history of the survey. `Inf` uses every pre-event wave.
 #' @param ... Further arguments passed to [cdd()] for `"forward"`.
-#' @return A data frame with `H`, `type`, `level`, `age`, the held-out wave
+#' @return A data frame with `H`, `type`, `order`, `level`, `age`, the held-out wave
 #'   (`forward`) and the mean squared prediction error `mse`; the attribute
 #'   `"summary"` averages over ages and holdouts.
 #' @examples
@@ -237,32 +246,37 @@ cdd_cv <- function(data, outcome, onset, grid = 3:8, type = c("forward", "loo"),
                      kernel = kernel, controls = controls, continuous = continuous, levels = levels,
                      year = ".yr", age = ".age", weight = ".w", ...), silent = TRUE)
         if (inherits(f, "try-error")) next
-        rows[[length(rows) + 1]] <- data.frame(H = H, type = type, level = f$level, age = f$age, holdout = pre[j],
+        rows[[length(rows) + 1]] <- data.frame(H = H, type = type, order = order, level = f$level, age = f$age, holdout = pre[j],
                                                k = pre[j] - train_end, mse = f$ate^2, stringsAsFactors = FALSE)
       }
     }
   } else {
     waves <- rev(pre)
     lv <- if (continuous) "y" else { al <- sort(unique(d[[outcome]])); if (is.null(levels)) al else intersect(levels, al) }
+    ## Leave-one-out at the survey level: drop one of the H window surveys, fit the extrapolant
+    ## (order 1: line in survey year; order 0: mean) through the other H - 1 with the kernel
+    ## weights of the window, and compare the dropped survey's weighted mean with the weighted
+    ## mean of its fitted values. The criterion is the mean squared difference over surveys.
     for (H in grid) {
       if (length(waves) < H) next
-      use <- waves[seq_len(H)]
+      use <- waves[seq_len(H)]; kw <- stats::setNames(wave_weights(use, kernel), use)
       for (a in ages) {
         band <- d[d$.age >= a - b & d$.age <= a + b & d$.yr %in% use, ]
         for (l in lv) {
-          sse <- 0; nn <- 0
+          band$.y <- if (continuous) band[[outcome]] else as.numeric(band[[outcome]] == l)
+          band$.u <- band$.yr; band$.kw <- band$.w * kw[as.character(band$.yr)]
+          se2 <- numeric(0)
           for (w in use) {
-            tr <- band[band$.yr != w, ]; te <- band[band$.yr == w, ]
-            tr$.y <- if (continuous) tr[[outcome]] else as.numeric(tr[[outcome]] == l)
-            te$.y <- if (continuous) te[[outcome]] else as.numeric(te[[outcome]] == l)
-            tr$.u <- tr$.yr; te$.u <- te$.yr
-            m <- suppressWarnings(stats::lm(rhs_formula(".y", c(".u", controls)), data = tr, weights = tr$.w))
+            tr <- band[band$.yr != w & !is.na(band$.y), ]; te <- band[band$.yr == w & !is.na(band$.y), ]
+            if (nrow(te) == 0 || length(unique(tr$.yr)) < (if (order == 1) 2 else 1)) next
+            m <- suppressWarnings(stats::lm(rhs_formula(".y", c(if (order == 1) ".u", controls)), data = tr, weights = tr$.kw))
             pr <- tryCatch(stats::predict(m, te), error = function(e) rep(NA_real_, nrow(te)))  # unseen covariate level: skip
-            ok <- !is.na(pr) & !is.na(te$.y)
-            sse <- sse + sum((te$.y[ok] - pr[ok])^2); nn <- nn + sum(ok)
+            ok <- !is.na(pr)
+            if (!any(ok)) next
+            se2 <- c(se2, (stats::weighted.mean(te$.y[ok], te$.w[ok]) - stats::weighted.mean(pr[ok], te$.w[ok]))^2)
           }
-          rows[[length(rows) + 1]] <- data.frame(H = H, type = type, level = as.character(l), age = a, holdout = NA,
-                                                 k = NA, mse = sse / nn, stringsAsFactors = FALSE)
+          if (length(se2)) rows[[length(rows) + 1]] <- data.frame(H = H, type = type, order = order, level = as.character(l), age = a, holdout = NA,
+                                                                 k = NA, mse = mean(se2), stringsAsFactors = FALSE)
         }
       }
     }

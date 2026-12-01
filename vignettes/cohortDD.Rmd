@@ -138,19 +138,20 @@ Panel A shows that the estimate moves between `r pts(min(ll$ate))` and `r pts(ma
 
 `cdd_bandwidth()` makes the choice from the pre-event surveys alone.
 For each window and each extrapolant it estimates the mean squared error, which adds the squared worst-case bias to the variance, and `cdd_bandwidth_table()` lays the result out with the estimates beside it.
-`cdd_cv()` adds a check that uses no model of the bias: it predicts each pre-event survey from the surveys before it.
+`cdd_cv()` adds two checks that use no model of the bias. Leave-one-out drops each survey of the window in turn and predicts it from the others, which is interpolation inside the window, whereas forward cross-validation predicts each pre-event survey from the surveys before it, which is the extrapolation the estimator performs and therefore the one to rely on.
 
 ```{r bandwidth}
 bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:8, orders = c(0, 1),
                     ages = 20:70, b = 5, levels = 1, controls = ctrl, reweight = comp)
-cv <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
-             ages = seq(20, 70, 5), b = 5, levels = 1, controls = ctrl)
+cv <- do.call(rbind, lapply(list(c("loo", 0), c("forward", 0), c("loo", 1), c("forward", 1)), function(v)
+  cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = v[1], order = as.numeric(v[2]),
+         ages = seq(20, 70, 5), b = 5, levels = 1, controls = ctrl)))
 knitr::kable(cdd_bandwidth_table(bw, estimates = rbind(km, ll), cv = cv, scale = 100),
              align = "llcccccc")
 ```
 
 All entries are in percentage points.
-The bias, standard error, and root mean squared error refer to a single target age, which is why they are larger than the standard error of the population estimate, and bold marks the smallest error for each extrapolant.
+The bias, standard error, and root mean squared error refer to a single target age, which is why they are larger than the standard error of the population estimate, and bold marks the smallest error for each extrapolant. The two cross-validation rows are root mean squared prediction errors, and they include the sampling error of the survey being predicted.
 The rows show the trade-off: the kernel mean has the smaller standard error at every window but a bias that grows as surveys are added, whereas the local-linear fit has almost no bias and a standard error that falls with the window.
 Because the series was nearly flat before 2014, the rule prefers the kernel mean with three surveys, and for the local-linear fit it prefers the longest window.
 We nonetheless keep `H = 5` with the local-linear fit as the main specification, since it was fixed before looking at the exposed survey, and report the selected one beside it.

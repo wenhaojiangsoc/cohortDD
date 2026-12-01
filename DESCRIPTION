@@ -1,7 +1,7 @@
 Package: cohortDD
 Type: Package
 Title: Cohort Discontinuity Design for Dated Events in Repeated Cross-Sections
-Version: 0.2.2
+Version: 0.2.3
 Authors@R: c(
     person("Wenhao", "Jiang", email = "111535219+wenhaojiangsoc@users.noreply.github.com", role = c("aut", "cre")),
     person("Nicholas", "Mark", role = "aut"),

@@ -1,3 +1,8 @@
+# cohortDD 0.2.3
+
+* `cdd_cv(type = "loo")` now computes the survey-level leave-one-out criterion: each window survey is dropped in turn, the extrapolant of the given `order` is fitted through the others with the window's kernel weights, and the dropped survey's mean is compared with its fitted value. The earlier version ignored `order` and the kernel and was on the scale of individual responses.
+* `cdd_cv()` returns an `order` column, and `cdd_bandwidth_table()` shows a leave-one-out row and a forward cross-validation row in each extrapolant's block.
+
 # cohortDD 0.2.2
 
 * The bundled General Social Survey extract is renamed `gss_ferguson` and reduced to the Ferguson case: surveys 1972 to 2018, the two outcome items, and four items for negative-control checks. `gss_culture` no longer exists.

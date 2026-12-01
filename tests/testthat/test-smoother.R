@@ -104,3 +104,21 @@ test_that("first-order conditions give the minimizers of the closed-form mean sq
   expect_equal(unname(attr(r0, "h_foc")["order1"]), (144 * 0.25 / (200 * 0.002^2))^(1/5), tolerance = 1e-6)
   expect_equal(unname(attr(r0, "h_foc")["order0"]), (2 * 0.25 / (200 * 0.01^2))^(1/3), tolerance = 1e-6)
 })
+
+test_that("leave-one-out cross-validation is a survey-level criterion that responds to order", {
+  data(gss_ferguson)
+  d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+  ages <- c(30, 50)
+  l1 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:5, type = "loo", order = 1, ages = ages, b = 5, levels = 1)
+  l0 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:5, type = "loo", order = 0, ages = ages, b = 5, levels = 1)
+  expect_equal(nrow(l1), 3 * length(ages)); expect_equal(nrow(l0), 3 * length(ages))
+  expect_true(all(l1$order == 1) && all(l0$order == 0))
+  expect_false(isTRUE(all.equal(l1$mse, l0$mse)))
+  # error of a survey mean: far below the standard deviation of the 0/1 outcome (about 0.48)
+  expect_true(all(sqrt(c(l1$mse, l0$mse)) < 0.25))
+  f1 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:4, type = "forward", order = 1, ages = 30, b = 5, levels = 1)
+  tab <- cdd_bandwidth_table(cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:5, ages = ages, b = 5, levels = 1),
+                             cv = rbind(l1, l0, f1), scale = 100)
+  expect_equal(sum(tab$Quantity == "Leave-one-out error"), 2)
+  expect_equal(sum(tab$Quantity == "Forward cross-validation error"), 1)
+})

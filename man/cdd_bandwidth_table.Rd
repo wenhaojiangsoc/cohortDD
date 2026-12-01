@@ -21,8 +21,11 @@ cdd_bandwidth_table(
 \code{lower}, \code{higher} (for example stacked rows of \code{\link[=cdd_popavg]{cdd_popavg()}}); adds the
 estimate and its sampling interval under each block.}
 
-\item{cv}{Optional output of \code{\link[=cdd_cv]{cdd_cv()}} with \code{type = "forward"}; adds the
-root mean squared forward prediction error under the local-linear block.}
+\item{cv}{Optional output of \code{\link[=cdd_cv]{cdd_cv()}}, or several outputs stacked with
+\code{rbind()} (both types, both values of \code{order}). Each extrapolant's block
+then gains a leave-one-out row and a forward cross-validation row, the
+root mean squared prediction error of each criterion, for the rows that
+are present.}
 
 \item{level}{Outcome level.}
 
