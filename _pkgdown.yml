@@ -7,14 +7,15 @@ template:
   math-rendering: katex
   light-switch: false
   bslib:
-    primary: "#1B2A41"
-    link-color: "#2A5B8C"
-    body-color: "#1F2733"
-    headings-color: "#1B2A41"
+    primary: "#00539B"
+    link-color: "#00539B"
+    body-color: "#000000"
+    body-bg: "#FFFFFF"
+    headings-color: "#000000"
     base_font: {google: {family: Roboto, wght: [300, 400, 500, 700], ital: [0, 1]}}
-    heading_font: {google: {family: Roboto, wght: [400, 500]}}
+    heading_font: {google: {family: Roboto, wght: [300, 400, 500]}}
     code_font: {google: "Roboto Mono"}
-    navbar-bg: "#F4F1EA"
+    navbar-bg: "#FFFFFF"
     pkgdown-nav-height: 56px
 
 home:
@@ -25,8 +26,8 @@ home:
 
 navbar:
   structure:
-    left: [intro, articles, reference]
-    right: [search]
+    left: []
+    right: [intro, articles, reference, search]
 
 figures:
   dev: ragg::agg_png

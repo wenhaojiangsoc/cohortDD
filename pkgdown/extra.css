@@ -1,20 +1,96 @@
-/* Palette taken from the logo: fill #F4F1EA, ink #22272D */
-.navbar { border-bottom: 1px solid #b4c9dc; }
-.navbar .navbar-brand { font-size: 1.3rem; font-weight: 500; color: #1B2A41; }
-.navbar .nav-link { color: #1B2A41; }
-.navbar .nav-link:hover, .navbar .nav-link.active { color: #000; background: rgba(27, 42, 65, 0.08); border-radius: 4px; }
-h1, h2, h3 { font-weight: 500; }
-h2 { border-bottom: 1px solid #dfe7ef; padding-bottom: 0.25rem; margin-top: 2.2rem; }
-main img { max-width: 100%; height: auto; }
-.template-home img.logo, .page-header img.logo { width: 150px; height: auto; margin-left: 24px; }
-table.table, .table { font-size: 0.92rem; }
-pre, code { font-size: 0.86em; }
-pre { background-color: #f5f8fb; border: 1px solid #e3eaf1; }
-aside h2, aside h3 { border-bottom: none; }
-blockquote { border-left: 3px solid #F4F1EA; color: #33415a; }
-footer { border-top: 1px solid #dfe7ef; }
-/* One text family everywhere (Roboto, as on the homepage); formulas in KaTeX's Computer Modern */
-body { font-weight: 300; }
+/* Design follows the Resources posts on wenhaojiangsoc.github.io (al-folio): white page, black light-weight
+   Roboto text, Duke blue (#00539B) for links and section numbers, hairline dividers, quiet code blocks. */
+:root { --cdd-theme: #00539B; --cdd-divider: rgba(0, 0, 0, 0.1); --cdd-light: #828282; }
+
+body { font-weight: 300; color: #000; background: #fff; line-height: 1.5; }
 strong, b, th { font-weight: 500; }
+a { color: var(--cdd-theme); text-decoration: none; }
+a:hover { color: var(--cdd-theme); text-decoration: underline; }
+hr { border-top: 1px solid var(--cdd-divider); opacity: 1; }
+
+/* Navbar: white, hairline border, brand left, links right */
+.navbar { background-color: #fff !important; border-bottom: 1px solid var(--cdd-divider); box-shadow: none; opacity: 0.97; }
+.navbar .navbar-brand { font-size: 1.1rem; font-weight: 400; color: #000; }
+.navbar .nav-link { color: #000; font-weight: 300; font-size: 1rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+.navbar .nav-link:hover { color: var(--cdd-theme); background: none; }
+.navbar .nav-item.active > .nav-link, .navbar .nav-link.active { color: var(--cdd-theme); font-weight: 500; background: none; }
+.navbar .dropdown-menu { border: 1px solid var(--cdd-divider); border-radius: 4px; box-shadow: none; }
+.navbar .dropdown-item { font-weight: 300; }
+.navbar .dropdown-item:hover, .navbar .dropdown-item:focus { color: var(--cdd-theme); background: #fff; }
+.navbar .navbar-text, .navbar small { color: var(--cdd-light) !important; }
+.navbar form input { border: 1px solid var(--cdd-divider); border-radius: 999px; font-weight: 300; font-size: 0.9rem; }
+
+/* Page width and layout: content column as on the blog, contents list on the left */
+.container, .container-fluid { max-width: 1080px; }
+@media (min-width: 768px) {
+  .row > aside { order: -1; }
+  .row > main { padding-left: 2.5rem; }
+}
+main p, main li { text-align: justify; }
+main img { max-width: 100%; height: auto; }
+
+/* Titles: modest, light, left-aligned */
+h1, h2, h3, h4, h5 { font-weight: 300; color: #000; text-align: left; }
+h1, .page-header h1 { font-size: 1.9rem; line-height: 1.25; }
+.page-header { border-bottom: none; margin-bottom: 1.25rem; padding-bottom: 0; min-height: 0; }
+main h2 { font-size: 1.5rem; margin-top: 2.5rem; padding-top: 1.25rem; padding-bottom: 0; border-top: 1px solid var(--cdd-divider); border-bottom: none; }
+main h3 { font-size: 1.1rem; font-weight: 500; margin-top: 1.5rem; }
+main h4 { font-size: 1rem; font-weight: 500; }
+
+/* Numbered sections on the home page and articles, as in the posts */
+.template-home main, .template-article main { counter-reset: section; }
+.template-home main h2, .template-article main h2 { counter-increment: section; }
+.template-home main h2::before, .template-article main h2::before { content: counter(section); color: var(--cdd-theme); margin-right: 0.6rem; }
+
+/* Sidebar (contents, links, developers): small and quiet */
+aside { font-size: 0.875rem; }
+aside h2, aside h3 { font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cdd-light); border: none; margin-top: 1.5rem; padding: 0; }
+aside h2::before { content: none !important; }
+aside a, aside .nav-link, #toc .nav-link { color: #000; font-weight: 300; text-decoration: none; }
+aside a:hover, #toc .nav-link:hover, #toc .nav-link.active { color: var(--cdd-theme); background: none; }
+#toc > .nav { border-left: none; }
+#toc .nav-link { padding: 0.15rem 0; border: none; }
+aside small, aside .text-muted { color: var(--cdd-light) !important; }
+
+/* Code: transparent blue wash, hairline border, as on the blog */
+code { font-size: 0.85em; color: #000; background: rgba(1, 33, 105, 0.08); padding: 0.1em 0.35em; border-radius: 4px; }
+pre, div.sourceCode pre { font-size: 0.85rem; line-height: 1.55; color: #000; background: rgba(1, 33, 105, 0.055); border: 1px solid rgba(1, 33, 105, 0.16); border-radius: 6px; padding: 0.9rem 1rem; }
+pre code { background: transparent; padding: 0; font-size: inherit; }
+div.sourceCode { background: transparent; border: none; }
+pre code a, pre a { color: inherit; text-decoration: none; }
+pre code a:hover { color: var(--cdd-theme); text-decoration: underline; }
+code span.co { color: var(--cdd-light); font-style: italic; }
+code span.st, code span.ss, code span.vs, code span.ch { color: #4f7a5a; }
+code span.fu, code span.kw, code span.cf, code span.im { color: var(--cdd-theme); font-weight: 400; }
+code span.dv, code span.fl, code span.cn, code span.ot, code span.op, code span.va, code span.at { color: #000; }
+a code, a > code { color: var(--cdd-theme); }
+
+/* Tables */
+main table, table.table { font-size: 0.9rem; margin: 1rem 0 1.25rem; border: none; }
+main table th, main table td, .table > :not(caption) > * > * { padding: 0.45rem 0.75rem 0.45rem 0; vertical-align: top; text-align: left; background: transparent; box-shadow: none; }
+main table th { font-weight: 500; border-bottom: 1px solid var(--cdd-light); }
+main table td { border-bottom: 1px solid var(--cdd-divider); }
+.table-striped > tbody > tr:nth-of-type(odd) > * { background: transparent; box-shadow: none; }
+
+/* Figures, quotes, logo, footer */
+main p > img, main .figure img { background: #fff; border: 1px solid var(--cdd-divider); border-radius: 6px; padding: 0.5rem; }
+.caption, figcaption, p.caption { font-size: 0.8rem; color: var(--cdd-light); margin-top: 0.4rem; text-align: left; }
+blockquote { border-left: 5px solid var(--cdd-theme); margin: 1.5em 0; padding: 0.6em 1em; color: #000; }
+.template-home img.logo, .page-header img.logo { width: 130px; height: auto; margin-left: 24px; border: none; padding: 0; }
+footer { border-top: 1px solid var(--cdd-divider); font-size: 0.85rem; color: var(--cdd-light); margin-top: 3rem; }
+footer a { color: #000; }
+
+/* Formulas in KaTeX's Computer Modern */
 .katex { font-size: 1.08em; }
 .katex-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+@media (max-width: 767px) {
+  main p, main li { text-align: left; }
+  h1, .page-header h1 { font-size: 1.6rem; }
+}
+@media (max-width: 575px) {
+  .template-home img.logo, .page-header img.logo { width: 84px; margin-left: 12px; }
+}
+@media (max-width: 575px) {
+  pre, div.sourceCode pre { margin-left: 0; margin-right: 0; border-radius: 6px; }
+}
