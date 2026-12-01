@@ -20,14 +20,16 @@ hr { border-top: 1px solid var(--cdd-divider); opacity: 1; }
 .navbar .navbar-text, .navbar small { color: var(--cdd-light) !important; }
 .navbar form input { border: 1px solid var(--cdd-divider); border-radius: 999px; font-weight: 300; font-size: 0.9rem; }
 
-/* Page width and layout: content column as on the blog, contents list on the left */
-.container, .container-fluid { max-width: 1080px; }
-/* Articles and reference: contents list on the left, as in the posts. Home: package details in a quiet right column. */
+/* Page width and layout. Main column flexes; the sidebar is a fixed 230px column from 768px up, so the two always fit on one row.
+   Home: package details on the right. Articles and reference: contents list on the left, as in the posts. */
+.container, .container-fluid { max-width: 1120px; }
 @media (min-width: 768px) {
+  .row > main { flex: 1 1 0; width: auto; min-width: 0; max-width: none; }
+  .row > aside { flex: 0 0 230px; width: 230px; margin-left: 0; margin-right: 0; }
   .template-article .row > aside, .template-reference-topic .row > aside { order: -1; }
   .template-article .row > main, .template-reference-topic .row > main { padding-left: 2.5rem; }
-  .template-home .row > main { padding-right: 2.5rem; }
-  .template-home .row > aside { border-left: 1px solid var(--cdd-divider); padding-left: 1.5rem; margin-top: 11.5rem; align-self: flex-start; }
+  .template-home .row > main { padding-right: 2.75rem; }
+  .template-home .row > aside { border-left: 1px solid var(--cdd-divider); padding-left: 1.5rem; margin-top: 5.5rem; align-self: flex-start; position: sticky; top: 5rem; }
 }
 @media (max-width: 767px) {
   .template-home .row > aside { order: 2; border-top: 1px solid var(--cdd-divider); margin-top: 2.5rem; padding-top: 0.5rem; }
@@ -93,9 +95,26 @@ aside .links, aside .license, aside .citation, aside .developers, aside .dev-sta
 footer { border-top: 1px solid var(--cdd-divider); font-size: 0.85rem; color: var(--cdd-light); margin-top: 3rem; }
 footer a { color: #000; }
 
-/* Formulas: MathJax with the Fira sans math font, to sit with the Roboto text */
-mjx-container { font-size: 0.97em !important; }
-mjx-container[display="true"] { margin: 1.1em 0 !important; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* Formulas: KaTeX with sans letters, digits and operators in Computer Modern Sans (KaTeX_SansSerif), the look of
+   beamer's default math. Greek, big operators, delimiters and AMS symbols keep KaTeX's own fonts, either because KaTeX
+   gives them explicit font classes or because the sans font lacks the glyph and the stack falls back. Roboto itself is
+   not used for math: its taller x-height breaks KaTeX's accent placement (hats and bars collide with the letters). */
+.katex { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-size: 1.06em; }
+.katex .mathnormal, .katex .mathit { font-family: KaTeX_SansSerif, KaTeX_Math, sans-serif; font-style: italic; }
+.katex .mathrm, .katex .textrm, .katex .text, .katex .mop:not(.op-symbol) { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-style: normal; }
+.katex .mathbf, .katex .textbf { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-weight: 700; }
+.katex-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+/* Home: the two README figures side by side, captions underneath, stacked on phones */
+.cdd-figs table { width: 100%; margin: 1.25rem 0 0.75rem; table-layout: fixed; }
+.cdd-figs td { border: none !important; padding: 0 0.6rem 0.4rem 0 !important; font-size: 0.8rem; color: var(--cdd-light); text-align: left; }
+.cdd-figs td + td { padding: 0 0 0.4rem 0.6rem !important; }
+.cdd-figs img { width: 100%; background: #fff; border: 1px solid var(--cdd-divider); border-radius: 6px; padding: 0.4rem; }
+.cdd-figs em { font-style: normal; font-weight: 500; color: #000; }
+@media (max-width: 575px) {
+  .cdd-figs table, .cdd-figs tbody, .cdd-figs tr, .cdd-figs td { display: block; width: 100% !important; }
+  .cdd-figs td, .cdd-figs td + td { padding: 0 0 0.6rem 0 !important; }
+}
 
 @media (max-width: 767px) {
   main p, main li { text-align: left; }

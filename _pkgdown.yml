@@ -4,11 +4,7 @@ title: cohortDD
 
 template:
   bootstrap: 5
-  math-rendering: mathml
-  includes:
-    in_header: |
-      <script>window.MathJax = {output: {font: 'mathjax-fira', displayOverflow: 'scroll'}, options: {enableMenu: false}};</script>
-      <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml-nofont.js"></script>
+  math-rendering: katex
   light-switch: false
   bslib:
     primary: "#00539B"

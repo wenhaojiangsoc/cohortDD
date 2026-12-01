@@ -26,9 +26,10 @@ plot_design(
   year = "year",
   age = "age",
   weight = "weight",
-  col_fit = "#1F5F9E",
-  col_window = "#D6E2EF",
+  col_fit = "#00539B",
+  col_window = "#E3ECF5",
   col_cf = "grey45",
+  col_point = col_fit,
   digits = 1,
   gap_pad = 0.025
 )
@@ -95,6 +96,10 @@ plot_design(
 - col_cf:
 
   Colour of the counterfactual point and the gap arrow.
+
+- col_point:
+
+  Colour of the survey means (filled before the onset, open after).
 
 - digits:
 

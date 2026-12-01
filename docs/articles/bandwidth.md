@@ -51,27 +51,25 @@ replaces the bias by an estimate built from quantities introduced in
 [The estimator and its
 inference](https://wenhaojiangsoc.github.io/cohortDD/articles/estimator.md).
 
-For the local-linear fit the bias is at most $`M \times B`$, where $`M`$
-bounds the curvature and $`B`$ is the bias factor, so
+For the local-linear fit the bias is at most M \times B, where M bounds
+the curvature and B is the bias factor, so
 
-``` math
-\widehat{\text{MSE}}_{\text{linear}}(H) = (M B)^2 + \widehat{\operatorname{se}}^2 .
-```
+\widehat{\text{MSE}}\_{\text{linear}}(H) = (M B)^2 +
+\widehat{\operatorname{se}}^2 .
 
 For the kernel mean the leading bias is the slope of the cohort trend
-times the mean distance $`\bar u`$ of the window from the target, and
-the curvature remainder is added:
+times the mean distance \bar u of the window from the target, and the
+curvature remainder is added:
 
-``` math
-\widehat{\text{MSE}}_{\text{mean}}(H) = \bigl(|\hat\beta|\,|\bar u| + M B\bigr)^2 + \widehat{\operatorname{se}}^2 .
-```
+\widehat{\text{MSE}}\_{\text{mean}}(H) = \bigl(\|\hat\beta\|\\\|\bar
+u\| + M B\bigr)^2 + \widehat{\operatorname{se}}^2 .
 
-The slope $`\hat\beta`$ is a pilot estimate. It is the slope, at the
-exposed survey, of a quadratic in survey year fitted to all pre-shock
-surveys in the age band. The same quadratic supplies the rule-of-thumb
-curvature used for $`M`$ when `M = NULL`. The pilot values do not depend
-on `H`, so the comparison across windows is driven by $`B`$, $`\bar u`$,
-and the standard error.
+The slope \hat\beta is a pilot estimate. It is the slope, at the exposed
+survey, of a quadratic in survey year fitted to all pre-shock surveys in
+the age band. The same quadratic supplies the rule-of-thumb curvature
+used for M when `M = NULL`. The pilot values do not depend on `H`, so
+the comparison across windows is driven by B, \bar u, and the standard
+error.
 
 ## Running `cdd_bandwidth()`
 
@@ -160,7 +158,7 @@ The selection is a guide and not a rule that must be followed
 mechanically. Three points help in using it.
 
 1.  The ranking of the two extrapolants depends on the pilot slope
-    $`\hat\beta`$. If the pre-shock trend is flat, the kernel mean is
+    \hat\beta. If the pre-shock trend is flat, the kernel mean is
     selected. If one has substantive reasons to expect a sloping cohort
     trend, the local-linear fit is the safer choice even when its
     estimated MSE is somewhat larger, because its bias bound does not
@@ -223,8 +221,8 @@ by_age[order(by_age$age, by_age$order, by_age$H), ]
 ### Setting the curvature bound
 
 With `M = NULL` the curvature is the rule-of-thumb value at each age.
-Passing a number fixes the bound for all ages. A larger $`M`$ penalizes
-long windows more heavily and moves the selected `H` down.
+Passing a number fixes the bound for all ages. A larger M penalizes long
+windows more heavily and moves the selected `H` down.
 
 ``` r
 

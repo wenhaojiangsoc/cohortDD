@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
@@ -19,7 +20,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <script src="../extra.js"></script><meta property="og:title" content="Tests and falsification">
-<script>window.MathJax = {output: {font: 'mathjax-fira', displayOverflow: 'scroll'}, options: {enableMenu: false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml-nofont.js"></script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -145,13 +145,12 @@ conclusion?</td>
 <span></span>
 <span><span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span></code></pre></div>
 <p>The running example is the 1992-93 shock with outcome
-<code>homosex</code>, level 1 (“always wrong”), onset
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><mn>1992</mn></mrow><annotation encoding="application/x-tex">t_0 = 1992</annotation></semantics></math>,
-and exposed survey 1993. Most of these checks need several pre-shock
-surveys, which the George Floyd example of the <a href="../cohortDD.html">get-started article</a> does not have, so this
-article uses a General Social Survey example. The get-started article
-shows the one check that example allows, a null-date estimate on a
-related item.</p>
+<code>homosex</code>, level 1 (“always wrong”), onset <span class="math inline">t_0 = 1992</span>, and exposed survey 1993. Most of
+these checks need several pre-shock surveys, which the George Floyd
+example of the <a href="../cohortDD.html">get-started article</a> does
+not have, so this article uses a General Social Survey example. The
+get-started article shows the one check that example allows, a null-date
+estimate on a related item.</p>
 <div class="section level2">
 <h2 id="placebo-shocks">Placebo shocks<a class="anchor" aria-label="anchor" href="#placebo-shocks"></a>
 </h2>
@@ -238,24 +237,18 @@ date is no different from the placebo dates. Under this hypothesis the
 estimate at the real date is as likely as any placebo estimate to be the
 largest in absolute value. The p-value is the rank of the real estimate
 among all estimates,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>#</mi><mo stretchy="false" form="prefix">{</mo><mspace width="0.167em"></mspace><mi>d</mi><mo>:</mo><mo stretchy="false" form="prefix">|</mo><msub><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mi>d</mi></msub><mo stretchy="false" form="prefix">|</mo><mo>≥</mo><mo stretchy="false" form="prefix">|</mo><msub><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">real</mtext></msub><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">}</mo></mrow><mrow><mn>1</mn><mo>+</mo><mi>D</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">p = \frac{1 + \#\{\,d : |\hat\Delta_d| \ge |\hat\Delta_{\text{real}}|\,\}}{1 + D},</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
-runs over the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
-placebo dates. The test does not use the standard errors, so it remains
-valid when they are too small.</p>
+<p><span class="math display">p = \frac{1 + \#\{\,d : |\hat\Delta_d| \ge
+|\hat\Delta_{\text{real}}|\,\}}{1 + D},</span></p>
+<p>where <span class="math inline">d</span> runs over the <span class="math inline">D</span> placebo dates. The test does not use the
+standard errors, so it remains valid when they are too small.</p>
 <p><strong>How to run it.</strong> A single number per date is needed,
 and the population-average effect from <code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code> is the
-natural choice. The smallest p-value that
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
-placebo dates can produce is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1 + D)</annotation></semantics></math>,
-so the test needs many dates. Three pre-shock dates are too few. The
-code below adds the surveys from 2000 onward as placebo dates. This
-treats those years as ordinary times for this outcome, which is an
-assumption the analyst has to defend, because a shock with lasting or
-growing effects can leave a trend in later surveys.</p>
+natural choice. The smallest p-value that <span class="math inline">D</span> placebo dates can produce is <span class="math inline">1/(1 + D)</span>, so the test needs many dates.
+Three pre-shock dates are too few. The code below adds the surveys from
+2000 onward as placebo dates. This treats those years as ordinary times
+for this outcome, which is an assumption the analyst has to defend,
+because a shock with lasting or growing effects can leave a trend in
+later surveys.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">onset</span>, <span class="va">wave</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="va">onset</span>, wave <span class="op">=</span> <span class="va">wave</span>, lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>,</span>
@@ -380,10 +373,9 @@ relabellings.</p>
 <p><strong>How to read it.</strong> <code>p_perm</code> is the two-sided
 permutation p-value: the share of relabellings in which the weighted
 mean difference is at least as large in absolute value as the observed
-one. With <code>R</code> relabellings it cannot be smaller than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(R + 1)</annotation></semantics></math>.
-<code>lower_perm</code> and <code>higher_perm</code> bound an interval
-obtained from the permutation distribution.</p>
+one. With <code>R</code> relabellings it cannot be smaller than <span class="math inline">1/(R + 1)</span>. <code>lower_perm</code> and
+<code>higher_perm</code> bound an interval obtained from the permutation
+distribution.</p>
 <p>The test conditions on the fitted trend. It treats the extrapolated
 counterfactual as known and does not include the uncertainty in
 estimating it, which is the second term of the standard error. For this
@@ -476,13 +468,11 @@ composition shifts in a particular part of the age range.</p>
 <div class="section level2">
 <h2 id="breakdown-curvature">Breakdown curvature<a class="anchor" aria-label="anchor" href="#breakdown-curvature"></a>
 </h2>
-<p>The breakdown curvature is the smallest bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-on the curvature of the cohort trend at which the bias-aware interval
-includes zero. It is described in <a href="estimator.html">The estimator
-and its inference</a> and is listed here because it answers a
-falsification question: how far from linear would the cohort trend have
-to be for the estimate to be explained by extrapolation bias alone?</p>
+<p>The breakdown curvature is the smallest bound <span class="math inline">M</span> on the curvature of the cohort trend at
+which the bias-aware interval includes zero. It is described in <a href="estimator.html">The estimator and its inference</a> and is listed
+here because it answers a falsification question: how far from linear
+would the cohort trend have to be for the estimate to be explained by
+extrapolation bias alone?</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>

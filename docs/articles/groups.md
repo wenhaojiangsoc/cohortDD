@@ -25,11 +25,11 @@ ctl <- c("factor(sex)", "factor(educ)")
 The running example is the killing of George Floyd in May 2020 and the
 outcome `unsafe` (“Do the police make you feel safe?”, from 0 mostly
 safe to 1 mostly unsafe) among non-Hispanic Whites in the Cooperative
-Election Study, the case studied by Keskintürk (2026). The onset is
-$`t_0 = 2020`$ and the exposed surveys are 2020 ($`k = 0`$) and 2022
-($`k = 2`$). The item has one pre-shock survey, 2016, so every call uses
-the kernel mean with `H = 1` and `order = 0`: each group is compared
-with respondents who were the same age in 2016.
+Election Study, the case studied by Keskintürk (2026). The onset is t_0
+= 2020 and the exposed surveys are 2020 (k = 0) and 2022 (k = 2). The
+item has one pre-shock survey, 2016, so every call uses the kernel mean
+with `H = 1` and `order = 0`: each group is compared with respondents
+who were the same age in 2016.
 
 ## How a group estimate is computed
 
@@ -135,8 +135,8 @@ A group defined by age in the exposed survey contains different people
 in each survey: the respondents aged 20 to 30 in 2022 are not the
 cohorts who were 20 to 30 in 2020. To follow the same cohorts, define
 the groups by age at onset. With `align = "onset"` the labels refer to
-age at $`t_0`$, and the target age is advanced by $`k`$ years in the
-survey taken $`k`$ years since onset.
+age at t_0, and the target age is advanced by k years in the survey
+taken k years since onset.
 
 ``` r
 
@@ -157,13 +157,13 @@ traj[, c("group", "wave", "k", "age", "cohort", "ate", "se")]
 
 The column `cohort` is constant within a group, which confirms that the
 same birth cohorts are followed, and `age` rises with `k`. The sequence
-of estimates for one group is the trajectory $`\hat\Delta_c(k)`$ of that
-group over $`k`$.
+of estimates for one group is the trajectory \hat\Delta_c(k) of that
+group over k.
 
 In every row the counterfactual comes from the same pre-shock survey,
 2016. What changes with `wave` is the distance of the extrapolation,
 four years for 2020 and six for 2022. The bias factor `bb` grows with
-that distance, from $`\tfrac12 4^2 = 8`$ to $`\tfrac12 6^2 = 18`$.
+that distance, from \tfrac12 4^2 = 8 to \tfrac12 6^2 = 18.
 
 ``` r
 
@@ -186,7 +186,7 @@ groups.](groups_files/figure-html/dynamics-1.png)
 
 The black line with confidence bars is the group named in `focal` and
 the grey lines are the other groups. A trajectory that moves further
-from zero as $`k`$ grows indicates a response that continued after the
+from zero as k grows indicates a response that continued after the
 shock, and a flat trajectory indicates a shift that was retained without
 further change. Here every group is higher in 2022 than in 2020,
 including the two older groups that had not moved in 2020. A rise of
@@ -218,9 +218,9 @@ pa[, c("group", "wave", "k", "ate", "se", "lower", "higher")]
 ```
 
 The population average is defined by age in the exposed survey, so the
-cohorts it covers shift by $`k`$ years from one survey to the next. It
-has the smallest standard error of all the summaries because it uses
-every respondent in the age range. Pooling ages does not reduce the bias
+cohorts it covers shift by k years from one survey to the next. It has
+the smallest standard error of all the summaries because it uses every
+respondent in the age range. Pooling ages does not reduce the bias
 factor, which depends on the spacing of the surveys, so the population
 average is no less exposed to drift than a group estimate. Here it is
 0.035 in 2020, an average of a clear response under 45 and none above.

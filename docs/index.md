@@ -66,14 +66,22 @@ the 95 percent confidence interval.
 
 ``` r
 
+plot_design(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1, digits = 3) +
+  ggplot2::scale_x_continuous(breaks = c(2016, 2020, 2022)) +
+  ggplot2::labs(y = "Feeling unsafe (0-1 scale)")
+```
+
+``` r
+
 plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
-![Estimated effect of the killing of George Floyd on feeling unsafe with
-the police, by age in 2020.](reference/figures/README-profile-1.png)
+[TABLE]
 
-The line is the estimated effect by age in 2020 and the band is the 95
-percent confidence interval. Cohorts younger than about 45 moved toward
+[`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md)
+shows the comparison for all ages pooled, and
+[`plot_profile()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_profile.md)
+shows it cohort by cohort. Cohorts younger than about 45 moved toward
 feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock
 standard deviation), and older cohorts did not move. A young-versus-old
 difference-in-differences reports one number for this pattern; the

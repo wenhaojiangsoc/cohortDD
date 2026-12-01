@@ -67,17 +67,48 @@ Each row is one cohort. The column `ate` is the estimated effect on the
 the 95 percent confidence interval.
 
 ``` r
+plot_design(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1, digits = 3) +
+  ggplot2::scale_x_continuous(breaks = c(2016, 2020, 2022)) +
+  ggplot2::labs(y = "Feeling unsafe (0-1 scale)")
+```
+
+``` r
 plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 ```
 
-<img src="man/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%" />
+<div class="cdd-figs">
 
-The line is the estimated effect by age in 2020 and the band is the 95
-percent confidence interval. Cohorts younger than about 45 moved toward
-feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock
-standard deviation), and older cohorts did not move. A young-versus-old
-difference-in-differences reports one number for this pattern; the
-profile shows where the response stops.
+<table>
+
+<tr>
+
+<td width="50%" valign="top">
+
+<img src="man/figures/README-design-1.png" alt="Mean of the outcome by survey year for respondents aged 20 to 70, with the pre-shock survey and the exposed survey marked." width="100%" /><br /><em>The
+design.</em> Survey means for ages 20 to 70. The shaded band is the
+pre-shock survey, and the arrow is the gap between its level and the
+exposed survey.
+</td>
+
+<td width="50%" valign="top">
+
+<img src="man/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%" /><br /><em>The
+age profile.</em> The estimated effect for each cohort by age in 2020,
+with the 95 percent confidence interval as the band.
+</td>
+
+</tr>
+
+</table>
+
+</div>
+
+`plot_design()` shows the comparison for all ages pooled, and
+`plot_profile()` shows it cohort by cohort. Cohorts younger than about
+45 moved toward feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a
+pre-shock standard deviation), and older cohorts did not move. A
+young-versus-old difference-in-differences reports one number for this
+pattern; the profile shows where the response stops.
 
 ## Where to go next
 

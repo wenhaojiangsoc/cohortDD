@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
@@ -19,7 +20,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <script src="../extra.js"></script><meta property="og:title" content="The estimator and its inference">
-<script>window.MathJax = {output: {font: 'mathjax-fira', displayOverflow: 'scroll'}, options: {enableMenu: false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml-nofont.js"></script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -92,40 +92,24 @@ output can be traced to a formula.</p>
 of the <a href="../cohortDD.html">get-started article</a> has one
 pre-shock survey, which leaves no cohort trend to fit; this article
 therefore uses a General Social Survey example with five pre-shock
-surveys. The onset is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><mn>1992</mn></mrow><annotation encoding="application/x-tex">t_0 = 1992</annotation></semantics></math>
-and the exposed survey is 1993, so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k = 1</annotation></semantics></math>.
+surveys. The onset is <span class="math inline">t_0 = 1992</span> and
+the exposed survey is 1993, so <span class="math inline">k = 1</span>.
 Take the target age 45 with age half-width <code>b = 5</code>. The age
 band then contains respondents aged 40 to 50 in every survey. In the
-1993 survey these respondents were born around
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1993</mn><mo>−</mo><mn>45</mn><mo>=</mo><mn>1948</mn></mrow><annotation encoding="application/x-tex">c = 1993 - 45 = 1948</annotation></semantics></math>.
-In an earlier survey the respondents of the same ages were born earlier
-by the number of years between the two surveys.</p>
-<p>Let
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
-be the survey year minus the year of the exposed survey. For the
-pre-shock surveys of 1987 to 1991,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
-runs from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">-6</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>.
-At a fixed age,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
-is also the birth-year distance from the target cohort. Write
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(u)</annotation></semantics></math>
-for the mean outcome that the cohort at distance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
-has at this age without the shock. The pre-shock surveys estimate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(u)</annotation></semantics></math>
-at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>−</mi><mn>6</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">u = -6, \dots, -2</annotation></semantics></math>.
-The quantity the design needs is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(0)</annotation></semantics></math>,
-the mean the target cohort would have had without the shock, and the
-effect is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>Y</mi><mo>∣</mo><mrow><mtext mathvariant="normal">cohort </mtext><mspace width="0.333em"></mspace></mrow><mi>c</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>k</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> years since onset</mtext></mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta_c(k) = E[\,Y \mid \text{cohort } c,\ k \text{ years since onset}\,] - m(0).</annotation></semantics></math></p>
+1993 survey these respondents were born around <span class="math inline">c = 1993 - 45 = 1948</span>. In an earlier survey
+the respondents of the same ages were born earlier by the number of
+years between the two surveys.</p>
+<p>Let <span class="math inline">u</span> be the survey year minus the
+year of the exposed survey. For the pre-shock surveys of 1987 to 1991,
+<span class="math inline">u</span> runs from <span class="math inline">-6</span> to <span class="math inline">-2</span>. At
+a fixed age, <span class="math inline">u</span> is also the birth-year
+distance from the target cohort. Write <span class="math inline">m(u)</span> for the mean outcome that the cohort at
+distance <span class="math inline">u</span> has at this age without the
+shock. The pre-shock surveys estimate <span class="math inline">m(u)</span> at <span class="math inline">u = -6,
+\dots, -2</span>. The quantity the design needs is <span class="math inline">m(0)</span>, the mean the target cohort would have
+had without the shock, and the effect is</p>
+<p><span class="math display">\Delta_c(k) = E[\,Y \mid \text{cohort }
+c,\ k \text{ years since onset}\,] - m(0).</span></p>
 <p>The first term is estimated by the mean of the exposed respondents.
 The second term must be extrapolated, because no survey observes the
 target cohort at this age without the shock.</p>
@@ -163,27 +147,20 @@ target cohort at this age without the shock.</p>
 </h2>
 <p>Both extrapolants are weighted combinations of the pre-shock survey
 means,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">exposed</mtext></msub><mo>−</mo><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\hat m(0) = \sum_j \ell_j \bar Y_j, \qquad \hat\Delta_c(k) = \bar Y_{\text{exposed}} - \hat m(0),</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
-indexes pre-shock surveys and the weights
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\ell_j</annotation></semantics></math>
-sum to one. They differ in the weights.</p>
+<p><span class="math display">\hat m(0) = \sum_j \ell_j \bar Y_j, \qquad
+\hat\Delta_c(k) = \bar Y_{\text{exposed}} - \hat m(0),</span></p>
+<p>where <span class="math inline">j</span> indexes pre-shock surveys
+and the weights <span class="math inline">\ell_j</span> sum to one. They
+differ in the weights.</p>
 <p><strong>Kernel mean</strong> (<code>order = 0</code>). The estimate
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(0)</annotation></semantics></math>
-is a weighted average of the pre-shock means. All weights are positive.
-It assumes that the cohort trend is flat over the window, so a trend
-with a slope biases it.</p>
+of <span class="math inline">m(0)</span> is a weighted average of the
+pre-shock means. All weights are positive. It assumes that the cohort
+trend is flat over the window, so a trend with a slope biases it.</p>
 <p><strong>Local-linear fit</strong> (<code>order = 1</code>). The
-estimate of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(0)</annotation></semantics></math>
-is the value at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>
-of a weighted regression line fitted to the pre-shock means. It follows
-a linear cohort trend exactly, and only curvature biases it. The price
-is a larger variance, because extrapolating a fitted line amplifies the
-noise in the survey means.</p>
+estimate of <span class="math inline">m(0)</span> is the value at <span class="math inline">u = 0</span> of a weighted regression line fitted to
+the pre-shock means. It follows a linear cohort trend exactly, and only
+curvature biases it. The price is a larger variance, because
+extrapolating a fitted line amplifies the noise in the survey means.</p>
 <div class="section level3">
 <h3 id="kernel-weights">Kernel weights<a class="anchor" aria-label="anchor" href="#kernel-weights"></a>
 </h3>
@@ -201,19 +178,16 @@ Other choices are <code>"rectangular"</code>,
 <code>"epanechnikov"</code>, and <code>"gaussian"</code>.</p>
 </div>
 <div class="section level3">
-<h3 id="from-kernel-weights-to-the-weights-ell_j">From kernel weights to the weights
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\ell_j</annotation></semantics></math><a class="anchor" aria-label="anchor" href="#from-kernel-weights-to-the-weights-ell_j"></a>
+<h3 id="from-kernel-weights-to-the-weights-ell_j">From kernel weights to the weights <span class="math inline">\ell_j</span><a class="anchor" aria-label="anchor" href="#from-kernel-weights-to-the-weights-ell_j"></a>
 </h3>
-<p>Let
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\omega_j</annotation></semantics></math>
-be the kernel weight of survey
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
-times the sum of the survey weights of its respondents in the age band,
-and let
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>r</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ω</mi><mi>j</mi></msub><msubsup><mi>u</mi><mi>j</mi><mi>r</mi></msubsup></mrow><annotation encoding="application/x-tex">S_r = \sum_j \omega_j u_j^r</annotation></semantics></math>.
-The weights of the two extrapolants are</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ℓ</mi><mi>j</mi><mtext mathvariant="normal">mean</mtext></msubsup><mo>=</mo><mfrac><msub><mi>ω</mi><mi>j</mi></msub><msub><mi>S</mi><mn>0</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>ℓ</mi><mi>j</mi><mtext mathvariant="normal">linear</mtext></msubsup><mo>=</mo><mfrac><mrow><msub><mi>ω</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><msub><mi>S</mi><mn>1</mn></msub><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>S</mi><mn>0</mn></msub><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><msubsup><mi>S</mi><mn>1</mn><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell_j^{\text{mean}} = \frac{\omega_j}{S_0}, \qquad
-\ell_j^{\text{linear}} = \frac{\omega_j\,(S_2 - S_1 u_j)}{S_0 S_2 - S_1^2}.</annotation></semantics></math></p>
+<p>Let <span class="math inline">\omega_j</span> be the kernel weight of
+survey <span class="math inline">j</span> times the sum of the survey
+weights of its respondents in the age band, and let <span class="math inline">S_r = \sum_j \omega_j u_j^r</span>. The weights of
+the two extrapolants are</p>
+<p><span class="math display">\ell_j^{\text{mean}} =
+\frac{\omega_j}{S_0}, \qquad
+\ell_j^{\text{linear}} = \frac{\omega_j\,(S_2 - S_1 u_j)}{S_0 S_2 -
+S_1^2}.</span></p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/wave_weights.html">wave_weights</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">year</span>, <span class="st">"triangular"</span><span class="op">)</span></span>
 <span><span class="va">cells</span><span class="op">$</span><span class="va">omega</span> <span class="op">&lt;-</span> <span class="va">kw</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">]</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">wsum</span></span>
@@ -248,12 +222,9 @@ The weights of the two extrapolants are</p>
 local-linear fit puts a weight above one on the most recent survey and
 negative weights on the earliest ones. The negative weights are what
 allow it to continue a slope: it adds to the most recent mean the change
-that the line implies between the centre of the window and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>.
-Two identities hold for the local-linear weights,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ℓ</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_j \ell_j = 1</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_j \ell_j u_j = 0</annotation></semantics></math>.</p>
+that the line implies between the centre of the window and <span class="math inline">u = 0</span>. Two identities hold for the
+local-linear weights, <span class="math inline">\sum_j \ell_j = 1</span>
+and <span class="math inline">\sum_j \ell_j u_j = 0</span>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sum_l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span><span class="op">)</span>, sum_l_u <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     sum_l   sum_l_u </span></span>
@@ -304,50 +275,37 @@ compute standard errors from individual residuals.</p>
 <span><span class="co">#&gt; Warning in geom_segment(aes(x = -6, xend = 0, y = 100 * (line[1] - 6 * line[2]), : All aesthetics have length 1, but the data has 5 rows.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Please consider using `annotate()` or provide this layer with data containing a single row.</span></span></code></pre></div>
 <p><img src="estimator_files/figure-html/extrapolants-1.png" class="r-plt" alt="Pre-shock survey means at ages 40 to 50, the kernel mean and the local-linear fit extrapolated to the exposed survey, and the observed exposed mean." width="672"></p>
-<p>Black points are the pre-shock survey means
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><annotation encoding="application/x-tex">\bar Y_j</annotation></semantics></math>.
-The dashed line is the kernel mean and the solid line is the
-local-linear fit, each carried to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>.
-The open point is the observed mean of the exposed respondents. The
-effect estimate is the vertical distance from the open point to the
-extrapolated point.</p>
+<p>Black points are the pre-shock survey means <span class="math inline">\bar Y_j</span>. The dashed line is the kernel mean
+and the solid line is the local-linear fit, each carried to <span class="math inline">u = 0</span>. The open point is the observed mean of
+the exposed respondents. The effect estimate is the vertical distance
+from the open point to the extrapolated point.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="bias">Bias<a class="anchor" aria-label="anchor" href="#bias"></a>
 </h2>
-<p>Neither extrapolant recovers
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(0)</annotation></semantics></math>
-exactly unless the cohort trend has a particular shape. Expanding
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(u)</annotation></semantics></math>
-around
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u = 0</annotation></semantics></math>
-shows what each one misses.</p>
+<p>Neither extrapolant recovers <span class="math inline">m(0)</span>
+exactly unless the cohort trend has a particular shape. Expanding <span class="math inline">m(u)</span> around <span class="math inline">u =
+0</span> shows what each one misses.</p>
 <p><strong>Kernel mean.</strong> Its leading bias is proportional to the
 slope of the cohort trend,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msup><mi>m</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">‾</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>u</mi><mo accent="true">‾</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mi>u</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">E[\hat m(0)] - m(0) \approx m'(0)\,\bar u, \qquad \bar u = \sum_j \ell_j u_j .</annotation></semantics></math></p>
-<p>The quantity
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>u</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar u</annotation></semantics></math>
-is the weighted mean distance of the window from the target, and
-<code><a href="../reference/cdd.html">cdd()</a></code> returns it as <code>ubar</code>. It is negative
-because all pre-shock surveys lie before the exposed survey. If the
-outcome was rising across cohorts, the kernel mean understates
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(0)</annotation></semantics></math>
-and overstates the effect, and the reverse holds for a falling
-trend.</p>
-<p><strong>Local-linear fit.</strong> Because
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mi>u</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_j \ell_j u_j = 0</annotation></semantics></math>,
-the slope term vanishes and <code>ubar</code> is zero. What remains
-depends on curvature. If the second derivative of the cohort trend is
-bounded,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msup><mi>m</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|m''(u)| \le M</annotation></semantics></math>,
-then</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mover><mi>m</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mo>≤</mo><mi>M</mi><mo>×</mo><mi>B</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>B</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">|</mo><msub><mi>ℓ</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><mspace width="0.167em"></mspace><msubsup><mi>u</mi><mi>j</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\bigl|E[\hat m(0)] - m(0)\bigr| \le M \times B, \qquad B = \tfrac{1}{2}\sum_j |\ell_j|\,u_j^2 .</annotation></semantics></math></p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
-is the bias factor. It depends only on the weights and the spacing of
-the surveys, not on the outcome, and <code><a href="../reference/cdd.html">cdd()</a></code> returns it as
-<code>bb</code>.</p>
+<p><span class="math display">E[\hat m(0)] - m(0) \approx
+m'(0)\,\bar u, \qquad \bar u = \sum_j \ell_j u_j .</span></p>
+<p>The quantity <span class="math inline">\bar u</span> is the weighted
+mean distance of the window from the target, and <code><a href="../reference/cdd.html">cdd()</a></code>
+returns it as <code>ubar</code>. It is negative because all pre-shock
+surveys lie before the exposed survey. If the outcome was rising across
+cohorts, the kernel mean understates <span class="math inline">m(0)</span> and overstates the effect, and the
+reverse holds for a falling trend.</p>
+<p><strong>Local-linear fit.</strong> Because <span class="math inline">\sum_j \ell_j u_j = 0</span>, the slope term
+vanishes and <code>ubar</code> is zero. What remains depends on
+curvature. If the second derivative of the cohort trend is bounded,
+<span class="math inline">|m''(u)| \le M</span>, then</p>
+<p><span class="math display">\bigl|E[\hat m(0)] - m(0)\bigr| \le M
+\times B, \qquad B = \tfrac{1}{2}\sum_j |\ell_j|\,u_j^2 .</span></p>
+<p><span class="math inline">B</span> is the bias factor. It depends
+only on the weights and the spacing of the surveys, not on the outcome,
+and <code><a href="../reference/cdd.html">cdd()</a></code> returns it as <code>bb</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>B_by_hand <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span><span class="op">)</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, bb <span class="op">=</span> <span class="va">fit1</span><span class="op">$</span><span class="va">bb</span><span class="op">)</span></span>
 <span><span class="co">#&gt; B_by_hand        bb </span></span>
@@ -357,9 +315,9 @@ the surveys, not on the outcome, and <code><a href="../reference/cdd.html">cdd()
 <span><span class="co">#&gt;        -3.47        -3.47</span></span></code></pre></div>
 <p>The bias factor grows quickly with the distance between the window
 and the exposed survey and with the length of the window. A longer
-window lowers the variance and raises
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
-and this is the trade-off behind the choice of <code>H</code> (see <a href="bandwidth.html">Choosing the extrapolant and the window</a>).</p>
+window lowers the variance and raises <span class="math inline">B</span>, and this is the trade-off behind the
+choice of <code>H</code> (see <a href="bandwidth.html">Choosing the
+extrapolant and the window</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="standard-error">Standard error<a class="anchor" aria-label="anchor" href="#standard-error"></a>
@@ -367,24 +325,20 @@ and this is the trade-off behind the choice of <code>H</code> (see <a href="band
 <p>The estimate is a difference between two independent pieces, the mean
 of the exposed respondents and the extrapolated counterfactual, so the
 variances add:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi mathvariant="normal">se</mi><mo accent="true">̂</mo></mover><mn>2</mn></msup><mo>=</mo><munder><munder><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mtext mathvariant="normal">exposed</mtext></mrow></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mi>i</mi></msub><mo>−</mo><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">exposed mean</mtext></munder><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><munder><munder><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mtext mathvariant="normal">pre-shock</mtext></mrow></munder><msubsup><mi>ℓ</mi><mi>i</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msubsup><mi>r</mi><mi>i</mi><mn>2</mn></msubsup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">extrapolated counterfactual</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{se}}^2 = \underbrace{\sum_{i \in \text{exposed}} w_i^2\,(e_i - \hat\Delta)^2}_{\text{exposed mean}}
-\;+\; \underbrace{\sum_{i \in \text{pre-shock}} \ell_i^2\, r_i^2}_{\text{extrapolated counterfactual}} .</annotation></semantics></math></p>
-<p>Here
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>i</mi></msub><annotation encoding="application/x-tex">w_i</annotation></semantics></math>
-are the survey weights of the exposed respondents scaled to sum to one,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>i</mi></msub><annotation encoding="application/x-tex">e_i</annotation></semantics></math>
-is the outcome of exposed respondent
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-minus the counterfactual predicted for that respondent,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\ell_i</annotation></semantics></math>
-is the weight that pre-shock respondent
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-receives in the extrapolation, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>
+<p><span class="math display">\widehat{\operatorname{se}}^2 =
+\underbrace{\sum_{i \in \text{exposed}} w_i^2\,(e_i -
+\hat\Delta)^2}_{\text{exposed mean}}
+\;+\; \underbrace{\sum_{i \in \text{pre-shock}} \ell_i^2\,
+r_i^2}_{\text{extrapolated counterfactual}} .</span></p>
+<p>Here <span class="math inline">w_i</span> are the survey weights of
+the exposed respondents scaled to sum to one, <span class="math inline">e_i</span> is the outcome of exposed respondent
+<span class="math inline">i</span> minus the counterfactual predicted
+for that respondent, <span class="math inline">\ell_i</span> is the
+weight that pre-shock respondent <span class="math inline">i</span>
+receives in the extrapolation, and <span class="math inline">r_i</span>
 is that respondent’s residual from the fit. The second term is larger
 for the local-linear fit, because its weights are larger in absolute
-value. The column <code>sum_l2</code> reports
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>ℓ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum_i \ell_i^2</annotation></semantics></math>.</p>
+value. The column <code>sum_l2</code> reports <span class="math inline">\sum_i \ell_i^2</span>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>kernel_mean  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit0</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"sum_l2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>      local_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"sum_l2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -392,10 +346,9 @@ value. The column <code>sum_l2</code> reports
 <span><span class="co">#&gt; kernel_mean  -0.122 0.0389 -0.198 -0.0454 0.00154</span></span>
 <span><span class="co">#&gt; local_linear -0.148 0.0574 -0.261 -0.0356 0.01292</span></span></code></pre></div>
 <p><code>lower</code> and <code>higher</code> are the usual confidence
-interval, <code>ate</code> plus or minus
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
-times <code>se</code>, with the level set by <code>conf</code>. This
-interval is centred correctly only if the extrapolation is unbiased.</p>
+interval, <code>ate</code> plus or minus <span class="math inline">z</span> times <code>se</code>, with the level set
+by <code>conf</code>. This interval is centred correctly only if the
+extrapolation is unbiased.</p>
 <p><code><a href="../reference/cdd_bootstrap.html">cdd_bootstrap()</a></code> gives an alternative standard error by
 resampling respondents within birth cohorts. It is slower, and it is
 mainly useful when the composition weights from <code>reweight</code>
@@ -406,24 +359,22 @@ add sampling variability that the formula above treats as fixed.</p>
 </h2>
 <p>The confidence interval ignores extrapolation bias. The bias-aware
 interval adds the bias bound on each side,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.222em"></mspace><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>M</mi><mi>B</mi><mo>−</mo><mi>z</mi><mspace width="0.167em"></mspace><mover><mi mathvariant="normal">se</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mo>+</mo><mi>M</mi><mi>B</mi><mo>+</mo><mi>z</mi><mspace width="0.167em"></mspace><mover><mi mathvariant="normal">se</mi><mo accent="true">̂</mo></mover><mspace width="0.222em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\bigl[\ \hat\Delta - M B - z\,\widehat{\operatorname{se}},\ \ \hat\Delta + M B + z\,\widehat{\operatorname{se}}\ \bigr].</annotation></semantics></math></p>
-<p>If the curvature of the cohort trend is at most
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
-this interval covers the effect with at least the nominal probability,
-whatever the shape of the trend within that class. <code><a href="../reference/cdd.html">cdd()</a></code>
-returns it as <code>honest_lower</code> and
-<code>honest_higher</code>.</p>
-<p>The bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-cannot be estimated from the data without further assumptions, so it is
-a sensitivity parameter. There are two ways to set it.</p>
+<p><span class="math display">\bigl[\ \hat\Delta - M B -
+z\,\widehat{\operatorname{se}},\ \ \hat\Delta + M B +
+z\,\widehat{\operatorname{se}}\ \bigr].</span></p>
+<p>If the curvature of the cohort trend is at most <span class="math inline">M</span>, this interval covers the effect with at
+least the nominal probability, whatever the shape of the trend within
+that class. <code><a href="../reference/cdd.html">cdd()</a></code> returns it as <code>honest_lower</code>
+and <code>honest_higher</code>.</p>
+<p>The bound <span class="math inline">M</span> cannot be estimated from
+the data without further assumptions, so it is a sensitivity parameter.
+There are two ways to set it.</p>
 <ul>
 <li>Leave <code>M = NULL</code>. <code><a href="../reference/cdd.html">cdd()</a></code> then uses a
 rule-of-thumb value, reported as <code>curv</code>: twice the absolute
 quadratic coefficient of a quadratic in survey year fitted to all
-pre-shock surveys in the age band. This calibrates
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-to the curvature seen before the shock.</li>
+pre-shock surveys in the age band. This calibrates <span class="math inline">M</span> to the curvature seen before the
+shock.</li>
 <li>Pass a number, for example <code>M = 0.002</code>, to state the
 bound directly. The units are outcome units per year squared.</li>
 </ul>
@@ -440,30 +391,24 @@ bound directly. The units are outcome units per year squared.</li>
 <span><span class="co">#&gt; 1  45 -0.148       -0.276       -0.0204</span></span></code></pre></div>
 <p>Two cautions apply. First, the rule-of-thumb curvature is itself an
 estimate from few surveys and can be noisy at a single age. Second, the
-bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>×</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">M \times B</annotation></semantics></math>
-covers the curvature bias only. For the kernel mean the leading bias is
-the slope term
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>m</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>u</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">m'(0)\,\bar u</annotation></semantics></math>,
-which the curvature bound does not limit, so <code>honest_lower</code>
-and <code>honest_higher</code> from an <code>order = 0</code> fit do not
+bound <span class="math inline">M \times B</span> covers the curvature
+bias only. For the kernel mean the leading bias is the slope term <span class="math inline">m'(0)\,\bar u</span>, which the curvature bound
+does not limit, so <code>honest_lower</code> and
+<code>honest_higher</code> from an <code>order = 0</code> fit do not
 protect against a sloping cohort trend.</p>
 </div>
 <div class="section level2">
 <h2 id="breakdown-curvature">Breakdown curvature<a class="anchor" aria-label="anchor" href="#breakdown-curvature"></a>
 </h2>
-<p>Instead of choosing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
-one can ask how large
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-would have to be before the bias-aware interval includes zero. This
-value is the breakdown curvature,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>0</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mi>z</mi><mspace width="0.167em"></mspace><mover><mi mathvariant="normal">se</mi><mo accent="true">̂</mo></mover></mrow><mi>B</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">M_0 = \max\!\left(0,\ \frac{|\hat\Delta| - z\,\widehat{\operatorname{se}}}{B}\right).</annotation></semantics></math></p>
+<p>Instead of choosing <span class="math inline">M</span>, one can ask
+how large <span class="math inline">M</span> would have to be before the
+bias-aware interval includes zero. This value is the breakdown
+curvature,</p>
+<p><span class="math display">M_0 = \max\!\left(0,\ \frac{|\hat\Delta| -
+z\,\widehat{\operatorname{se}}}{B}\right).</span></p>
 <p>A conclusion that the effect is not zero survives any curvature below
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math>.
-<code><a href="../reference/cdd_breakdown.html">cdd_breakdown()</a></code> adds
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mn>0</mn></msub><annotation encoding="application/x-tex">M_0</annotation></semantics></math>
-as the column <code>M0</code>.</p>
+<span class="math inline">M_0</span>. <code><a href="../reference/cdd_breakdown.html">cdd_breakdown()</a></code> adds
+<span class="math inline">M_0</span> as the column <code>M0</code>.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -485,9 +430,8 @@ and the pre-shock respondents other than the shock.</p>
 <p><code>controls</code> adds covariates to the fit. The counterfactual
 is predicted for each exposed respondent at that respondent’s covariate
 values, so the comparison holds the listed covariates at the
-distribution of the exposed sample. The weights
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math>
-then also reproduce the covariate means of the exposed sample.</p>
+distribution of the exposed sample. The weights <span class="math inline">\ell</span> then also reproduce the covariate means
+of the exposed sample.</p>
 <p><code>reweight</code> addresses changes in the composition of a
 cohort across surveys, which arise from differential mortality,
 migration, and nonresponse. For each cohort it reweights the respondents
@@ -521,7 +465,8 @@ life course, such as sex and race, belong here.</p>
 <tbody>
 <tr class="odd">
 <td><code>ate</code></td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi mathvariant="normal">Δ</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">exposed</mtext></msub><mo>−</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\hat\Delta_c(k) = \bar Y_{\text{exposed}} - \sum_j \ell_j \bar Y_j</annotation></semantics></math></td>
+<td><span class="math inline">\hat\Delta_c(k) = \bar Y_{\text{exposed}}
+- \sum_j \ell_j \bar Y_j</span></td>
 </tr>
 <tr class="even">
 <td><code>se</code></td>
@@ -533,20 +478,19 @@ extrapolated counterfactual</td>
 <code>lower</code>, <code>higher</code>
 </td>
 <td>
-<code>ate</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∓</mi><mspace width="0.167em"></mspace><mi>z</mi><mo>×</mo></mrow><annotation encoding="application/x-tex">\mp\, z \times</annotation></semantics></math><code>se</code>
+<code>ate</code> <span class="math inline">\mp\, z \times</span>
+<code>se</code>
 </td>
 </tr>
 <tr class="even">
 <td><code>bb</code></td>
-<td>Bias factor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>ℓ</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">|</mo><msubsup><mi>u</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">B = \tfrac12 \sum_j \lvert\ell_j\rvert u_j^2</annotation></semantics></math>
+<td>Bias factor <span class="math inline">B = \tfrac12 \sum_j
+\lvert\ell_j\rvert u_j^2</span>
 </td>
 </tr>
 <tr class="odd">
 <td><code>curv</code></td>
-<td>Rule-of-thumb curvature, used as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+<td>Rule-of-thumb curvature, used as <span class="math inline">M</span>
 when <code>M = NULL</code>
 </td>
 </tr>
@@ -554,21 +498,20 @@ when <code>M = NULL</code>
 <td>
 <code>honest_lower</code>, <code>honest_higher</code>
 </td>
-<td>Bias-aware interval, <code>ate</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∓</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>B</mi><mo>+</mo><mi>z</mi><mo>×</mo></mrow><annotation encoding="application/x-tex">\mp\, (M B + z \times</annotation></semantics></math><code>se</code><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo stretchy="false" form="postfix">)</mo><annotation encoding="application/x-tex">)</annotation></semantics></math>
+<td>Bias-aware interval, <code>ate</code> <span class="math inline">\mp\, (M B + z \times</span> <code>se</code><span class="math inline">)</span>
 </td>
 </tr>
 <tr class="odd">
 <td><code>ubar</code></td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>u</mi><mo accent="true">‾</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>ℓ</mi><mi>j</mi></msub><msub><mi>u</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\bar u = \sum_j \ell_j u_j</annotation></semantics></math>,
-zero for the local-linear fit</td>
+<span class="math inline">\bar u = \sum_j \ell_j u_j</span>, zero
+for the local-linear fit</td>
 </tr>
 <tr class="even">
 <td><code>sum_l2</code></td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>ℓ</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum_i \ell_i^2</annotation></semantics></math>
-over pre-shock respondents</td>
+<span class="math inline">\sum_i \ell_i^2</span> over pre-shock
+respondents</td>
 </tr>
 <tr class="odd">
 <td><code>slope</code></td>

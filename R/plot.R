@@ -13,24 +13,25 @@
 #' @param ylab Y-axis label.
 #' @param facet Optional column name to facet by (e.g. `"wave"`).
 #' @param col_band Colour of the interval bands. The confidence interval is drawn at
-#'   32 percent opacity and the bias-aware interval at 12 percent.
+#'   22 percent opacity and the bias-aware interval at 10 percent.
+#' @param col_line Colour of the estimate line and of the group markers; the band colour by default.
 #' @return A ggplot object.
 #' @export
 plot_profile <- function(x, level = NULL, groups = NULL, scale = 1, honest = TRUE, ylab = "Effect", facet = NULL,
-                         col_band = "#00539B") {
+                         col_band = "#00539B", col_line = col_band) {
   d <- as.data.frame(x)
   if (is.null(level)) level <- d$level[1]
   d <- d[d$level == level & !is.na(d$ate), ]
   p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$age))
   if (honest && all(c("honest_lower", "honest_higher") %in% names(d)))
-    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher), fill = col_band, alpha = 0.12)
-  p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), fill = col_band, alpha = 0.32) +
-    ggplot2::geom_hline(yintercept = 0, linetype = "dotted") +
-    ggplot2::geom_line(ggplot2::aes(y = scale * .data$ate), colour = "black")
+    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher), fill = col_band, alpha = 0.10)
+  p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), fill = col_band, alpha = 0.22) +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey55", linewidth = 0.35) +
+    ggplot2::geom_line(ggplot2::aes(y = scale * .data$ate), colour = col_line, linewidth = 0.7)
   if (!is.null(groups)) {
     g <- as.data.frame(groups); g <- g[g$level == level, ]
-    p <- p + ggplot2::geom_errorbar(data = g, ggplot2::aes(x = .data$age, ymin = scale * .data$lower, ymax = scale * .data$higher), width = 0, colour = "black") +
-      ggplot2::geom_point(data = g, ggplot2::aes(x = .data$age, y = scale * .data$ate), shape = 21, fill = "white", size = 2.2)
+    p <- p + ggplot2::geom_errorbar(data = g, ggplot2::aes(x = .data$age, ymin = scale * .data$lower, ymax = scale * .data$higher), width = 0, colour = col_line) +
+      ggplot2::geom_point(data = g, ggplot2::aes(x = .data$age, y = scale * .data$ate), shape = 21, fill = "white", colour = col_line, size = 2.2)
   }
   if (!is.null(facet)) p <- p + ggplot2::facet_wrap(stats::as.formula(paste("~", facet)))
   p + ggplot2::labs(x = "Age", y = ylab) + theme_cdd()
@@ -77,6 +78,7 @@ plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab
 #' @param col_fit Colour of the fit and its extrapolation.
 #' @param col_window Fill of the pre-shock window.
 #' @param col_cf Colour of the counterfactual point and the gap arrow.
+#' @param col_point Colour of the survey means (filled before the onset, open after).
 #' @param digits Digits for the gap label.
 #' @param gap_pad Fraction of the vertical range by which the double-headed gap
 #'   arrow is shortened at each end, so that its heads sit on the edges of the
@@ -85,7 +87,7 @@ plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab
 #' @export
 plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, from = NULL, level = NULL, scale = 1,
                         kernel = "triangular", year = "year", age = "age", weight = "weight",
-                        col_fit = "#1F5F9E", col_window = "#D6E2EF", col_cf = "grey45", digits = 1, gap_pad = 0.025) {
+                        col_fit = "#00539B", col_window = "#E3ECF5", col_cf = "grey45", col_point = col_fit, digits = 1, gap_pad = 0.025) {
   d <- prep_data(data, outcome, year, age, weight)
   d <- d[d$.age >= lo & d$.age <= hi, ]
   d$.y <- if (is.null(level)) d[[outcome]] else as.numeric(d[[outcome]] == level)
@@ -111,7 +113,7 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
                           arrow = grid::arrow(ends = "both", type = "closed", length = grid::unit(0.1, "cm"), angle = 20), linejoin = "mitre") +
     ggplot2::geom_point(data = pts, ggplot2::aes(.data$year, scale * .data$y, shape = .data$kind, colour = .data$kind), size = 2, fill = "white", stroke = 0.6) +
     ggplot2::scale_shape_manual(values = c(pre = 16, post = 21, cf = 16), guide = "none") +
-    ggplot2::scale_colour_manual(values = c(pre = "black", post = "black", cf = col_cf), guide = "none") +
+    ggplot2::scale_colour_manual(values = c(pre = col_point, post = col_point, cf = col_cf), guide = "none") +
     ggplot2::annotate("text", x = wave + 0.7, y = scale * (cf + obs) / 2, label = formatC(scale * (obs - cf), format = "f", digits = digits, flag = "+"), hjust = 0, size = 3, colour = "grey25") +
     ggplot2::labs(x = "Survey year", y = outcome) + theme_cdd()
 }

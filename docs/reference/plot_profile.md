@@ -15,7 +15,8 @@ plot_profile(
   honest = TRUE,
   ylab = "Effect",
   facet = NULL,
-  col_band = "#00539B"
+  col_band = "#00539B",
+  col_line = col_band
 )
 ```
 
@@ -55,8 +56,13 @@ plot_profile(
 
 - col_band:
 
-  Colour of the interval bands. The confidence interval is drawn at 32
-  percent opacity and the bias-aware interval at 12 percent.
+  Colour of the interval bands. The confidence interval is drawn at 22
+  percent opacity and the bias-aware interval at 10 percent.
+
+- col_line:
+
+  Colour of the estimate line and of the group markers; the band colour
+  by default.
 
 ## Value
 
