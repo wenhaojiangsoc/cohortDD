@@ -21,23 +21,25 @@ level 1 (“always wrong”). The George Floyd example of the [get-started
 article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one
 pre-shock survey, which leaves no cohort trend to fit; this article
 therefore uses a General Social Survey example with five pre-shock
-surveys. The onset is t_0 = 1992 and the exposed survey is 1993, so k =
-1. Take the target age 45 with age half-width `b = 5`. The age band then
-contains respondents aged 40 to 50 in every survey. In the 1993 survey
-these respondents were born around c = 1993 - 45 = 1948. In an earlier
-survey the respondents of the same ages were born earlier by the number
-of years between the two surveys.
+surveys. The onset is $`t_0 = 1992`$ and the exposed survey is 1993, so
+$`k = 1`$. Take the target age 45 with age half-width `b = 5`. The age
+band then contains respondents aged 40 to 50 in every survey. In the
+1993 survey these respondents were born around $`c = 1993 - 45 = 1948`$.
+In an earlier survey the respondents of the same ages were born earlier
+by the number of years between the two surveys.
 
-Let u be the survey year minus the year of the exposed survey. For the
-pre-shock surveys of 1987 to 1991, u runs from -6 to -2. At a fixed age,
-u is also the birth-year distance from the target cohort. Write m(u) for
-the mean outcome that the cohort at distance u has at this age without
-the shock. The pre-shock surveys estimate m(u) at u = -6, \dots, -2. The
-quantity the design needs is m(0), the mean the target cohort would have
-had without the shock, and the effect is
+Let $`u`$ be the survey year minus the year of the exposed survey. For
+the pre-shock surveys of 1987 to 1991, $`u`$ runs from $`-6`$ to $`-2`$.
+At a fixed age, $`u`$ is also the birth-year distance from the target
+cohort. Write $`m(u)`$ for the mean outcome that the cohort at distance
+$`u`$ has at this age without the shock. The pre-shock surveys estimate
+$`m(u)`$ at $`u = -6, \dots, -2`$. The quantity the design needs is
+$`m(0)`$, the mean the target cohort would have had without the shock,
+and the effect is
 
-\Delta_c(k) = E\[\\Y \mid \text{cohort } c,\\ k \text{ years since
-onset}\\\] - m(0).
+``` math
+\Delta_c(k) = E[\,Y \mid \text{cohort } c,\ k \text{ years since onset}\,] - m(0).
+```
 
 The first term is estimated by the mean of the exposed respondents. The
 second term must be extrapolated, because no survey observes the target
@@ -80,22 +82,23 @@ ybar_exposed
 Both extrapolants are weighted combinations of the pre-shock survey
 means,
 
-\hat m(0) = \sum_j \ell_j \bar Y_j, \qquad \hat\Delta_c(k) = \bar
-Y\_{\text{exposed}} - \hat m(0),
+``` math
+\hat m(0) = \sum_j \ell_j \bar Y_j, \qquad \hat\Delta_c(k) = \bar Y_{\text{exposed}} - \hat m(0),
+```
 
-where j indexes pre-shock surveys and the weights \ell_j sum to one.
-They differ in the weights.
+where $`j`$ indexes pre-shock surveys and the weights $`\ell_j`$ sum to
+one. They differ in the weights.
 
-**Kernel mean** (`order = 0`). The estimate of m(0) is a weighted
+**Kernel mean** (`order = 0`). The estimate of $`m(0)`$ is a weighted
 average of the pre-shock means. All weights are positive. It assumes
 that the cohort trend is flat over the window, so a trend with a slope
 biases it.
 
-**Local-linear fit** (`order = 1`). The estimate of m(0) is the value at
-u = 0 of a weighted regression line fitted to the pre-shock means. It
-follows a linear cohort trend exactly, and only curvature biases it. The
-price is a larger variance, because extrapolating a fitted line
-amplifies the noise in the survey means.
+**Local-linear fit** (`order = 1`). The estimate of $`m(0)`$ is the
+value at $`u = 0`$ of a weighted regression line fitted to the pre-shock
+means. It follows a linear cohort trend exactly, and only curvature
+biases it. The price is a larger variance, because extrapolating a
+fitted line amplifies the noise in the survey means.
 
 ### Kernel weights
 
@@ -116,15 +119,16 @@ The most recent pre-shock survey has the largest weight and the earliest
 of the `H` surveys has the smallest positive weight. Other choices are
 `"rectangular"`, `"epanechnikov"`, and `"gaussian"`.
 
-### From kernel weights to the weights \ell_j
+### From kernel weights to the weights $`\ell_j`$
 
-Let \omega_j be the kernel weight of survey j times the sum of the
-survey weights of its respondents in the age band, and let S_r = \sum_j
-\omega_j u_j^r. The weights of the two extrapolants are
+Let $`\omega_j`$ be the kernel weight of survey $`j`$ times the sum of
+the survey weights of its respondents in the age band, and let
+$`S_r = \sum_j \omega_j u_j^r`$. The weights of the two extrapolants are
 
+``` math
 \ell_j^{\text{mean}} = \frac{\omega_j}{S_0}, \qquad
-\ell_j^{\text{linear}} = \frac{\omega_j\\(S_2 - S_1 u_j)}{S_0 S_2 -
-S_1^2}.
+\ell_j^{\text{linear}} = \frac{\omega_j\,(S_2 - S_1 u_j)}{S_0 S_2 - S_1^2}.
+```
 
 ``` r
 
@@ -169,9 +173,9 @@ The kernel mean spreads positive weights over the window. The
 local-linear fit puts a weight above one on the most recent survey and
 negative weights on the earliest ones. The negative weights are what
 allow it to continue a slope: it adds to the most recent mean the change
-that the line implies between the centre of the window and u = 0. Two
-identities hold for the local-linear weights, \sum_j \ell_j = 1 and
-\sum_j \ell_j u_j = 0.
+that the line implies between the centre of the window and $`u = 0`$.
+Two identities hold for the local-linear weights, $`\sum_j \ell_j = 1`$
+and $`\sum_j \ell_j u_j = 0`$.
 
 ``` r
 
@@ -239,41 +243,44 @@ ggplot(cells, aes(u, 100 * ybar)) +
 local-linear fit extrapolated to the exposed survey, and the observed
 exposed mean.](estimator_files/figure-html/extrapolants-1.png)
 
-Black points are the pre-shock survey means \bar Y_j. The dashed line is
-the kernel mean and the solid line is the local-linear fit, each carried
-to u = 0. The open point is the observed mean of the exposed
+Black points are the pre-shock survey means $`\bar Y_j`$. The dashed
+line is the kernel mean and the solid line is the local-linear fit, each
+carried to $`u = 0`$. The open point is the observed mean of the exposed
 respondents. The effect estimate is the vertical distance from the open
 point to the extrapolated point.
 
 ## Bias
 
-Neither extrapolant recovers m(0) exactly unless the cohort trend has a
-particular shape. Expanding m(u) around u = 0 shows what each one
-misses.
+Neither extrapolant recovers $`m(0)`$ exactly unless the cohort trend
+has a particular shape. Expanding $`m(u)`$ around $`u = 0`$ shows what
+each one misses.
 
 **Kernel mean.** Its leading bias is proportional to the slope of the
 cohort trend,
 
-E\[\hat m(0)\] - m(0) \approx m'(0)\\\bar u, \qquad \bar u = \sum_j
-\ell_j u_j .
+``` math
+E[\hat m(0)] - m(0) \approx m'(0)\,\bar u, \qquad \bar u = \sum_j \ell_j u_j .
+```
 
-The quantity \bar u is the weighted mean distance of the window from the
-target, and
+The quantity $`\bar u`$ is the weighted mean distance of the window from
+the target, and
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 returns it as `ubar`. It is negative because all pre-shock surveys lie
 before the exposed survey. If the outcome was rising across cohorts, the
-kernel mean understates m(0) and overstates the effect, and the reverse
-holds for a falling trend.
+kernel mean understates $`m(0)`$ and overstates the effect, and the
+reverse holds for a falling trend.
 
-**Local-linear fit.** Because \sum_j \ell_j u_j = 0, the slope term
+**Local-linear fit.** Because $`\sum_j \ell_j u_j = 0`$, the slope term
 vanishes and `ubar` is zero. What remains depends on curvature. If the
-second derivative of the cohort trend is bounded, \|m''(u)\| \le M, then
+second derivative of the cohort trend is bounded, $`|m''(u)| \le M`$,
+then
 
-\bigl\|E\[\hat m(0)\] - m(0)\bigr\| \le M \times B, \qquad B =
-\tfrac{1}{2}\sum_j \|\ell_j\|\\u_j^2 .
+``` math
+\bigl|E[\hat m(0)] - m(0)\bigr| \le M \times B, \qquad B = \tfrac{1}{2}\sum_j |\ell_j|\,u_j^2 .
+```
 
-B is the bias factor. It depends only on the weights and the spacing of
-the surveys, not on the outcome, and
+$`B`$ is the bias factor. It depends only on the weights and the spacing
+of the surveys, not on the outcome, and
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 returns it as `bb`.
 
@@ -289,8 +296,8 @@ c(ubar_by_hand = sum(cells$l_mean * cells$u), ubar = fit0$ubar)
 
 The bias factor grows quickly with the distance between the window and
 the exposed survey and with the length of the window. A longer window
-lowers the variance and raises B, and this is the trade-off behind the
-choice of `H` (see [Choosing the extrapolant and the
+lowers the variance and raises $`B`$, and this is the trade-off behind
+the choice of `H` (see [Choosing the extrapolant and the
 window](https://wenhaojiangsoc.github.io/cohortDD/articles/bandwidth.md)).
 
 ## Standard error
@@ -299,18 +306,18 @@ The estimate is a difference between two independent pieces, the mean of
 the exposed respondents and the extrapolated counterfactual, so the
 variances add:
 
-\widehat{\operatorname{se}}^2 = \underbrace{\sum\_{i \in \text{exposed}}
-w_i^2\\(e_i - \hat\Delta)^2}\_{\text{exposed mean}} \\+\\
-\underbrace{\sum\_{i \in \text{pre-shock}} \ell_i^2\\
-r_i^2}\_{\text{extrapolated counterfactual}} .
+``` math
+\widehat{\operatorname{se}}^2 = \underbrace{\sum_{i \in \text{exposed}} w_i^2\,(e_i - \hat\Delta)^2}_{\text{exposed mean}}
+\;+\; \underbrace{\sum_{i \in \text{pre-shock}} \ell_i^2\, r_i^2}_{\text{extrapolated counterfactual}} .
+```
 
-Here w_i are the survey weights of the exposed respondents scaled to sum
-to one, e_i is the outcome of exposed respondent i minus the
-counterfactual predicted for that respondent, \ell_i is the weight that
-pre-shock respondent i receives in the extrapolation, and r_i is that
-respondent’s residual from the fit. The second term is larger for the
-local-linear fit, because its weights are larger in absolute value. The
-column `sum_l2` reports \sum_i \ell_i^2.
+Here $`w_i`$ are the survey weights of the exposed respondents scaled to
+sum to one, $`e_i`$ is the outcome of exposed respondent $`i`$ minus the
+counterfactual predicted for that respondent, $`\ell_i`$ is the weight
+that pre-shock respondent $`i`$ receives in the extrapolation, and
+$`r_i`$ is that respondent’s residual from the fit. The second term is
+larger for the local-linear fit, because its weights are larger in
+absolute value. The column `sum_l2` reports $`\sum_i \ell_i^2`$.
 
 ``` r
 
@@ -322,7 +329,7 @@ rbind(kernel_mean  = unlist(as.data.frame(fit0)[, c("ate", "se", "lower", "highe
 ```
 
 `lower` and `higher` are the usual confidence interval, `ate` plus or
-minus z times `se`, with the level set by `conf`. This interval is
+minus $`z`$ times `se`, with the level set by `conf`. This interval is
 centred correctly only if the extrapolation is unbiased.
 
 [`cdd_bootstrap()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bootstrap.md)
@@ -336,16 +343,17 @@ formula above treats as fixed.
 The confidence interval ignores extrapolation bias. The bias-aware
 interval adds the bias bound on each side,
 
-\bigl\[\\ \hat\Delta - M B - z\\\widehat{\operatorname{se}},\\ \\
-\hat\Delta + M B + z\\\widehat{\operatorname{se}}\\ \bigr\].
+``` math
+\bigl[\ \hat\Delta - M B - z\,\widehat{\operatorname{se}},\ \ \hat\Delta + M B + z\,\widehat{\operatorname{se}}\ \bigr].
+```
 
-If the curvature of the cohort trend is at most M, this interval covers
-the effect with at least the nominal probability, whatever the shape of
-the trend within that class.
+If the curvature of the cohort trend is at most $`M`$, this interval
+covers the effect with at least the nominal probability, whatever the
+shape of the trend within that class.
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 returns it as `honest_lower` and `honest_higher`.
 
-The bound M cannot be estimated from the data without further
+The bound $`M`$ cannot be estimated from the data without further
 assumptions, so it is a sensitivity parameter. There are two ways to set
 it.
 
@@ -353,7 +361,7 @@ it.
   [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
   then uses a rule-of-thumb value, reported as `curv`: twice the
   absolute quadratic coefficient of a quadratic in survey year fitted to
-  all pre-shock surveys in the age band. This calibrates M to the
+  all pre-shock surveys in the age band. This calibrates $`M`$ to the
   curvature seen before the shock.
 - Pass a number, for example `M = 0.002`, to state the bound directly.
   The units are outcome units per year squared.
@@ -374,24 +382,25 @@ as.data.frame(fit1_M)[, c("age", "ate", "honest_lower", "honest_higher")]
 
 Two cautions apply. First, the rule-of-thumb curvature is itself an
 estimate from few surveys and can be noisy at a single age. Second, the
-bound M \times B covers the curvature bias only. For the kernel mean the
-leading bias is the slope term m'(0)\\\bar u, which the curvature bound
-does not limit, so `honest_lower` and `honest_higher` from an
-`order = 0` fit do not protect against a sloping cohort trend.
+bound $`M \times B`$ covers the curvature bias only. For the kernel mean
+the leading bias is the slope term $`m'(0)\,\bar u`$, which the
+curvature bound does not limit, so `honest_lower` and `honest_higher`
+from an `order = 0` fit do not protect against a sloping cohort trend.
 
 ## Breakdown curvature
 
-Instead of choosing M, one can ask how large M would have to be before
-the bias-aware interval includes zero. This value is the breakdown
-curvature,
+Instead of choosing $`M`$, one can ask how large $`M`$ would have to be
+before the bias-aware interval includes zero. This value is the
+breakdown curvature,
 
-M_0 = \max\\\left(0,\\ \frac{\|\hat\Delta\| -
-z\\\widehat{\operatorname{se}}}{B}\right).
+``` math
+M_0 = \max\!\left(0,\ \frac{|\hat\Delta| - z\,\widehat{\operatorname{se}}}{B}\right).
+```
 
 A conclusion that the effect is not zero survives any curvature below
-M_0.
+$`M_0`$.
 [`cdd_breakdown()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_breakdown.md)
-adds M_0 as the column `M0`.
+adds $`M_0`$ as the column `M0`.
 
 ``` r
 
@@ -416,8 +425,8 @@ the pre-shock respondents other than the shock.
 `controls` adds covariates to the fit. The counterfactual is predicted
 for each exposed respondent at that respondent’s covariate values, so
 the comparison holds the listed covariates at the distribution of the
-exposed sample. The weights \ell then also reproduce the covariate means
-of the exposed sample.
+exposed sample. The weights $`\ell`$ then also reproduce the covariate
+means of the exposed sample.
 
 `reweight` addresses changes in the composition of a cohort across
 surveys, which arise from differential mortality, migration, and
@@ -444,14 +453,14 @@ as.data.frame(fit_cov)[, c("age", "ate", "se", "bb")]
 
 | Column | Formula or meaning |
 |----|----|
-| `ate` | \hat\Delta_c(k) = \bar Y\_{\text{exposed}} - \sum_j \ell_j \bar Y_j |
+| `ate` | $`\hat\Delta_c(k) = \bar Y_{\text{exposed}} - \sum_j \ell_j \bar Y_j`$ |
 | `se` | Square root of the exposed-mean variance plus the variance of the extrapolated counterfactual |
-| `lower`, `higher` | `ate` \mp\\ z \times `se` |
-| `bb` | Bias factor B = \tfrac12 \sum_j \lvert\ell_j\rvert u_j^2 |
-| `curv` | Rule-of-thumb curvature, used as M when `M = NULL` |
-| `honest_lower`, `honest_higher` | Bias-aware interval, `ate` \mp\\ (M B + z \times `se`) |
-| `ubar` | \bar u = \sum_j \ell_j u_j, zero for the local-linear fit |
-| `sum_l2` | \sum_i \ell_i^2 over pre-shock respondents |
+| `lower`, `higher` | `ate` $`\mp\, z \times`$`se` |
+| `bb` | Bias factor $`B = \tfrac12 \sum_j \lvert\ell_j\rvert u_j^2`$ |
+| `curv` | Rule-of-thumb curvature, used as $`M`$ when `M = NULL` |
+| `honest_lower`, `honest_higher` | Bias-aware interval, `ate` $`\mp\, (M B + z \times`$`se`$`)`$ |
+| `ubar` | $`\bar u = \sum_j \ell_j u_j`$, zero for the local-linear fit |
+| `sum_l2` | $`\sum_i \ell_i^2`$ over pre-shock respondents |
 | `slope` | Fitted slope of the local-linear fit, per year |
 | `sigma2` | Weighted residual variance of the fit |
 | `n1`, `n0` | Numbers of exposed and pre-shock respondents in the age band |

@@ -4,7 +4,11 @@ title: cohortDD
 
 template:
   bootstrap: 5
-  math-rendering: katex
+  math-rendering: mathml
+  includes:
+    in_header: |
+      <script>window.MathJax = {output: {font: 'mathjax-fira', displayOverflow: 'scroll'}, options: {enableMenu: false}};</script>
+      <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml-nofont.js"></script>
   light-switch: false
   bslib:
     primary: "#00539B"
@@ -19,7 +23,7 @@ template:
     pkgdown-nav-height: 56px
 
 home:
-  title: Cohort Discontinuity Design for period shocks
+  title: Cohort Discontinuity Design
   description: >
     Estimate the effect of a dated period shock on each birth cohort from
     repeated cross-sectional surveys.

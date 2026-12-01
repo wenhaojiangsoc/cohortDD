@@ -27,17 +27,17 @@ The notation used throughout the site is the following.
 
 | Symbol | Meaning |
 |----|----|
-| t_0 | Onset of the shock. |
-| k | Years since onset at which the exposed cohort is observed. The exposed survey is taken in year t_0 + k. |
-| c | Birth cohort. A respondent aged a in the exposed survey belongs to cohort c = t_0 + k - a. |
-| \Delta_c(k) | Effect of the shock on cohort c, k years since onset. This is the estimand. |
-| u | Survey year minus the year of the exposed survey. It is negative for pre-shock surveys. At a fixed age it is also the birth-year distance from the target cohort. |
-| m(u) | Cohort trend at the fixed age: the mean outcome, without the shock, of the cohort born u years from the target cohort. |
-| m(0) | The counterfactual: the mean outcome the target cohort would have had without the shock. |
+| $`t_0`$ | Onset of the shock. |
+| $`k`$ | Years since onset at which the exposed cohort is observed. The exposed survey is taken in year $`t_0 + k`$. |
+| $`c`$ | Birth cohort. A respondent aged $`a`$ in the exposed survey belongs to cohort $`c = t_0 + k - a`$. |
+| $`\Delta_c(k)`$ | Effect of the shock on cohort $`c`$, $`k`$ years since onset. This is the estimand. |
+| $`u`$ | Survey year minus the year of the exposed survey. It is negative for pre-shock surveys. At a fixed age it is also the birth-year distance from the target cohort. |
+| $`m(u)`$ | Cohort trend at the fixed age: the mean outcome, without the shock, of the cohort born $`u`$ years from the target cohort. |
+| $`m(0)`$ | The counterfactual: the mean outcome the target cohort would have had without the shock. |
 
 The estimate is the observed mean of the exposed cohort minus an
-estimate of m(0) obtained by extrapolating m(u) from the pre-shock
-surveys.
+estimate of $`m(0)`$ obtained by extrapolating $`m(u)`$ from the
+pre-shock surveys.
 
 ## The data
 
@@ -78,12 +78,12 @@ with(subset(ces_police, !is.na(unsafe)), table(year))
 #> 44284 42627 39425
 ```
 
-The shock onset is t_0 = 2020. The first exposed survey is the 2020
-survey, fielded four to five months after the killing, so k = 0. The
-2022 survey observes the same cohorts at k = 2.
+The shock onset is $`t_0 = 2020`$. The first exposed survey is the 2020
+survey, fielded four to five months after the killing, so $`k = 0`$. The
+2022 survey observes the same cohorts at $`k = 2`$.
 
 There is one pre-shock survey, 2016. One survey gives one point of the
-cohort trend m(u) and no slope, so the local-linear fit is not
+cohort trend $`m(u)`$ and no slope, so the local-linear fit is not
 available. The only extrapolant is the kernel mean with `H = 1`: the
 counterfactual for a cohort in 2020 is the mean of respondents who were
 the same age in 2016. This assumes that the item did not drift at fixed
@@ -156,7 +156,7 @@ fit <- cdd(ces_police, outcome = "unsafe",
 
 The arguments have the following roles.
 
-- `onset` and `wave` give t_0 and the year of the exposed survey.
+- `onset` and `wave` give $`t_0`$ and the year of the exposed survey.
   Surveys taken before `onset` are pre-shock surveys.
 - `H` is the number of pre-shock surveys used, counted back from the
   most recent one. Here there is one, 2016.
@@ -248,11 +248,11 @@ The header repeats the settings. The columns are these.
 | Column | Meaning |
 |----|----|
 | `age`, `cohort` | Target age in the exposed survey and the birth cohort, `wave - age`. |
-| `ate` | Estimated effect \hat\Delta_c(k), in units of the outcome. Here `0.10` is a rise of 0.10 on the 0-1 scale. |
+| `ate` | Estimated effect $`\hat\Delta_c(k)`$, in units of the outcome. Here `0.10` is a rise of 0.10 on the 0-1 scale. |
 | `se` | Standard error. It combines the sampling variance of the exposed mean and the variance of the counterfactual. |
 | `lower`, `higher` | 95 percent confidence interval, `ate` plus or minus 1.96 `se`. |
-| `bb` | Bias factor B. Multiplying it by a bound M on the curvature of the cohort trend gives the largest possible bias of a local-linear fit. With one pre-shock survey it is \tfrac12 u^2 = 8 for u = -4. |
-| `curv` | A rule-of-thumb value of M estimated from the pre-shock surveys. It cannot be estimated from one survey and is missing here, so the bias-aware interval is missing too. |
+| `bb` | Bias factor $`B`$. Multiplying it by a bound $`M`$ on the curvature of the cohort trend gives the largest possible bias of a local-linear fit. With one pre-shock survey it is $`\tfrac12 u^2 = 8`$ for $`u = -4`$. |
+| `curv` | A rule-of-thumb value of $`M`$ estimated from the pre-shock surveys. It cannot be estimated from one survey and is missing here, so the bias-aware interval is missing too. |
 | `n1` | Number of exposed respondents in the age band. |
 
 Further columns are stored and can be reached after converting to a

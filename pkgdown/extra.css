@@ -22,9 +22,15 @@ hr { border-top: 1px solid var(--cdd-divider); opacity: 1; }
 
 /* Page width and layout: content column as on the blog, contents list on the left */
 .container, .container-fluid { max-width: 1080px; }
+/* Articles and reference: contents list on the left, as in the posts. Home: package details in a quiet right column. */
 @media (min-width: 768px) {
-  .row > aside { order: -1; }
-  .row > main { padding-left: 2.5rem; }
+  .template-article .row > aside, .template-reference-topic .row > aside { order: -1; }
+  .template-article .row > main, .template-reference-topic .row > main { padding-left: 2.5rem; }
+  .template-home .row > main { padding-right: 2.5rem; }
+  .template-home .row > aside { border-left: 1px solid var(--cdd-divider); padding-left: 1.5rem; margin-top: 11.5rem; align-self: flex-start; }
+}
+@media (max-width: 767px) {
+  .template-home .row > aside { order: 2; border-top: 1px solid var(--cdd-divider); margin-top: 2.5rem; padding-top: 0.5rem; }
 }
 main p, main li { text-align: justify; }
 main img { max-width: 100%; height: auto; }
@@ -76,21 +82,31 @@ main table td { border-bottom: 1px solid var(--cdd-divider); }
 main p > img, main .figure img { background: #fff; border: 1px solid var(--cdd-divider); border-radius: 6px; padding: 0.5rem; }
 .caption, figcaption, p.caption { font-size: 0.8rem; color: var(--cdd-light); margin-top: 0.4rem; text-align: left; }
 blockquote { border-left: 5px solid var(--cdd-theme); margin: 1.5em 0; padding: 0.6em 1em; color: #000; }
-.template-home img.logo, .page-header img.logo { width: 130px; height: auto; margin-left: 24px; border: none; padding: 0; }
+.page-header img.logo { width: 130px; height: auto; margin-left: 24px; border: none; padding: 0; }
+/* Home: logo centred above a centred title */
+.template-home .page-header { text-align: center; margin: 1rem 0 2rem; }
+.template-home .page-header img.logo { float: none; display: block; width: 118px; margin: 0 auto 1.1rem; }
+.template-home .page-header h1 { text-align: center; font-size: 1.9rem; margin: 0; }
+.template-home main > .section > p:first-of-type { margin-top: 0; }
+aside .list-unstyled li { margin-bottom: 0.3rem; line-height: 1.4; }
+aside .links, aside .license, aside .citation, aside .developers, aside .dev-status { margin-bottom: 0.25rem; }
 footer { border-top: 1px solid var(--cdd-divider); font-size: 0.85rem; color: var(--cdd-light); margin-top: 3rem; }
 footer a { color: #000; }
 
-/* Formulas in KaTeX's Computer Modern */
-.katex { font-size: 1.08em; }
-.katex-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* Formulas: MathJax with the Fira sans math font, to sit with the Roboto text */
+mjx-container { font-size: 0.97em !important; }
+mjx-container[display="true"] { margin: 1.1em 0 !important; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 
 @media (max-width: 767px) {
   main p, main li { text-align: left; }
   h1, .page-header h1 { font-size: 1.6rem; }
 }
 @media (max-width: 575px) {
-  .template-home img.logo, .page-header img.logo { width: 84px; margin-left: 12px; }
+  .page-header img.logo { width: 84px; margin-left: 12px; }
+  .template-home .page-header img.logo { width: 96px; margin: 0 auto 0.9rem; }
 }
 @media (max-width: 575px) {
   pre, div.sourceCode pre { margin-left: 0; margin-right: 0; border-radius: 6px; }
 }
+
+main p, main li, main td { hyphens: manual; -webkit-hyphens: manual; }

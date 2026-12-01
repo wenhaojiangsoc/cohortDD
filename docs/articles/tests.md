@@ -26,7 +26,7 @@ ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
 The running example is the 1992-93 shock with outcome `homosex`, level 1
-(“always wrong”), onset t_0 = 1992, and exposed survey 1993. Most of
+(“always wrong”), onset $`t_0 = 1992`$, and exposed survey 1993. Most of
 these checks need several pre-shock surveys, which the George Floyd
 example of the [get-started
 article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) does not
@@ -140,17 +140,18 @@ the real date is as likely as any placebo estimate to be the largest in
 absolute value. The p-value is the rank of the real estimate among all
 estimates,
 
-p = \frac{1 + \\\\\\d : \|\hat\Delta_d\| \ge
-\|\hat\Delta\_{\text{real}}\|\\\\}{1 + D},
+``` math
+p = \frac{1 + \#\{\,d : |\hat\Delta_d| \ge |\hat\Delta_{\text{real}}|\,\}}{1 + D},
+```
 
-where d runs over the D placebo dates. The test does not use the
+where $`d`$ runs over the $`D`$ placebo dates. The test does not use the
 standard errors, so it remains valid when they are too small.
 
 **How to run it.** A single number per date is needed, and the
 population-average effect from
 [`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md)
-is the natural choice. The smallest p-value that D placebo dates can
-produce is 1/(1 + D), so the test needs many dates. Three pre-shock
+is the natural choice. The smallest p-value that $`D`$ placebo dates can
+produce is $`1/(1 + D)`$, so the test needs many dates. Three pre-shock
 dates are too few. The code below adds the surveys from 2000 onward as
 placebo dates. This treats those years as ordinary times for this
 outcome, which is an assumption the analyst has to defend, because a
@@ -302,8 +303,8 @@ as.data.frame(fit_perm)[, c("age", "ate", "se", "lower", "higher",
 **How to read it.** `p_perm` is the two-sided permutation p-value: the
 share of relabellings in which the weighted mean difference is at least
 as large in absolute value as the observed one. With `R` relabellings it
-cannot be smaller than 1/(R + 1). `lower_perm` and `higher_perm` bound
-an interval obtained from the permutation distribution.
+cannot be smaller than $`1/(R + 1)`$. `lower_perm` and `higher_perm`
+bound an interval obtained from the permutation distribution.
 
 The test conditions on the fitted trend. It treats the extrapolated
 counterfactual as known and does not include the uncertainty in
@@ -399,8 +400,8 @@ see whether composition shifts in a particular part of the age range.
 
 ## Breakdown curvature
 
-The breakdown curvature is the smallest bound M on the curvature of the
-cohort trend at which the bias-aware interval includes zero. It is
+The breakdown curvature is the smallest bound $`M`$ on the curvature of
+the cohort trend at which the bias-aware interval includes zero. It is
 described in [The estimator and its
 inference](https://wenhaojiangsoc.github.io/cohortDD/articles/estimator.md)
 and is listed here because it answers a falsification question: how far

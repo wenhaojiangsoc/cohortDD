@@ -1,15 +1,15 @@
-# cohortDD
+# Cohort Discontinuity Design
 
-A period shock reaches everyone alive at the same date, so no unexposed
-group exists at that date. The cohort discontinuity design (CDD)
-compares respondents of a given age in a survey taken after the shock
-with respondents who were the same age in the surveys just before it,
-and it uses the trend across those earlier cohorts to extrapolate what
-the exposed cohort would have reported without the shock. The gap
-between the observed mean and the extrapolated one estimates the effect
-of the shock on that cohort, `Delta_c(k)`, at `k` years since onset, and
-repeating the comparison age by age gives the effect for every birth
-cohort.
+`cohortDD` is an R package for the cohort discontinuity design (CDD). A
+period shock reaches everyone alive at the same date, so no unexposed
+group exists at that date. The design compares respondents of a given
+age in a survey taken after the shock with respondents who were the same
+age in the surveys just before it, and it uses the trend across those
+earlier cohorts to extrapolate what the exposed cohort would have
+reported without the shock. The gap between the observed mean and the
+extrapolated one estimates the effect of the shock on that cohort,
+`Delta_c(k)`, at `k` years since onset, and repeating the comparison age
+by age gives the effect for every birth cohort.
 
 The package needs only repeated cross-sectional surveys with the survey
 year, the age of the respondent, and a survey weight.
