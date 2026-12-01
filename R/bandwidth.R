@@ -81,6 +81,61 @@ print.cdd_bandwidth <- function(x, ...) {
   invisible(x)
 }
 
+#' Table of the window and extrapolant selection
+#'
+#' Lays out the output of [cdd_bandwidth()] as a table with one column per
+#' number of pre-shock surveys `H` and one block of rows per extrapolant: the
+#' worst-case bias, the standard error, and the root mean squared error (the
+#' smallest in each block marked in bold). Estimates and cross-validation
+#' errors can be added as further rows.
+#'
+#' @param bw Output of [cdd_bandwidth()].
+#' @param estimates Optional data frame with columns `H`, `order`, `ate`,
+#'   `lower`, `higher` (for example stacked rows of [cdd_popavg()]); adds the
+#'   estimate and its sampling interval under each block.
+#' @param cv Optional output of [cdd_cv()] with `type = "forward"`; adds the
+#'   root mean squared forward prediction error under the local-linear block.
+#' @param level Outcome level.
+#' @param scale Multiply by this (100 for percentage points).
+#' @param digits Digits after the decimal point.
+#' @param bold Logical; mark the smallest root mean squared error of each
+#'   block with `**`, which [knitr::kable()] renders in bold.
+#' @return A data frame of character cells with columns `Estimator`,
+#'   `Quantity`, and one column per `H`, ready for [knitr::kable()].
+#' @examples
+#' data(gss_culture)
+#' bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993, grid = 3:5,
+#'                     ages = c(30, 50), b = 5, levels = 1)
+#' cdd_bandwidth_table(bw, scale = 100)
+#' @export
+cdd_bandwidth_table <- function(bw, estimates = NULL, cv = NULL, level = NULL, scale = 1, digits = 1, bold = TRUE) {
+  s <- bw$summary; if (is.null(level)) level <- s$level[1]
+  s <- s[s$level == level, ]; Hs <- sort(unique(s$H))
+  f <- function(x) formatC(scale * x, format = "f", digits = digits)
+  cell <- function(o, fun) vapply(Hs, function(h) { r <- s[s$H == h & s$order == o, ]; if (nrow(r)) fun(r) else "" }, "")
+  rows <- list(); nm <- c("0" = "Kernel mean", "1" = "Local-linear fit")
+  for (o in sort(unique(s$order))) {
+    rm <- sqrt(s$risk[s$order == o]); best <- s$H[s$order == o][which.min(rm)]
+    rmse <- vapply(Hs, function(h) { r <- s[s$H == h & s$order == o, ]; if (!nrow(r)) return(""); v <- f(sqrt(r$risk)); if (bold && h == best) paste0("**", v, "**") else v }, "")
+    blk <- list("Worst-case bias" = cell(o, function(r) f(sqrt(r$bias2))), "Standard error" = cell(o, function(r) f(sqrt(r$var))), "Root mean squared error" = rmse)
+    if (!is.null(estimates)) {
+      e <- as.data.frame(estimates); e <- e[e$order == o, ]
+      blk[["Estimate"]] <- vapply(Hs, function(h) { r <- e[e$H == h, ]; if (nrow(r)) f(r$ate[1]) else "" }, "")
+      blk[["95% sampling interval"]] <- vapply(Hs, function(h) { r <- e[e$H == h, ]; if (nrow(r)) paste0("(", f(r$lower[1]), ", ", f(r$higher[1]), ")") else "" }, "")
+    }
+    if (o == 1 && !is.null(cv)) {
+      v <- as.data.frame(cv); if ("level" %in% names(v)) v <- v[v$level == level, ]
+      if ("type" %in% names(v)) v <- v[v$type == "forward", ]
+      blk[["Forward cross-validation error"]] <- vapply(Hs, function(h) { m <- v$mse[v$H == h]; if (length(m)) f(sqrt(mean(m, na.rm = TRUE))) else "" }, "")
+    }
+    for (q in names(blk)) rows[[length(rows) + 1]] <- c(nm[[as.character(o)]], q, blk[[q]])
+  }
+  out <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)
+  names(out) <- c("Estimator", "Quantity", paste0("H = ", Hs))
+  out$Estimator[duplicated(out$Estimator)] <- ""
+  out
+}
+
 #' Closed-form mean squared error and optimal window in the evenly spread design
 #'
 #' Evaluates the mean squared error of the two extrapolants in the evenly

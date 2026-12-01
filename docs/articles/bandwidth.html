@@ -184,8 +184,93 @@ estimated MSE is smaller.</p>
 <code>H =</code> 2, that of the local-linear fit is smallest at
 <code>H =</code> 6, and the smaller of the two belongs to the kernel
 mean.</p>
-<p><code><a href="../reference/plot_bandwidth.html">plot_bandwidth()</a></code> draws the first table.</p>
+<p><code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code> lays the same numbers out for
+reporting, with one column per window and one block per extrapolant, in
+percentage points here. Bold marks the smallest root mean squared error
+in each block. Its arguments <code>estimates</code> and <code>cv</code>
+add the estimates at each window and the forward cross-validation error
+as further rows, as in the <a href="cohortDD.html">Get started</a>
+article.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, align <span class="op">=</span> <span class="st">"llccccc"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="21%">
+<col width="30%">
+<col width="11%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
+<col width="11%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Estimator</th>
+<th align="left">Quantity</th>
+<th align="center">H = 2</th>
+<th align="center">H = 3</th>
+<th align="center">H = 4</th>
+<th align="center">H = 5</th>
+<th align="center">H = 6</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Kernel mean</td>
+<td align="left">Worst-case bias</td>
+<td align="center">2.4</td>
+<td align="center">2.8</td>
+<td align="center">3.2</td>
+<td align="center">3.8</td>
+<td align="center">4.4</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">4.6</td>
+<td align="center">4.4</td>
+<td align="center">4.3</td>
+<td align="center">4.1</td>
+<td align="center">4.1</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center"><strong>5.1</strong></td>
+<td align="center">5.2</td>
+<td align="center">5.3</td>
+<td align="center">5.6</td>
+<td align="center">6.0</td>
+</tr>
+<tr class="even">
+<td align="left">Local-linear fit</td>
+<td align="left">Worst-case bias</td>
+<td align="center">1.1</td>
+<td align="center">0.9</td>
+<td align="center">1.1</td>
+<td align="center">1.2</td>
+<td align="center">1.5</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">12.5</td>
+<td align="center">8.2</td>
+<td align="center">6.8</td>
+<td align="center">5.8</td>
+<td align="center">5.2</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center">12.5</td>
+<td align="center">8.3</td>
+<td align="center">6.9</td>
+<td align="center">5.9</td>
+<td align="center"><strong>5.4</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="../reference/plot_bandwidth.html">plot_bandwidth()</a></code> draws the first table.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_bandwidth.html">plot_bandwidth</a></span><span class="op">(</span><span class="va">bw</span>, level <span class="op">=</span> <span class="st">"1"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Number of pre-shock surveys H"</span>, y <span class="op">=</span> <span class="st">"Root estimated MSE"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bandwidth_files/figure-html/bw-plot-1.png" class="r-plt" alt="Root estimated mean squared error against the number of pre-shock surveys for the kernel mean and the local-linear fit." width="672"></p>
@@ -218,7 +303,7 @@ drive the conclusion.</li>
 </ol>
 <p>The estimates under the two selected combinations can be compared
 directly.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">f_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="va">h0</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>              order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="va">ages</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
@@ -241,7 +326,7 @@ directly.</p>
 <p>The element <code>bw$risk</code> holds the components at each target
 age before averaging, which shows whether the selection is the same
 across the age range.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">bw</span><span class="op">$</span><span class="va">risk</span>, <span class="va">age</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">H</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                 select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">H</span>, <span class="va">order</span>, <span class="va">bias2</span>, <span class="va">var</span>, <span class="va">risk</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">by_age</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">by_age</span><span class="op">$</span><span class="va">age</span>, <span class="va">by_age</span><span class="op">$</span><span class="va">order</span>, <span class="va">by_age</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -266,7 +351,7 @@ across the age range.</p>
 at each age. Passing a number fixes the bound for all ages. A larger
 <code>M</code> penalizes long windows more heavily and moves the
 selected <code>H</code> down.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw_M</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>,</span>
 <span>                      grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>, M <span class="op">=</span> <span class="fl">0.005</span>,</span>
 <span>                      ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
@@ -291,7 +376,7 @@ difference between the observed mean and the extrapolation. No shock
 occurred at these dates, so the difference is extrapolation error plus
 sampling noise. The criterion is the average of the squared
 differences.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">5</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
 <span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
 <span><span class="va">cv0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">5</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
@@ -309,7 +394,7 @@ differences.</p>
 and window, and <code>mse</code> is the squared prediction error. The
 attribute <code>"summary"</code> averages over ages and held-out
 surveys.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>extrapolant <span class="op">=</span> <span class="st">"Local-linear fit"</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cv1</span>, <span class="st">"summary"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>extrapolant <span class="op">=</span> <span class="st">"Kernel mean"</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cv0</span>, <span class="st">"summary"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cv</span></span>
@@ -322,7 +407,7 @@ surveys.</p>
 <span><span class="co">#&gt; 6      Kernel mean 3 forward     1 0.00147</span></span>
 <span><span class="co">#&gt; 7      Kernel mean 4 forward     1 0.00151</span></span>
 <span><span class="co">#&gt; 8      Kernel mean 5 forward     1 0.00146</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cv</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">H</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mse</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="va">extrapolant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Number of pre-shock surveys H"</span>, y <span class="op">=</span> <span class="st">"Root mean squared forward prediction error"</span>,</span>
@@ -340,7 +425,7 @@ between windows are therefore informative, and the level is not.</li>
 so the criterion for long windows averages over fewer dates and is
 noisier.</li>
 </ul>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">cv1</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">H</span>, <span class="va">holdout</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    holdout</span></span>
 <span><span class="co">#&gt; H   1982 1984 1985 1987 1988 1989 1990 1991</span></span>
@@ -372,7 +457,7 @@ best window responds to the slope <code>beta</code>, the curvature bound
 <code>M</code>, the error variance <code>sigma2</code>, the number of
 observations per cohort-year <code>rho</code>, and the extrapolation
 distance <code>k</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_risk_ideal.html">cdd_risk_ideal</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">1</span>, beta <span class="op">=</span> <span class="fl">0.005</span>, M <span class="op">=</span> <span class="fl">0.002</span>,</span>
 <span>                    sigma2 <span class="op">=</span> <span class="fl">0.2</span>, rho <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"h_star"</span><span class="op">)</span></span>

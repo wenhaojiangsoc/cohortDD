@@ -106,14 +106,17 @@
 <span>            from <span class="op">=</span> <span class="fl">2000</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Too little spent on Blacks (%)"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                     controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span>
+<span>                     reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span>, align <span class="op">=</span> <span class="st">"interview"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, groups <span class="op">=</span> <span class="va">groups</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
 <div class="cdd-figs">
 <table class="table"><tr>
 <td width="50%" valign="top">
-<img src="reference/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%"><br><em>The design.</em> Survey means for ages 20 to 70. The shaded band covers the five pre-event surveys, the line is the fit through them, and the arrow is the gap between its extension and the first survey after the event.
+<img src="reference/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%"><br><em>The design.</em> Survey means for ages 20 to 70 with 95 percent intervals. The line is the fit through the five pre-event surveys (shaded), with its sampling band and, lighter, the worst-case bias. The arrow is the gap between its extension and the first survey after the event.
 </td>
 <td width="50%" valign="top">
-<img src="reference/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%"><br><em>The age profile.</em> The estimated effect for each cohort by age in 2016. The darker band is the 95 percent sampling interval and the lighter band the bias-aware interval.
+<img src="reference/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%"><br><em>The age profile.</em> The estimated effect for each cohort by age in 2016. The darker band is the 95 percent sampling interval and the lighter band the bias-aware interval. Open circles are estimates for four age groups.
 </td>
 </tr></table>
 </div>
@@ -138,7 +141,7 @@
 <td>What does each specification do, on one worked case?</td>
 <td><a href="articles/cohortDD.html">Get started</a></td>
 <td>
-<code><a href="reference/cdd.html">cdd()</a></code>, <code><a href="reference/cdd_popavg.html">cdd_popavg()</a></code>, <code><a href="reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>, <code><a href="reference/plot_estimates.html">plot_estimates()</a></code>
+<code><a href="reference/cdd.html">cdd()</a></code>, <code><a href="reference/cdd_popavg.html">cdd_popavg()</a></code>, <code><a href="reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code>, <code><a href="reference/plot_estimates.html">plot_estimates()</a></code>
 </td>
 </tr>
 <tr>
@@ -152,7 +155,7 @@
 <td>Kernel mean or local-linear fit, and how many pre-shock surveys?</td>
 <td><a href="articles/bandwidth.html">Choosing the extrapolant and the window</a></td>
 <td>
-<code><a href="reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>, <code><a href="reference/cdd_cv.html">cdd_cv()</a></code>, <code><a href="reference/cdd_risk_ideal.html">cdd_risk_ideal()</a></code>
+<code><a href="reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>, <code><a href="reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code>, <code><a href="reference/cdd_cv.html">cdd_cv()</a></code>
 </td>
 </tr>
 <tr>

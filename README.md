@@ -66,7 +66,10 @@ plot_design(subset(d, year <= 2018), "natrace", onset = 2015, wave = 2016, H = 5
 ```
 
 ``` r
-plot_profile(fit, scale = 100, ylab = "Effect (points)")
+groups <- cdd_groups(d, "natrace", onset = 2015, wave = 2016, H = 5, order = 1, levels = 1,
+                     controls = c("factor(race)", "factor(sex)", "educ"),
+                     reweight = c("factor(race)", "factor(sex)"), align = "interview")
+plot_profile(fit, groups = groups, scale = 100, ylab = "Effect (points)")
 ```
 
 <div class="cdd-figs">
@@ -78,9 +81,10 @@ plot_profile(fit, scale = 100, ylab = "Effect (points)")
 <td width="50%" valign="top">
 
 <img src="man/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%" /><br /><em>The
-design.</em> Survey means for ages 20 to 70. The shaded band covers the
-five pre-event surveys, the line is the fit through them, and the arrow
-is the gap between its extension and the first survey after the event.
+design.</em> Survey means for ages 20 to 70 with 95 percent intervals.
+The line is the fit through the five pre-event surveys (shaded), with
+its sampling band and, lighter, the worst-case bias. The arrow is the
+gap between its extension and the first survey after the event.
 </td>
 
 <td width="50%" valign="top">
@@ -88,7 +92,7 @@ is the gap between its extension and the first survey after the event.
 <img src="man/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%" /><br /><em>The
 age profile.</em> The estimated effect for each cohort by age in 2016.
 The darker band is the 95 percent sampling interval and the lighter band
-the bias-aware interval.
+the bias-aware interval. Open circles are estimates for four age groups.
 </td>
 
 </tr>
@@ -110,9 +114,9 @@ article goes through this case one specification at a time.
 
 | Question | Article | Main functions |
 |----|----|----|
-| What does each specification do, on one worked case? | [Get started](articles/cohortDD.html) | `cdd()`, `cdd_popavg()`, `cdd_bandwidth()`, `plot_estimates()` |
+| What does each specification do, on one worked case? | [Get started](articles/cohortDD.html) | `cdd()`, `cdd_popavg()`, `cdd_bandwidth_table()`, `plot_estimates()` |
 | What does the estimator compute, and how are the intervals built? | [The estimator and its inference](articles/estimator.html) | `cdd()`, `cdd_breakdown()`, `wave_weights()` |
-| Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](articles/bandwidth.html) | `cdd_bandwidth()`, `cdd_cv()`, `cdd_risk_ideal()` |
+| Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](articles/bandwidth.html) | `cdd_bandwidth()`, `cdd_bandwidth_table()`, `cdd_cv()` |
 | Could the estimate arise without a shock? | [Tests and falsification](articles/tests.html) | `cdd_placebo()`, `cdd_adjust()`, `cdd_placebo_summary()` |
 | Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_estimates()`, `plot_dynamics()`, `plot_bandwidth()` |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](articles/groups.html) | `cdd_groups()`, `cdd_popavg()`, `cdd_design()` |

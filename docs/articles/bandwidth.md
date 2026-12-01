@@ -74,8 +74,8 @@ The function runs
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 for every `H` in `grid` and both extrapolants, and averages the
 estimated MSE over the target ages. The grid cannot exceed the number of
-pre-shock surveys in the data. In the running example the outcome was
-asked in six surveys before 1992, so the largest feasible `H` is 6.
+pre-shock surveys in the data. In the running example the grid stops at
+six surveys, which reach back to 1985.
 
 ``` r
 
@@ -126,6 +126,29 @@ bw$selected
 Here the estimated MSE of the kernel mean is smallest at `H =` 2, that
 of the local-linear fit is smallest at `H =` 6, and the smaller of the
 two belongs to the kernel mean.
+
+[`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+lays the same numbers out for reporting, with one column per window and
+one block per extrapolant, in percentage points here. Bold marks the
+smallest root mean squared error in each block. Its arguments
+`estimates` and `cv` add the estimates at each window and the forward
+cross-validation error as further rows, as in the [Get
+started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md)
+article.
+
+``` r
+
+knitr::kable(cdd_bandwidth_table(bw, scale = 100), align = "llccccc")
+```
+
+| Estimator        | Quantity                |  H = 2  | H = 3 | H = 4 | H = 5 |  H = 6  |
+|:-----------------|:------------------------|:-------:|:-----:|:-----:|:-----:|:-------:|
+| Kernel mean      | Worst-case bias         |   2.4   |  2.8  |  3.2  |  3.8  |   4.4   |
+|                  | Standard error          |   4.6   |  4.4  |  4.3  |  4.1  |   4.1   |
+|                  | Root mean squared error | **5.1** |  5.2  |  5.3  |  5.6  |   6.0   |
+| Local-linear fit | Worst-case bias         |   1.1   |  0.9  |  1.1  |  1.2  |   1.5   |
+|                  | Standard error          |  12.5   |  8.2  |  6.8  |  5.8  |   5.2   |
+|                  | Root mean squared error |  12.5   |  8.3  |  6.9  |  5.9  | **5.4** |
 
 [`plot_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_bandwidth.md)
 draws the first table.

@@ -79,6 +79,14 @@ best <- if (sel$best[sel$order == 0]) "kernel mean" else "local-linear fit"
 
 Here the estimated MSE of the kernel mean is smallest at `H = ` `r h0`, that of the local-linear fit is smallest at `H = ` `r h1`, and the smaller of the two belongs to the `r best`.
 
+`cdd_bandwidth_table()` lays the same numbers out for reporting, with one column per window and one block per extrapolant, in percentage points here.
+Bold marks the smallest root mean squared error in each block.
+Its arguments `estimates` and `cv` add the estimates at each window and the forward cross-validation error as further rows, as in the [Get started](cohortDD.html) article.
+
+```{r bw-table}
+knitr::kable(cdd_bandwidth_table(bw, scale = 100), align = "llccccc")
+```
+
 `plot_bandwidth()` draws the first table.
 
 ```{r bw-plot, fig.height = 3.8, fig.alt = "Root estimated mean squared error against the number of pre-shock surveys for the kernel mean and the local-linear fit."}

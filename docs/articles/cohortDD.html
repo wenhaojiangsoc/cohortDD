@@ -137,9 +137,13 @@ survey.</p>
 <span><span class="co">#&gt; 2006 2008 2010 2012 2014 2016 2018 </span></span>
 <span><span class="co">#&gt; 1313  863  873  864  881 1267 1043</span></span></code></pre></div>
 <p><code><a href="../reference/plot_design.html">plot_design()</a></code> draws the comparison for respondents of
-all ages pooled: the survey means, the line fitted through the pre-event
-surveys, its extension to the first survey after the event, and the gap
-between that extension and what was observed.</p>
+all ages pooled. Each survey mean carries its 95 percent interval, the
+line is the fit through the five pre-event surveys, and the arrow is the
+gap between its extension and the first survey after the event. The
+darker band around the fit is its sampling band, and the lighter band
+adds the largest bias the fit could have under the calibrated curvature,
+which is small here because the series was close to a straight line
+before 2014.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">year</span> <span class="op">&lt;=</span> <span class="fl">2018</span><span class="op">)</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            from <span class="op">=</span> <span class="fl">2000</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
@@ -194,41 +198,202 @@ trend in 2016, with a sampling interval of 11.9 to 22.6 and a bias-aware
 interval of 11.4 to 23.0.</p>
 </div>
 <div class="section level2">
+<h2 id="four-specifications-at-a-glance">Four specifications at a glance<a class="anchor" aria-label="anchor" href="#four-specifications-at-a-glance"></a>
+</h2>
+<p>The next four sections each change one argument and leave the others
+at the main specification. Their results are collected here in one
+figure, so that the choices can be compared on a common scale.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">panel</span>, <span class="va">label</span>, <span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>panel <span class="op">=</span> <span class="va">panel</span>, spec <span class="op">=</span> <span class="va">label</span>, <span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">km5</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>order <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>; <span class="va">km3</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>H <span class="op">=</span> <span class="fl">3</span>, order <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">ll</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span>, order <span class="op">=</span> <span class="fl">1</span>, <span class="fu">est</span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">km</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span>, order <span class="op">=</span> <span class="fl">0</span>, <span class="fu">est</span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span>, order <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>controls <span class="op">=</span> <span class="cn">NULL</span>, reweight <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>; <span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>reweight <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="va">m5</span>  <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>M <span class="op">=</span> <span class="fl">5</span> <span class="op">*</span> <span class="va">main</span><span class="op">$</span><span class="va">curv</span><span class="op">)</span>; <span class="va">m10</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>M <span class="op">=</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">main</span><span class="op">$</span><span class="va">curv</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="fu">spec</span><span class="op">(</span><span class="st">"A. Pre-event surveys H"</span>, <span class="va">ll</span><span class="op">$</span><span class="va">H</span>, <span class="va">ll</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">main</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu">spec</span><span class="op">(</span><span class="st">"B. Extrapolant"</span>,  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Line\nH = 5"</span>, <span class="st">"Mean\nH = 5"</span>, <span class="st">"Mean\nH = 3"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">main</span>, <span class="va">km5</span>, <span class="va">km3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">spec</span><span class="op">(</span><span class="st">"C. Adjustment"</span>,   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"None"</span>, <span class="st">"Controls\nonly"</span>, <span class="st">"Controls +\ncomposition"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">raw</span>, <span class="va">ctl</span>, <span class="va">main</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu">spec</span><span class="op">(</span><span class="st">"D. Curvature bound M"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Calibrated"</span>, <span class="st">"5 times"</span>, <span class="st">"10 times"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">main</span>, <span class="va">m5</span>, <span class="va">m10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">grid</span>, by <span class="op">=</span> <span class="st">"spec"</span>, facet <span class="op">=</span> <span class="st">"panel"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ref <span class="op">=</span> <span class="va">main</span>,</span>
+<span>               xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Effect in 2016 (points)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="cohortDD_files/figure-html/grid-1.png" class="r-plt" alt="" width="672"></p>
+<p>In this and the later figures the thick bar is the 95 percent
+sampling interval and the thin bar the bias-aware interval. The dashed
+line and the band mark the main estimate and its sampling interval.
+Every specification gives an estimate inside that band.</p>
+</div>
+<div class="section level2">
 <h2 id="the-number-of-pre-event-surveys-h">The number of pre-event surveys: <code>H</code><a class="anchor" aria-label="anchor" href="#the-number-of-pre-event-surveys-h"></a>
 </h2>
 <p>More surveys make the fitted trend more precise, and they also reach
-further into the past, where the trend may have been different. The
-first step is to see whether the estimate depends on the choice.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">byH</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span>, <span class="fu">est</span><span class="op">(</span>H <span class="op">=</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">byH</span>, by <span class="op">=</span> <span class="st">"H"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ref <span class="op">=</span> <span class="va">main</span>,</span>
-<span>               xlab <span class="op">=</span> <span class="st">"Number of pre-event surveys H"</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="cohortDD_files/figure-html/H-1.png" class="r-plt" alt="" width="672"></p>
-<p>In this and the later figures the thick bar is the 95 percent
-sampling interval and the thin bar the bias-aware interval, and the
-dashed line and band mark the main estimate. The estimate moves between
-14.0 and 17.3 points, and it is least precise with three surveys.</p>
+further into the past, where the trend may have been different. Panel A
+shows that the estimate moves between 14.0 and 17.3 points across three
+to eight surveys and is least precise with three.</p>
 <p><code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code> makes the choice from the pre-event
 surveys alone. For each window and each extrapolant it estimates the
 mean squared error, which adds the squared worst-case bias to the
-variance, and marks the smallest.</p>
+variance, and <code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code> lays the result out
+with the estimates beside it. <code><a href="../reference/cdd_cv.html">cdd_cv()</a></code> adds a check that
+uses no model of the bias: it predicts each pre-event survey from the
+surveys before it.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, orders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>                    ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
-<span><span class="va">bw</span><span class="op">$</span><span class="va">selected</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H"</span>, <span class="st">"order"</span>, <span class="st">"risk"</span>, <span class="st">"best"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   H order    risk  best</span></span>
-<span><span class="co">#&gt; 1 3     0 0.00270  TRUE</span></span>
-<span><span class="co">#&gt; 2 8     1 0.00295 FALSE</span></span>
-<span><span class="fu"><a href="../reference/plot_bandwidth.html">plot_bandwidth</a></span><span class="op">(</span><span class="va">bw</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Root mean squared error (points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="cohortDD_files/figure-html/bandwidth-1.png" class="r-plt" alt="" width="672"></p>
-<p>Because the series was nearly flat before 2014, the rule prefers the
-kernel mean with three surveys, and for the local-linear fit it prefers
-the longest window. We nonetheless keep <code>H = 5</code> with the
-local-linear fit as the main specification, since it was fixed before
-looking at the exposed survey, and report the selected one beside it. A
-local-linear fit applied to a flat trend remains valid and only has a
-wider interval, whereas a specification chosen after seeing the data is
-not covered by the stated intervals.</p>
+<span>                    ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
+<span>             ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, estimates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">km</span>, <span class="va">ll</span><span class="op">)</span>, cv <span class="op">=</span> <span class="va">cv</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
+<span>             align <span class="op">=</span> <span class="st">"llcccccc"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="23%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Estimator</th>
+<th align="left">Quantity</th>
+<th align="center">H = 3</th>
+<th align="center">H = 4</th>
+<th align="center">H = 5</th>
+<th align="center">H = 6</th>
+<th align="center">H = 7</th>
+<th align="center">H = 8</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Kernel mean</td>
+<td align="left">Worst-case bias</td>
+<td align="center">1.9</td>
+<td align="center">2.3</td>
+<td align="center">2.9</td>
+<td align="center">3.4</td>
+<td align="center">4.0</td>
+<td align="center">4.5</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">4.7</td>
+<td align="center">4.5</td>
+<td align="center">4.4</td>
+<td align="center">4.3</td>
+<td align="center">4.3</td>
+<td align="center">4.2</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center"><strong>5.0</strong></td>
+<td align="center">5.1</td>
+<td align="center">5.3</td>
+<td align="center">5.5</td>
+<td align="center">5.8</td>
+<td align="center">6.2</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Estimate</td>
+<td align="center">16.9</td>
+<td align="center">16.7</td>
+<td align="center">16.4</td>
+<td align="center">16.1</td>
+<td align="center">16.1</td>
+<td align="center">16.0</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">95% sampling interval</td>
+<td align="center">(12.7, 21.1)</td>
+<td align="center">(12.6, 20.8)</td>
+<td align="center">(12.4, 20.4)</td>
+<td align="center">(12.2, 20.1)</td>
+<td align="center">(12.2, 20.0)</td>
+<td align="center">(12.1, 19.8)</td>
+</tr>
+<tr class="even">
+<td align="left">Local-linear fit</td>
+<td align="left">Worst-case bias</td>
+<td align="center">0.3</td>
+<td align="center">0.4</td>
+<td align="center">0.5</td>
+<td align="center">0.7</td>
+<td align="center">0.9</td>
+<td align="center">1.0</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">7.5</td>
+<td align="center">6.5</td>
+<td align="center">5.9</td>
+<td align="center">5.6</td>
+<td align="center">5.4</td>
+<td align="center">5.2</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center">7.5</td>
+<td align="center">6.5</td>
+<td align="center">5.9</td>
+<td align="center">5.6</td>
+<td align="center">5.4</td>
+<td align="center"><strong>5.3</strong></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Estimate</td>
+<td align="center">14.0</td>
+<td align="center">16.3</td>
+<td align="center">17.2</td>
+<td align="center">17.3</td>
+<td align="center">16.8</td>
+<td align="center">16.8</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">95% sampling interval</td>
+<td align="center">(7.3, 20.8)</td>
+<td align="center">(10.4, 22.2)</td>
+<td align="center">(11.9, 22.6)</td>
+<td align="center">(12.2, 22.4)</td>
+<td align="center">(12.0, 21.7)</td>
+<td align="center">(12.1, 21.6)</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Forward cross-validation error</td>
+<td align="center">8.3</td>
+<td align="center">7.1</td>
+<td align="center">6.0</td>
+<td align="center">5.3</td>
+<td align="center">5.3</td>
+<td align="center">5.0</td>
+</tr>
+</tbody>
+</table>
+<p>All entries are in percentage points. The bias, standard error, and
+root mean squared error refer to a single target age, which is why they
+are larger than the standard error of the population estimate, and bold
+marks the smallest error for each extrapolant. The rows show the
+trade-off: the kernel mean has the smaller standard error at every
+window but a bias that grows as surveys are added, whereas the
+local-linear fit has almost no bias and a standard error that falls with
+the window. Because the series was nearly flat before 2014, the rule
+prefers the kernel mean with three surveys, and for the local-linear fit
+it prefers the longest window. We nonetheless keep <code>H = 5</code>
+with the local-linear fit as the main specification, since it was fixed
+before looking at the exposed survey, and report the selected one beside
+it. A local-linear fit applied to a flat trend remains valid and only
+has a wider interval, whereas a specification chosen after seeing the
+data is not covered by the stated intervals.</p>
 </div>
 <div class="section level2">
 <h2 id="the-extrapolant-order">The extrapolant: <code>order</code><a class="anchor" aria-label="anchor" href="#the-extrapolant-order"></a>
@@ -236,23 +401,11 @@ not covered by the stated intervals.</p>
 <p>With <code>order = 0</code> the counterfactual is a weighted mean of
 the pre-event surveys, which is precise but biased when the trend has a
 slope. With <code>order = 1</code> it is a line through them, which
-removes the slope bias at the cost of a larger variance.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">km5</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>order <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">km3</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>H <span class="op">=</span> <span class="fl">3</span>, order <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"Local-linear fit, H = 5"</span>, <span class="va">main</span><span class="op">)</span>,</span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"Kernel mean, H = 5"</span>, <span class="va">km5</span><span class="op">)</span>,</span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"Kernel mean, H = 3 (selected)"</span>, <span class="va">km3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">both</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spec"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                            spec   ate     se lower higher honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1       Local-linear fit, H = 5 0.172 0.0273 0.119  0.226        0.114         0.230</span></span>
-<span><span class="co">#&gt; 2            Kernel mean, H = 5 0.164 0.0204 0.124  0.204        0.122         0.207</span></span>
-<span><span class="co">#&gt; 3 Kernel mean, H = 3 (selected) 0.169 0.0215 0.127  0.211        0.126         0.213</span></span></code></pre></div>
-<p>On the same five surveys the two extrapolants give 17.2 and 16.4
-points, and the kernel mean that the rule selects gives 16.9. The kernel
-mean has the smaller standard error in each case, and the agreement
-among the three shows that the choice does not drive the result
-here.</p>
+removes the slope bias at the cost of a larger variance. On the same
+five surveys the two give 17.2 and 16.4 points, and the kernel mean that
+the rule selects gives 16.9 (panel B). The kernel mean has the narrower
+interval in each case, and the agreement among the three shows that the
+choice does not drive the result here.</p>
 </div>
 <div class="section level2">
 <h2 id="the-age-band-b">The age band: <code>b</code><a class="anchor" aria-label="anchor" href="#the-age-band-b"></a>
@@ -262,7 +415,7 @@ target age, so a larger <code>b</code> trades detail by age for
 precision. The GSS has few respondents at each single age, which is why
 <code>b = 5</code> is used here; a survey with thousands of respondents
 per age can use <code>b = 1</code> or <code>b = 2</code>.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">byb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>b <span class="op">=</span> <span class="va">b</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="va">b</span>,</span>
 <span>                                 ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -285,37 +438,27 @@ not depend on <code>b</code>, because it pools all ages in one band.</p>
 members selectively as they age. <code>controls</code> adjusts the
 comparison for differences between the exposed and the comparison
 samples, and <code>reweight</code> rescales each cohort’s respondents
-toward the cohort’s long-run composition.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">adj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"No adjustment"</span>,             <span class="fu">est</span><span class="op">(</span>controls <span class="op">=</span> <span class="cn">NULL</span>, reweight <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"Controls only"</span>,             <span class="fu">est</span><span class="op">(</span>reweight <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>spec <span class="op">=</span> <span class="st">"Controls and composition"</span>,  <span class="va">main</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">adj</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spec"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                       spec   ate     se lower higher</span></span>
-<span><span class="co">#&gt; 1            No adjustment 0.158 0.0280 0.103  0.213</span></span>
-<span><span class="co">#&gt; 2            Controls only 0.160 0.0270 0.107  0.213</span></span>
-<span><span class="co">#&gt; 3 Controls and composition 0.172 0.0273 0.119  0.226</span></span></code></pre></div>
-<p>Without any adjustment the estimate is 15.8 points, with controls
-16.0, and with both 17.2. The adjustment moves the estimate by about a
-point and a half, which is small relative to the estimate itself, so the
-shift is not produced by a change in who was interviewed.</p>
+toward the cohort’s long-run composition. Without any adjustment the
+estimate is 15.8 points, with controls 16.0, and with both 17.2 (panel
+C). The adjustment moves the estimate by about a point and a half, which
+is small relative to the estimate itself, so the shift is not produced
+by a change in who was interviewed.</p>
 </div>
 <div class="section level2">
 <h2 id="the-curvature-bound-m">The curvature bound: <code>M</code><a class="anchor" aria-label="anchor" href="#the-curvature-bound-m"></a>
 </h2>
 <p>The bias-aware interval depends on how sharply the trend is allowed
 to bend, which the package calibrates from the pre-event series unless
-<code>M</code> is supplied. <code><a href="../reference/cdd_breakdown.html">cdd_breakdown()</a></code> reports the
-curvature at which the interval would first include zero.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code>M</code> is supplied. Panel D raises the bound to five and ten
+times the calibrated value: the estimate and its sampling interval do
+not change, and only the thin bar lengthens.
+<code><a href="../reference/cdd_breakdown.html">cdd_breakdown()</a></code> reports the curvature at which that bar
+would first reach zero.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">main</span><span class="op">)</span></span>
 <span><span class="va">brk</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;     ate     se     curv      M0</span></span>
-<span><span class="co">#&gt; 1 0.172 0.0273 0.000173 0.00482</span></span>
-<span><span class="va">m10</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>M <span class="op">=</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">main</span><span class="op">$</span><span class="va">curv</span><span class="op">)</span></span>
-<span><span class="va">m10</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     ate honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1 0.172       0.0759         0.268</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 0.172 0.0273 0.000173 0.00482</span></span></code></pre></div>
 <p>The breakdown value is 28 times the calibrated curvature. Even at ten
 times the calibrated value the bias-aware interval runs from 7.6 to 26.8
 points, so the conclusion does not rest on the calibration.</p>
@@ -328,7 +471,7 @@ each had been the first survey after one. If the design is sound, these
 estimates should be close to zero, in the manner of a pre-trend test.
 Each pair below gives a pretend onset and the survey treated as
 exposed.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2005</span>, <span class="fl">2006</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2011</span>, <span class="fl">2012</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2013</span>, <span class="fl">2014</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, waves <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>             controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -349,17 +492,28 @@ placebo estimates age by age.</p>
 <p><code><a href="../reference/cdd_groups.html">cdd_groups()</a></code> estimates the effect for groups of cohorts
 defined by their age when the event began, and follows the same cohorts
 into later surveys.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, waves <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2016</span>, <span class="fl">2018</span><span class="op">)</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                  levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">grp</span>, by <span class="op">=</span> <span class="st">"group"</span>, series <span class="op">=</span> <span class="st">"wave"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ref <span class="op">=</span> <span class="va">main</span>,</span>
+<span><span class="va">all2</span> <span class="op">&lt;-</span> <span class="fu">est</span><span class="op">(</span>wave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2016</span>, <span class="fl">2018</span><span class="op">)</span><span class="op">)</span>; <span class="va">all2</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="st">"All ages"</span>; <span class="va">all2</span><span class="op">$</span><span class="va">align</span> <span class="op">&lt;-</span> <span class="st">"onset"</span></span>
+<span><span class="va">grp2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">all2</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">grp</span><span class="op">)</span><span class="op">]</span>, <span class="va">grp</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">grp2</span>, by <span class="op">=</span> <span class="st">"group"</span>, series <span class="op">=</span> <span class="st">"wave"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ref <span class="op">=</span> <span class="va">main</span>,</span>
 <span>               xlab <span class="op">=</span> <span class="st">"Cohort group (age in 2015)"</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cohortDD_files/figure-html/groups-1.png" class="r-plt" alt="" width="672"></p>
-<p>In 2016 the four groups moved by 18.7, 14.2, 18.8, 14.3 points from
-the youngest to the oldest, all inside the band of the population
-estimate. Adults in their sixties responded as much as adults in their
-twenties, a result that a comparison of the young with the old would
-have reported as no effect.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">grp</span><span class="op">[</span><span class="va">grp</span><span class="op">$</span><span class="va">wave</span> <span class="op">==</span> <span class="fl">2016</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"n1"</span>, <span class="st">"n0"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   group   ate     se  n1   n0</span></span>
+<span><span class="co">#&gt; 1 20-30 0.187 0.0582 288  869</span></span>
+<span><span class="co">#&gt; 2 30-44 0.142 0.0519 309 1369</span></span>
+<span><span class="co">#&gt; 3 45-59 0.188 0.0467 338 1392</span></span>
+<span><span class="co">#&gt; 4 60-74 0.143 0.0563 246  856</span></span></code></pre></div>
+<p>The filled markers are the 2016 survey and the open ones the 2018
+survey, with the population estimate at the left. In 2016 the four
+groups moved by 18.7, 14.2, 18.8, 14.3 points from the youngest to the
+oldest, all inside the band of the population estimate. Adults in their
+sixties responded as much as adults in their twenties, a result that a
+comparison of the young with the old would have reported as no
+effect.</p>
 </div>
 <div class="section level2">
 <h2 id="the-age-profile">The age profile<a class="anchor" aria-label="anchor" href="#the-age-profile"></a>
@@ -367,11 +521,13 @@ have reported as no effect.</p>
 <p>Replacing the four groups with every single age gives the profile.
 <code><a href="../reference/plot_profile.html">plot_profile()</a></code> draws the estimate with the sampling
 interval as the darker band and the bias-aware interval as the lighter
-one.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+one, and here the four group estimates are overlaid as open circles.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">5</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>,</span>
 <span>            levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">prof</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">prof</span>, groups <span class="op">=</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, waves <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                                       levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span>, align <span class="op">=</span> <span class="st">"interview"</span><span class="op">)</span>,</span>
+<span>             scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cohortDD_files/figure-html/profile-1.png" class="r-plt" alt="" width="672"></p>
 <p>Neighboring estimates share most of their respondents, so the bends
 in the line are within what sampling error produces. The figure supports
@@ -385,7 +541,7 @@ its shape.</p>
 onset, and the group figure above shows it as the lighter series. The
 population estimate is 20.9 points, and the bias-aware interval is wider
 than in 2016 because the trend is extended further.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wave"</span>, <span class="st">"k"</span>, <span class="st">"ate"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   wave k   ate lower higher honest_lower honest_higher</span></span>
 <span><span class="co">#&gt; 1 2016 1 0.172 0.119  0.226        0.114         0.230</span></span>

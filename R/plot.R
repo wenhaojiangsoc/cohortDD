@@ -63,59 +63,100 @@ plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab
 
 #' Plot the design at the aggregate level
 #'
-#' Wave means of the outcome for a given age range, the kernel-weighted
-#' local-linear fit through the `H` pre-shock waves, its dotted extrapolation
-#' to the treated wave, the extrapolated counterfactual (a grey filled circle),
-#' and the gap between it and the observed mean (a double-headed arrow whose
-#' heads stop at the edges of the two points, labeled with its value). Observed means are filled before the shock
-#' and open after.
+#' Survey means of the outcome for a given age range, each with its sampling
+#' interval; the kernel-weighted fit through the `H` pre-shock surveys and its
+#' extension to the exposed survey; the extrapolated counterfactual (a filled
+#' point); and the gap between it and the observed mean (an arrow labeled with
+#' its value). Observed means are filled before the shock and open after.
+#'
+#' With `bands = TRUE` the fit carries two bands. The darker one is its
+#' sampling band. The lighter one adds the worst-case bias of the fit at each
+#' point, so it widens along the extension. For the local-linear fit
+#' (`order = 1`) the bias is the curvature bound `M` times the bias factor of
+#' the fit at that point. For the kernel mean (`order = 0`) it is the slope
+#' bias, the absolute slope of the pre-shock series times the distance from
+#' the weighted centre of the window, plus the curvature term. When `M` is
+#' `NULL` both the curvature and the slope are calibrated as in [cdd()], from
+#' a quadratic in survey year fitted to all pre-shock surveys. The figure
+#' uses no covariates and no composition weights, so its gap is the raw one.
 #'
 #' @inheritParams cdd
 #' @param lo,hi Age range of respondents to pool.
 #' @param from First wave to display.
 #' @param level Level of a categorical outcome to plot as a share (`NULL` for continuous).
 #' @param scale Multiply by this.
-#' @param col_fit Colour of the fit and its extrapolation.
+#' @param col_fit Colour of the fit, its bands, and the counterfactual point.
 #' @param col_window Fill of the pre-shock window.
-#' @param col_cf Colour of the counterfactual point and the gap arrow.
+#' @param col_cf Colour of the gap arrow and its label.
 #' @param col_point Colour of the survey means (filled before the onset, open after).
 #' @param digits Digits for the gap label.
-#' @param gap_pad Fraction of the vertical range by which the double-headed gap
-#'   arrow is shortened at each end, so that its heads sit on the edges of the
-#'   two points rather than inside them.
-#' @return A ggplot object.
+#' @param gap_pad Fraction of the vertical range by which the gap arrow is
+#'   shortened at each end, so that it stops at the edges of the two points.
+#' @param bands Logical; draw the sampling band and the bias band of the fit
+#'   and the sampling intervals of the survey means.
+#' @return A ggplot object. The attribute `"values"` holds the counterfactual,
+#'   the observed mean, the gap, the calibrated `M`, and the bias at the
+#'   exposed survey.
+#' @examples
+#' data(gss_culture)
+#' plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
+#'             H = 5, from = 1985, level = 1, scale = 100)
 #' @export
 plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, from = NULL, level = NULL, scale = 1,
                         kernel = "triangular", year = "year", age = "age", weight = "weight",
-                        col_fit = "#00539B", col_window = "#E3ECF5", col_cf = "grey45", col_point = col_fit, digits = 1, gap_pad = 0.025) {
+                        col_fit = "#00539B", col_window = "#EEF3F9", col_cf = "grey35", col_point = "black", digits = 1, gap_pad = 0.025,
+                        order = 1, bands = TRUE, M = NULL, conf = 0.95) {
   d <- prep_data(data, outcome, year, age, weight)
   d <- d[d$.age >= lo & d$.age <= hi, ]
   d$.y <- if (is.null(level)) d[[outcome]] else as.numeric(d[[outcome]] == level)
+  z <- stats::qnorm(1 - (1 - conf) / 2)
+  ## curvature and slope calibrated from a quadratic over all pre-shock surveys, as in cdd()
+  g <- d[d$.yr < onset, ]; g$.u <- g$.yr - wave
+  qm <- if (length(unique(g$.yr)) >= 3) try(stats::lm(.y ~ .u + I(.u^2), data = g, weights = g$.w), silent = TRUE) else NULL
+  ok <- !is.null(qm) && !inherits(qm, "try-error")
+  curv <- if (ok) unname(abs(2 * stats::coef(qm)[3])) else NA_real_
+  slope <- if (ok) unname(abs(stats::coef(qm)[2])) else NA_real_
+  Mi <- if (is.null(M)) curv else M
   if (!is.null(from)) d <- d[d$.yr >= from, ]
   yrs <- sort(unique(d$.yr))
-  means <- data.frame(year = yrs, y = sapply(yrs, function(t) wmean(d$.y[d$.yr == t], d$.w[d$.yr == t])))
+  means <- do.call(rbind, lapply(yrs, function(t) { x <- d$.y[d$.yr == t]; w <- d$.w[d$.yr == t]; m <- wmean(x, w)
+    data.frame(year = t, y = m, se = sqrt(sum(w^2 * (x - m)^2)) / sum(w), sw = sum(w)) }))
   means$kind <- ifelse(means$year >= onset, "post", "pre")
-  W <- rev(sort(yrs[yrs < onset]))[seq_len(H)]
+  W <- rev(sort(yrs[yrs < onset]))[seq_len(H)]; W <- W[!is.na(W)]
   kw <- wave_weights(W, kernel)
-  pre <- means[means$year %in% W, ]; pre$kw <- kw[as.character(pre$year)]
-  fit <- stats::lm(y ~ year, data = pre, weights = pre$kw)
-  line <- data.frame(year = seq(min(W), wave, by = 0.5)); line$y <- stats::predict(fit, line); line$ext <- line$year > max(W)
-  cf <- stats::predict(fit, data.frame(year = wave)); obs <- means$y[means$year == wave]
-  yr <- range(c(scale * means$y, scale * cf)); pad <- gap_pad * diff(yr) * sign(obs - cf)
-  gap <- data.frame(x = wave, y = scale * cf + pad, yend = scale * obs - pad)
-  pts <- rbind(means, data.frame(year = wave, y = cf, kind = "cf"))   # one point layer, so all markers share size and stroke
-  ggplot2::ggplot() +
-    ggplot2::annotate("rect", xmin = min(W) - 0.5, xmax = max(W) + 0.5, ymin = -Inf, ymax = Inf, fill = col_window) +
-    ggplot2::geom_vline(xintercept = onset, linetype = "dashed", colour = "grey60", linewidth = 0.35) +
-    ggplot2::geom_line(data = line[!line$ext, ], ggplot2::aes(.data$year, scale * .data$y), colour = col_fit, linewidth = 0.6) +
-    ggplot2::geom_line(data = line[line$ext, ], ggplot2::aes(.data$year, scale * .data$y), colour = col_fit, linewidth = 0.6, linetype = "dotted") +
+  pre <- means[means$year %in% W, ]; pre$om <- kw[as.character(pre$year)] * pre$sw
+  ## the fit at x is a weighted sum of the pre-shock survey means with weights l_j(x)
+  ell <- function(x) { u <- pre$year - x; S0 <- sum(pre$om)
+    if (order == 0 || nrow(pre) < 2) return(pre$om / S0)
+    S1 <- sum(pre$om * u); S2 <- sum(pre$om * u^2); pre$om * (S2 - S1 * u) / (S0 * S2 - S1^2) }
+  xs <- sort(unique(c(seq(min(W), wave, length.out = 60), max(W), wave)))
+  line <- do.call(rbind, lapply(xs, function(x) { l <- ell(x); u <- pre$year - x
+    bias <- if (order == 1) Mi * 0.5 * sum(abs(l) * u^2) else slope * abs(sum(l * u)) + Mi * 0.5 * sum(abs(l) * u^2)
+    data.frame(year = x, y = sum(l * pre$y), se = sqrt(sum(l^2 * pre$se^2)), bias = if (is.na(bias)) 0 else bias) }))
+  line$ext <- line$year > max(W)
+  cf <- line$y[line$year == wave]; obs <- means$y[means$year == wave]
+  yr <- range(c(scale * (means$y - z * means$se), scale * (means$y + z * means$se), scale * cf)); pad <- gap_pad * diff(yr) * sign(obs - cf)
+  gap <- data.frame(x = wave + 0.45, y = scale * cf, yend = scale * obs - pad)
+  step <- min(c(diff(yrs), 1))
+  p <- ggplot2::ggplot() +
+    ggplot2::annotate("rect", xmin = min(W) - 0.5 * step, xmax = max(W) + 0.5 * step, ymin = -Inf, ymax = Inf, fill = col_window) +
+    ggplot2::geom_vline(xintercept = onset - 0.5 * step, linetype = "dashed", colour = "grey55", linewidth = 0.35)
+  if (bands) p <- p +
+    ggplot2::geom_ribbon(data = line, ggplot2::aes(.data$year, ymin = scale * (.data$y - z * .data$se - .data$bias), ymax = scale * (.data$y + z * .data$se + .data$bias)), fill = col_fit, alpha = 0.16) +
+    ggplot2::geom_ribbon(data = line, ggplot2::aes(.data$year, ymin = scale * (.data$y - z * .data$se), ymax = scale * (.data$y + z * .data$se)), fill = col_fit, alpha = 0.26) +
+    ggplot2::geom_linerange(data = means, ggplot2::aes(.data$year, ymin = scale * (.data$y - z * .data$se), ymax = scale * (.data$y + z * .data$se)), colour = "grey45", linewidth = 0.35)
+  p <- p +
+    ggplot2::geom_line(data = line[!line$ext | line$year == max(W), ], ggplot2::aes(.data$year, scale * .data$y), colour = col_fit, linewidth = 0.6) +
+    ggplot2::geom_line(data = line[line$year >= max(W), ], ggplot2::aes(.data$year, scale * .data$y), colour = col_fit, linewidth = 0.6, linetype = "dashed") +
     ggplot2::geom_segment(data = gap, ggplot2::aes(x = .data$x, xend = .data$x, y = .data$y, yend = .data$yend), colour = col_cf, linewidth = 0.4,
-                          arrow = grid::arrow(ends = "both", type = "closed", length = grid::unit(0.1, "cm"), angle = 20), linejoin = "mitre") +
-    ggplot2::geom_point(data = pts, ggplot2::aes(.data$year, scale * .data$y, shape = .data$kind, colour = .data$kind), size = 2, fill = "white", stroke = 0.6) +
-    ggplot2::scale_shape_manual(values = c(pre = 16, post = 21, cf = 16), guide = "none") +
-    ggplot2::scale_colour_manual(values = c(pre = col_point, post = col_point, cf = col_cf), guide = "none") +
-    ggplot2::annotate("text", x = wave + 0.7, y = scale * (cf + obs) / 2, label = formatC(scale * (obs - cf), format = "f", digits = digits, flag = "+"), hjust = 0, size = 3, colour = "grey25") +
+                          arrow = grid::arrow(type = "closed", length = grid::unit(0.1, "cm"), angle = 20), linejoin = "mitre") +
+    ggplot2::geom_point(data = means, ggplot2::aes(.data$year, scale * .data$y, shape = .data$kind), colour = col_point, size = 2, fill = "white", stroke = 0.6) +
+    ggplot2::annotate("point", x = wave, y = scale * cf, colour = col_fit, size = 2.2) +
+    ggplot2::scale_shape_manual(values = c(pre = 16, post = 21), guide = "none") +
+    ggplot2::annotate("text", x = wave + 0.7, y = scale * (cf + obs) / 2, label = formatC(scale * (obs - cf), format = "f", digits = digits, flag = "+"), hjust = 0, size = 3, colour = col_cf) +
     ggplot2::labs(x = "Survey year", y = outcome) + theme_cdd()
+  attr(p, "values") <- list(counterfactual = cf, observed = obs, gap = obs - cf, M = Mi, slope = slope, bias = line$bias[line$year == wave], se_fit = line$se[line$year == wave])
+  p
 }
 
 #' Plot a set of estimates with sampling and bias-aware intervals
@@ -145,6 +186,13 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
 #'   estimate) drawn as a dashed line with a band for its sampling interval.
 #' @param vline Optional position of a dashed vertical line (for example the
 #'   onset on a year axis).
+#' @param facet Optional name of a column that splits the estimates into
+#'   panels drawn side by side on a common vertical scale, each with its own
+#'   horizontal axis (for example one panel per specification that is varied).
+#'   With `facet`, the `by` column is treated as discrete.
+#' @param n Optional name of a column with sample sizes, appended to the
+#'   labels of a discrete axis as a second line.
+#' @param ncol Number of columns of panels.
 #' @param xlab,ylab Axis labels.
 #' @param col Base colour. Further series use lighter shades of it.
 #' @param dodge Horizontal offset between series.
@@ -155,15 +203,17 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
 #' plot_estimates(g, by = "group", scale = 100, ylab = "Effect (points)")
 #' @export
 plot_estimates <- function(x, by = "group", series = NULL, open = NULL, level = NULL, scale = 1, honest = TRUE, ref = NULL, vline = NULL,
-                           xlab = NULL, ylab = "Effect", col = "#00539B", dodge = 0.5) {
+                           facet = NULL, n = NULL, ncol = NULL, xlab = NULL, ylab = "Effect", col = "#00539B", dodge = 0.5) {
   d <- as.data.frame(x)
-  miss <- setdiff(c(by, "ate", "lower", "higher", series, open), names(d))
+  miss <- setdiff(c(by, "ate", "lower", "higher", series, open, facet, n), names(d))
   if (length(miss)) stop("`x` lacks the column(s): ", paste(miss, collapse = ", "))
   if ("level" %in% names(d)) { if (is.null(level)) level <- d$level[1]; d <- d[d$level == level, ] }
   d <- d[!is.na(d$ate), ]
   honest <- honest && all(c("honest_lower", "honest_higher") %in% names(d))
-  num <- is.numeric(d[[by]])
-  d$.x <- if (num) d[[by]] else factor(d[[by]], levels = unique(d[[by]]))
+  num <- is.numeric(d[[by]]) && is.null(facet) && is.null(n)
+  lab <- as.character(d[[by]]); if (!is.null(n)) lab <- paste0(lab, "\nn = ", format(d[[n]], big.mark = ",", trim = TRUE))
+  d$.x <- if (num) d[[by]] else factor(lab, levels = unique(lab))
+  if (!is.null(facet)) d$.facet <- factor(d[[facet]], levels = unique(d[[facet]]))
   d$.s <- if (is.null(series)) "all" else factor(d[[series]], levels = unique(d[[series]]))
   d$.open <- if (is.null(open)) FALSE else as.logical(d[[open]])
   ns <- length(unique(d$.s))
@@ -185,6 +235,7 @@ plot_estimates <- function(x, by = "group", series = NULL, open = NULL, level = 
     ggplot2::geom_point(ggplot2::aes(colour = .data$.col, fill = .data$.fill), position = pos, shape = 21, size = 2.1, stroke = 0.6) +
     ggplot2::scale_colour_identity() + ggplot2::scale_fill_identity() +
     ggplot2::labs(x = if (is.null(xlab)) by else xlab, y = ylab) + theme_cdd()
+  if (!is.null(facet)) p <- p + ggplot2::facet_wrap(~.facet, scales = "free_x", ncol = ncol, nrow = if (is.null(ncol)) 1 else NULL)
   if (ns > 1) {   # a small key for the series, drawn with the same colours
     key <- data.frame(.s = factor(levels(d$.s), levels = levels(d$.s)), .col = shades, .fill = c(shades[1], rep("white", ns - 1)))
     p <- p + ggplot2::geom_point(data = key, ggplot2::aes(x = d$.x[1], y = scale * d$ate[1], shape = .data$.s), alpha = 0, inherit.aes = FALSE) +

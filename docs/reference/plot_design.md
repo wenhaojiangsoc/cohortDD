@@ -1,12 +1,11 @@
 # Plot the design at the aggregate level
 
-Wave means of the outcome for a given age range, the kernel-weighted
-local-linear fit through the `H` pre-shock waves, its dotted
-extrapolation to the treated wave, the extrapolated counterfactual (a
-grey filled circle), and the gap between it and the observed mean (a
-double-headed arrow whose heads stop at the edges of the two points,
-labeled with its value). Observed means are filled before the shock and
-open after.
+Survey means of the outcome for a given age range, each with its
+sampling interval; the kernel-weighted fit through the `H` pre-shock
+surveys and its extension to the exposed survey; the extrapolated
+counterfactual (a filled point); and the gap between it and the observed
+mean (an arrow labeled with its value). Observed means are filled before
+the shock and open after.
 
 ## Usage
 
@@ -27,11 +26,15 @@ plot_design(
   age = "age",
   weight = "weight",
   col_fit = "#00539B",
-  col_window = "#E3ECF5",
-  col_cf = "grey45",
-  col_point = col_fit,
+  col_window = "#EEF3F9",
+  col_cf = "grey35",
+  col_point = "black",
   digits = 1,
-  gap_pad = 0.025
+  gap_pad = 0.025,
+  order = 1,
+  bands = TRUE,
+  M = NULL,
+  conf = 0.95
 )
 ```
 
@@ -87,7 +90,7 @@ plot_design(
 
 - col_fit:
 
-  Colour of the fit and its extrapolation.
+  Colour of the fit, its bands, and the counterfactual point.
 
 - col_window:
 
@@ -95,7 +98,7 @@ plot_design(
 
 - col_cf:
 
-  Colour of the counterfactual point and the gap arrow.
+  Colour of the gap arrow and its label.
 
 - col_point:
 
@@ -107,10 +110,53 @@ plot_design(
 
 - gap_pad:
 
-  Fraction of the vertical range by which the double-headed gap arrow is
-  shortened at each end, so that its heads sit on the edges of the two
-  points rather than inside them.
+  Fraction of the vertical range by which the gap arrow is shortened at
+  each end, so that it stops at the edges of the two points.
+
+- order:
+
+  0 for the kernel-weighted mean, 1 for the local-linear extrapolant.
+
+- bands:
+
+  Logical; draw the sampling band and the bias band of the fit and the
+  sampling intervals of the survey means.
+
+- M:
+
+  Optional curvature bound used for the bias-aware interval. If `NULL`
+  the rule-of-thumb curvature estimated at each age is used.
+
+- conf:
+
+  Confidence level for intervals.
 
 ## Value
 
-A ggplot object.
+A ggplot object. The attribute `"values"` holds the counterfactual, the
+observed mean, the gap, the calibrated `M`, and the bias at the exposed
+survey.
+
+## Details
+
+With `bands = TRUE` the fit carries two bands. The darker one is its
+sampling band. The lighter one adds the worst-case bias of the fit at
+each point, so it widens along the extension. For the local-linear fit
+(`order = 1`) the bias is the curvature bound `M` times the bias factor
+of the fit at that point. For the kernel mean (`order = 0`) it is the
+slope bias, the absolute slope of the pre-shock series times the
+distance from the weighted centre of the window, plus the curvature
+term. When `M` is `NULL` both the curvature and the slope are calibrated
+as in
+[`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md),
+from a quadratic in survey year fitted to all pre-shock surveys. The
+figure uses no covariates and no composition weights, so its gap is the
+raw one.
+
+## Examples
+
+``` r
+data(gss_culture)
+plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
+            H = 5, from = 1985, level = 1, scale = 100)
+```

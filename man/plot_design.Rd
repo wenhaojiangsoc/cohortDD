@@ -20,11 +20,15 @@ plot_design(
   age = "age",
   weight = "weight",
   col_fit = "#00539B",
-  col_window = "#E3ECF5",
-  col_cf = "grey45",
-  col_point = col_fit,
+  col_window = "#EEF3F9",
+  col_cf = "grey35",
+  col_point = "black",
   digits = 1,
-  gap_pad = 0.025
+  gap_pad = 0.025,
+  order = 1,
+  bands = TRUE,
+  M = NULL,
+  conf = 0.95
 )
 }
 \arguments{
@@ -51,28 +55,55 @@ into one linear probability equation per level unless \code{continuous = TRUE}.}
 
 \item{year, age, weight}{Names of the survey-year, age, and survey-weight columns.}
 
-\item{col_fit}{Colour of the fit and its extrapolation.}
+\item{col_fit}{Colour of the fit, its bands, and the counterfactual point.}
 
 \item{col_window}{Fill of the pre-shock window.}
 
-\item{col_cf}{Colour of the counterfactual point and the gap arrow.}
+\item{col_cf}{Colour of the gap arrow and its label.}
 
 \item{col_point}{Colour of the survey means (filled before the onset, open after).}
 
 \item{digits}{Digits for the gap label.}
 
-\item{gap_pad}{Fraction of the vertical range by which the double-headed gap
-arrow is shortened at each end, so that its heads sit on the edges of the
-two points rather than inside them.}
+\item{gap_pad}{Fraction of the vertical range by which the gap arrow is
+shortened at each end, so that it stops at the edges of the two points.}
+
+\item{order}{0 for the kernel-weighted mean, 1 for the local-linear extrapolant.}
+
+\item{bands}{Logical; draw the sampling band and the bias band of the fit
+and the sampling intervals of the survey means.}
+
+\item{M}{Optional curvature bound used for the bias-aware interval. If \code{NULL}
+the rule-of-thumb curvature estimated at each age is used.}
+
+\item{conf}{Confidence level for intervals.}
 }
 \value{
-A ggplot object.
+A ggplot object. The attribute \code{"values"} holds the counterfactual,
+the observed mean, the gap, the calibrated \code{M}, and the bias at the
+exposed survey.
 }
 \description{
-Wave means of the outcome for a given age range, the kernel-weighted
-local-linear fit through the \code{H} pre-shock waves, its dotted extrapolation
-to the treated wave, the extrapolated counterfactual (a grey filled circle),
-and the gap between it and the observed mean (a double-headed arrow whose
-heads stop at the edges of the two points, labeled with its value). Observed means are filled before the shock
-and open after.
+Survey means of the outcome for a given age range, each with its sampling
+interval; the kernel-weighted fit through the \code{H} pre-shock surveys and its
+extension to the exposed survey; the extrapolated counterfactual (a filled
+point); and the gap between it and the observed mean (an arrow labeled with
+its value). Observed means are filled before the shock and open after.
+}
+\details{
+With \code{bands = TRUE} the fit carries two bands. The darker one is its
+sampling band. The lighter one adds the worst-case bias of the fit at each
+point, so it widens along the extension. For the local-linear fit
+(\code{order = 1}) the bias is the curvature bound \code{M} times the bias factor of
+the fit at that point. For the kernel mean (\code{order = 0}) it is the slope
+bias, the absolute slope of the pre-shock series times the distance from
+the weighted centre of the window, plus the curvature term. When \code{M} is
+\code{NULL} both the curvature and the slope are calibrated as in \code{\link[=cdd]{cdd()}}, from
+a quadratic in survey year fitted to all pre-shock surveys. The figure
+uses no covariates and no composition weights, so its gap is the raw one.
+}
+\examples{
+data(gss_culture)
+plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
+            H = 5, from = 1985, level = 1, scale = 100)
 }

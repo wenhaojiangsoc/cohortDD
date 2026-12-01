@@ -19,6 +19,8 @@ closed-form comparison in an idealized design.
 
 - [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md)
   : Estimated risk and bandwidth selection for the two extrapolants
+- [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+  : Table of the window and extrapolant selection
 - [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md)
   : Cross-validation over the number of pre-shock waves
 - [`cdd_risk_ideal()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_risk_ideal.md)

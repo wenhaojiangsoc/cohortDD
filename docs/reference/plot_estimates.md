@@ -24,6 +24,9 @@ plot_estimates(
   honest = TRUE,
   ref = NULL,
   vline = NULL,
+  facet = NULL,
+  n = NULL,
+  ncol = NULL,
   xlab = NULL,
   ylab = "Effect",
   col = "#00539B",
@@ -81,6 +84,22 @@ plot_estimates(
 
   Optional position of a dashed vertical line (for example the onset on
   a year axis).
+
+- facet:
+
+  Optional name of a column that splits the estimates into panels drawn
+  side by side on a common vertical scale, each with its own horizontal
+  axis (for example one panel per specification that is varied). With
+  `facet`, the `by` column is treated as discrete.
+
+- n:
+
+  Optional name of a column with sample sizes, appended to the labels of
+  a discrete axis as a second line.
+
+- ncol:
+
+  Number of columns of panels.
 
 - xlab, ylab:
 

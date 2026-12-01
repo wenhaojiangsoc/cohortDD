@@ -71,6 +71,9 @@ groups (<code><a href="cdd_groups.html">cdd_groups()</a></code>), for placebo da
 <span>  honest <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ref <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vline <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  facet <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylab <span class="op">=</span> <span class="st">"Effect"</span>,</span>
 <span>  col <span class="op">=</span> <span class="st">"#00539B"</span>,</span>
@@ -125,6 +128,22 @@ estimate) drawn as a dashed line with a band for its sampling interval.</p></dd>
 <dt id="arg-vline">vline<a class="anchor" aria-label="anchor" href="#arg-vline"></a></dt>
 <dd><p>Optional position of a dashed vertical line (for example the
 onset on a year axis).</p></dd>
+
+
+<dt id="arg-facet">facet<a class="anchor" aria-label="anchor" href="#arg-facet"></a></dt>
+<dd><p>Optional name of a column that splits the estimates into
+panels drawn side by side on a common vertical scale, each with its own
+horizontal axis (for example one panel per specification that is varied).
+With <code>facet</code>, the <code>by</code> column is treated as discrete.</p></dd>
+
+
+<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
+<dd><p>Optional name of a column with sample sizes, appended to the
+labels of a discrete axis as a second line.</p></dd>
+
+
+<dt id="arg-ncol">ncol<a class="anchor" aria-label="anchor" href="#arg-ncol"></a></dt>
+<dd><p>Number of columns of panels.</p></dd>
 
 
 <dt id="arg-xlab-ylab">xlab, ylab<a class="anchor" aria-label="anchor" href="#arg-xlab-ylab"></a></dt>

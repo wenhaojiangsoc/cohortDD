@@ -61,6 +61,7 @@ reference:
     closed-form comparison in an idealized design.
   contents:
   - cdd_bandwidth
+  - cdd_bandwidth_table
   - cdd_cv
   - cdd_risk_ideal
 - title: Placebo and falsification tests
@@ -92,6 +93,7 @@ reference:
   - -summary.cdd
   - -cdd_bootstrap
   - -cdd_bandwidth
+  - -cdd_bandwidth_table
   - -cdd_cv
   - -cdd_risk_ideal
   - -cdd_placebo

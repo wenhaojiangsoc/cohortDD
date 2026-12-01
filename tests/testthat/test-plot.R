@@ -21,3 +21,40 @@ test_that("plot_estimates accepts a numeric axis, open markers and a reference b
   b <- ggplot2::ggplot_build(p)
   expect_true(is.numeric(b$data[[length(b$data)]]$x))
 })
+
+test_that("plot_design draws the sampling and bias bands and stays usable without them", {
+  data(gss_culture)
+  d <- subset(gss_culture, year >= 1985 & year <= 1996)
+  p <- plot_design(d, "homosex", onset = 1992, wave = 1993, H = 5, level = 1, scale = 100)
+  geoms <- vapply(p$layers, function(l) class(l$geom)[1], "")
+  expect_equal(sum(geoms == "GeomRibbon"), 2)
+  v <- attr(p, "values")
+  expect_true(v$bias >= 0 && v$se_fit > 0 && is.finite(v$gap))
+  expect_silent(ggplot2::ggplot_build(p))
+  p0 <- plot_design(d, "homosex", onset = 1992, wave = 1993, H = 5, level = 1, bands = FALSE)
+  expect_equal(sum(vapply(p0$layers, function(l) class(l$geom)[1], "") == "GeomRibbon"), 0)
+  pk <- plot_design(d, "homosex", onset = 1992, wave = 1993, H = 3, level = 1, order = 0, M = 0)
+  expect_s3_class(pk, "ggplot")
+  expect_equal(attr(pk, "values")$M, 0)
+})
+
+test_that("plot_estimates facets panels and labels sample sizes", {
+  x <- data.frame(panel = rep(c("H", "order"), each = 2), spec = c("3", "5", "mean", "line"), n1 = c(100, 200, 300, 400),
+                  ate = c(0.1, 0.2, 0.15, 0.17), lower = c(0, 0.1, 0.05, 0.07), higher = c(0.2, 0.3, 0.25, 0.27),
+                  honest_lower = c(-0.01, 0.09, 0.04, 0.06), honest_higher = c(0.21, 0.31, 0.26, 0.28))
+  p <- plot_estimates(x, by = "spec", facet = "panel", n = "n1")
+  b <- ggplot2::ggplot_build(p)
+  expect_equal(length(unique(b$layout$layout$PANEL)), 2)
+  expect_true(any(grepl("n = 100", levels(p$data$.x))))
+})
+
+test_that("cdd_bandwidth_table lays out one column per window and marks the minimum", {
+  bw <- list(summary = data.frame(H = rep(3:5, 2), order = rep(0:1, each = 3), level = "1", bias2 = c(1, 2, 3, .1, .2, .3) * 1e-4, var = c(4, 3, 2.5, 9, 6, 4) * 1e-4))
+  bw$summary$risk <- bw$summary$bias2 + bw$summary$var
+  est <- data.frame(H = rep(3:5, 2), order = rep(0:1, each = 3), ate = 0.17, lower = 0.12, higher = 0.22)
+  tab <- cdd_bandwidth_table(bw, estimates = est, scale = 100)
+  expect_equal(names(tab), c("Estimator", "Quantity", "H = 3", "H = 4", "H = 5"))
+  expect_equal(nrow(tab), 10)
+  expect_equal(sum(grepl("\\*\\*", unlist(tab))), 2)
+  expect_equal(tab$`H = 3`[4], "17.0")
+})

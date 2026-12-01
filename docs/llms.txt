@@ -66,7 +66,10 @@ plot_design(subset(d, year <= 2018), "natrace", onset = 2015, wave = 2016, H = 5
 
 ``` r
 
-plot_profile(fit, scale = 100, ylab = "Effect (points)")
+groups <- cdd_groups(d, "natrace", onset = 2015, wave = 2016, H = 5, order = 1, levels = 1,
+                     controls = c("factor(race)", "factor(sex)", "educ"),
+                     reweight = c("factor(race)", "factor(sex)"), align = "interview")
+plot_profile(fit, groups = groups, scale = 100, ylab = "Effect (points)")
 ```
 
 [TABLE]
@@ -87,9 +90,9 @@ article goes through this case one specification at a time.
 
 | Question | Article | Main functions |
 |----|----|----|
-| What does each specification do, on one worked case? | [Get started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md) | [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md), [`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md), [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md), [`plot_estimates()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_estimates.md) |
+| What does each specification do, on one worked case? | [Get started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md) | [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md), [`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md), [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md), [`plot_estimates()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_estimates.md) |
 | What does the estimator compute, and how are the intervals built? | [The estimator and its inference](https://wenhaojiangsoc.github.io/cohortDD/articles/estimator.md) | [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md), [`cdd_breakdown()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_breakdown.md), [`wave_weights()`](https://wenhaojiangsoc.github.io/cohortDD/reference/wave_weights.md) |
-| Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](https://wenhaojiangsoc.github.io/cohortDD/articles/bandwidth.md) | [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md), [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md), [`cdd_risk_ideal()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_risk_ideal.md) |
+| Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](https://wenhaojiangsoc.github.io/cohortDD/articles/bandwidth.md) | [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md), [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md), [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md) |
 | Could the estimate arise without a shock? | [Tests and falsification](https://wenhaojiangsoc.github.io/cohortDD/articles/tests.md) | [`cdd_placebo()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo.md), [`cdd_adjust()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_adjust.md), [`cdd_placebo_summary()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo_summary.md) |
 | Which figures does the package draw? | [Visualization](https://wenhaojiangsoc.github.io/cohortDD/articles/visualization.md) | [`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md), [`plot_profile()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_profile.md), [`plot_estimates()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_estimates.md), [`plot_dynamics()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_dynamics.md), [`plot_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_bandwidth.md) |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](https://wenhaojiangsoc.github.io/cohortDD/articles/groups.md) | [`cdd_groups()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_groups.md), [`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md), [`cdd_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_design.md) |
@@ -124,6 +127,8 @@ closed-form comparison in an idealized design.
 
 - [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md)
   : Estimated risk and bandwidth selection for the two extrapolants
+- [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+  : Table of the window and extrapolant selection
 - [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md)
   : Cross-validation over the number of pre-shock waves
 - [`cdd_risk_ideal()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_risk_ideal.md)

@@ -66,10 +66,13 @@ table(d$year[!is.na(d$natrace) & d$year >= 2006 & d$year <= 2018])
 ```
 
 [`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md)
-draws the comparison for respondents of all ages pooled: the survey
-means, the line fitted through the pre-event surveys, its extension to
-the first survey after the event, and the gap between that extension and
-what was observed.
+draws the comparison for respondents of all ages pooled. Each survey
+mean carries its 95 percent interval, the line is the fit through the
+five pre-event surveys, and the arrow is the gap between its extension
+and the first survey after the event. The darker band around the fit is
+its sampling band, and the lighter band adds the largest bias the fit
+could have under the calibrated curvature, which is small here because
+the series was close to a straight line before 2014.
 
 ``` r
 
@@ -134,78 +137,104 @@ The share saying too little was 17.2 points above the extrapolated trend
 in 2016, with a sampling interval of 11.9 to 22.6 and a bias-aware
 interval of 11.4 to 23.0.
 
-## The number of pre-event surveys: `H`
+## Four specifications at a glance
 
-More surveys make the fitted trend more precise, and they also reach
-further into the past, where the trend may have been different. The
-first step is to see whether the estimate depends on the choice.
+The next four sections each change one argument and leave the others at
+the main specification. Their results are collected here in one figure,
+so that the choices can be compared on a common scale.
 
 ``` r
 
-byH <- do.call(rbind, lapply(3:8, function(h) cbind(H = h, est(H = h))))
-plot_estimates(byH, by = "H", scale = 100, ref = main,
-               xlab = "Number of pre-event surveys H", ylab = "Effect (points)")
+spec <- function(panel, label, x) cbind(panel = panel, spec = label, x)
+km5 <- est(order = 0); km3 <- est(H = 3, order = 0)
+ll  <- do.call(rbind, lapply(3:8, function(h) cbind(H = h, order = 1, est(H = h))))
+km  <- do.call(rbind, lapply(3:8, function(h) cbind(H = h, order = 0, est(H = h, order = 0))))
+raw <- est(controls = NULL, reweight = NULL); ctl <- est(reweight = NULL)
+m5  <- est(M = 5 * main$curv); m10 <- est(M = 10 * main$curv)
+
+grid <- rbind(
+  spec("A. Pre-event surveys H", ll$H, ll[, names(main)]),
+  spec("B. Extrapolant",  c("Line\nH = 5", "Mean\nH = 5", "Mean\nH = 3"), rbind(main, km5, km3)),
+  spec("C. Adjustment",   c("None", "Controls\nonly", "Controls +\ncomposition"), rbind(raw, ctl, main)),
+  spec("D. Curvature bound M", c("Calibrated", "5 times", "10 times"), rbind(main, m5, m10)))
+plot_estimates(grid, by = "spec", facet = "panel", scale = 100, ref = main,
+               xlab = "", ylab = "Effect in 2016 (points)")
 ```
 
-![](cohortDD_files/figure-html/H-1.png)
+![](cohortDD_files/figure-html/grid-1.png)
 
 In this and the later figures the thick bar is the 95 percent sampling
-interval and the thin bar the bias-aware interval, and the dashed line
-and band mark the main estimate. The estimate moves between 14.0 and
-17.3 points, and it is least precise with three surveys.
+interval and the thin bar the bias-aware interval. The dashed line and
+the band mark the main estimate and its sampling interval. Every
+specification gives an estimate inside that band.
+
+## The number of pre-event surveys: `H`
+
+More surveys make the fitted trend more precise, and they also reach
+further into the past, where the trend may have been different. Panel A
+shows that the estimate moves between 14.0 and 17.3 points across three
+to eight surveys and is least precise with three.
 
 [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md)
 makes the choice from the pre-event surveys alone. For each window and
 each extrapolant it estimates the mean squared error, which adds the
-squared worst-case bias to the variance, and marks the smallest.
+squared worst-case bias to the variance, and
+[`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+lays the result out with the estimates beside it.
+[`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md)
+adds a check that uses no model of the bias: it predicts each pre-event
+survey from the surveys before it.
 
 ``` r
 
 bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:8, orders = c(0, 1),
-                    ages = seq(20, 70, 5), b = 5, levels = 1, controls = ctrl, reweight = comp)
-bw$selected[, c("H", "order", "risk", "best")]
-#>   H order    risk  best
-#> 1 3     0 0.00270  TRUE
-#> 2 8     1 0.00295 FALSE
-plot_bandwidth(bw, scale = 100) + ggplot2::labs(y = "Root mean squared error (points)")
+                    ages = 20:70, b = 5, levels = 1, controls = ctrl, reweight = comp)
+cv <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
+             ages = seq(20, 70, 5), b = 5, levels = 1, controls = ctrl)
+knitr::kable(cdd_bandwidth_table(bw, estimates = rbind(km, ll), cv = cv, scale = 100),
+             align = "llcccccc")
 ```
 
-![](cohortDD_files/figure-html/bandwidth-1.png)
+| Estimator | Quantity | H = 3 | H = 4 | H = 5 | H = 6 | H = 7 | H = 8 |
+|:---|:---|:--:|:--:|:--:|:--:|:--:|:--:|
+| Kernel mean | Worst-case bias | 1.9 | 2.3 | 2.9 | 3.4 | 4.0 | 4.5 |
+|  | Standard error | 4.7 | 4.5 | 4.4 | 4.3 | 4.3 | 4.2 |
+|  | Root mean squared error | **5.0** | 5.1 | 5.3 | 5.5 | 5.8 | 6.2 |
+|  | Estimate | 16.9 | 16.7 | 16.4 | 16.1 | 16.1 | 16.0 |
+|  | 95% sampling interval | (12.7, 21.1) | (12.6, 20.8) | (12.4, 20.4) | (12.2, 20.1) | (12.2, 20.0) | (12.1, 19.8) |
+| Local-linear fit | Worst-case bias | 0.3 | 0.4 | 0.5 | 0.7 | 0.9 | 1.0 |
+|  | Standard error | 7.5 | 6.5 | 5.9 | 5.6 | 5.4 | 5.2 |
+|  | Root mean squared error | 7.5 | 6.5 | 5.9 | 5.6 | 5.4 | **5.3** |
+|  | Estimate | 14.0 | 16.3 | 17.2 | 17.3 | 16.8 | 16.8 |
+|  | 95% sampling interval | (7.3, 20.8) | (10.4, 22.2) | (11.9, 22.6) | (12.2, 22.4) | (12.0, 21.7) | (12.1, 21.6) |
+|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | 5.0 |
 
-Because the series was nearly flat before 2014, the rule prefers the
-kernel mean with three surveys, and for the local-linear fit it prefers
-the longest window. We nonetheless keep `H = 5` with the local-linear
-fit as the main specification, since it was fixed before looking at the
-exposed survey, and report the selected one beside it. A local-linear
-fit applied to a flat trend remains valid and only has a wider interval,
-whereas a specification chosen after seeing the data is not covered by
-the stated intervals.
+All entries are in percentage points. The bias, standard error, and root
+mean squared error refer to a single target age, which is why they are
+larger than the standard error of the population estimate, and bold
+marks the smallest error for each extrapolant. The rows show the
+trade-off: the kernel mean has the smaller standard error at every
+window but a bias that grows as surveys are added, whereas the
+local-linear fit has almost no bias and a standard error that falls with
+the window. Because the series was nearly flat before 2014, the rule
+prefers the kernel mean with three surveys, and for the local-linear fit
+it prefers the longest window. We nonetheless keep `H = 5` with the
+local-linear fit as the main specification, since it was fixed before
+looking at the exposed survey, and report the selected one beside it. A
+local-linear fit applied to a flat trend remains valid and only has a
+wider interval, whereas a specification chosen after seeing the data is
+not covered by the stated intervals.
 
 ## The extrapolant: `order`
 
 With `order = 0` the counterfactual is a weighted mean of the pre-event
 surveys, which is precise but biased when the trend has a slope. With
 `order = 1` it is a line through them, which removes the slope bias at
-the cost of a larger variance.
-
-``` r
-
-km5 <- est(order = 0)
-km3 <- est(H = 3, order = 0)
-both <- rbind(cbind(spec = "Local-linear fit, H = 5", main),
-              cbind(spec = "Kernel mean, H = 5", km5),
-              cbind(spec = "Kernel mean, H = 3 (selected)", km3))
-both[, c("spec", "ate", "se", "lower", "higher", "honest_lower", "honest_higher")]
-#>                            spec   ate     se lower higher honest_lower honest_higher
-#> 1       Local-linear fit, H = 5 0.172 0.0273 0.119  0.226        0.114         0.230
-#> 2            Kernel mean, H = 5 0.164 0.0204 0.124  0.204        0.122         0.207
-#> 3 Kernel mean, H = 3 (selected) 0.169 0.0215 0.127  0.211        0.126         0.213
-```
-
-On the same five surveys the two extrapolants give 17.2 and 16.4 points,
-and the kernel mean that the rule selects gives 16.9. The kernel mean
-has the smaller standard error in each case, and the agreement among the
-three shows that the choice does not drive the result here.
+the cost of a larger variance. On the same five surveys the two give
+17.2 and 16.4 points, and the kernel mean that the rule selects gives
+16.9 (panel B). The kernel mean has the narrower interval in each case,
+and the agreement among the three shows that the choice does not drive
+the result here.
 
 ## The age band: `b`
 
@@ -238,32 +267,21 @@ Successive surveys differ in who answers them, and cohorts lose members
 selectively as they age. `controls` adjusts the comparison for
 differences between the exposed and the comparison samples, and
 `reweight` rescales each cohort’s respondents toward the cohort’s
-long-run composition.
-
-``` r
-
-adj <- rbind(cbind(spec = "No adjustment",             est(controls = NULL, reweight = NULL)),
-             cbind(spec = "Controls only",             est(reweight = NULL)),
-             cbind(spec = "Controls and composition",  main))
-adj[, c("spec", "ate", "se", "lower", "higher")]
-#>                       spec   ate     se lower higher
-#> 1            No adjustment 0.158 0.0280 0.103  0.213
-#> 2            Controls only 0.160 0.0270 0.107  0.213
-#> 3 Controls and composition 0.172 0.0273 0.119  0.226
-```
-
-Without any adjustment the estimate is 15.8 points, with controls 16.0,
-and with both 17.2. The adjustment moves the estimate by about a point
-and a half, which is small relative to the estimate itself, so the shift
-is not produced by a change in who was interviewed.
+long-run composition. Without any adjustment the estimate is 15.8
+points, with controls 16.0, and with both 17.2 (panel C). The adjustment
+moves the estimate by about a point and a half, which is small relative
+to the estimate itself, so the shift is not produced by a change in who
+was interviewed.
 
 ## The curvature bound: `M`
 
 The bias-aware interval depends on how sharply the trend is allowed to
 bend, which the package calibrates from the pre-event series unless `M`
-is supplied.
+is supplied. Panel D raises the bound to five and ten times the
+calibrated value: the estimate and its sampling interval do not change,
+and only the thin bar lengthens.
 [`cdd_breakdown()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_breakdown.md)
-reports the curvature at which the interval would first include zero.
+reports the curvature at which that bar would first reach zero.
 
 ``` r
 
@@ -271,10 +289,6 @@ brk <- cdd_breakdown(main)
 brk[, c("ate", "se", "curv", "M0")]
 #>     ate     se     curv      M0
 #> 1 0.172 0.0273 0.000173 0.00482
-m10 <- est(M = 10 * main$curv)
-m10[, c("ate", "honest_lower", "honest_higher")]
-#>     ate honest_lower honest_higher
-#> 1 0.172       0.0759         0.268
 ```
 
 The breakdown value is 28 times the calibrated curvature. Even at ten
@@ -318,30 +332,46 @@ event began, and follows the same cohorts into later surveys.
 
 grp <- cdd_groups(d, "natrace", onset = 2015, waves = c(2016, 2018), H = 5, order = 1,
                   levels = 1, controls = ctrl, reweight = comp)
-plot_estimates(grp, by = "group", series = "wave", scale = 100, ref = main,
+all2 <- est(wave = c(2016, 2018)); all2$group <- "All ages"; all2$align <- "onset"
+grp2 <- rbind(all2[, names(grp)], grp)
+plot_estimates(grp2, by = "group", series = "wave", scale = 100, ref = main,
                xlab = "Cohort group (age in 2015)", ylab = "Effect (points)")
 ```
 
 ![](cohortDD_files/figure-html/groups-1.png)
 
-In 2016 the four groups moved by 18.7, 14.2, 18.8, 14.3 points from the
-youngest to the oldest, all inside the band of the population estimate.
-Adults in their sixties responded as much as adults in their twenties, a
-result that a comparison of the young with the old would have reported
-as no effect.
+``` r
+
+grp[grp$wave == 2016, c("group", "ate", "se", "n1", "n0")]
+#>   group   ate     se  n1   n0
+#> 1 20-30 0.187 0.0582 288  869
+#> 2 30-44 0.142 0.0519 309 1369
+#> 3 45-59 0.188 0.0467 338 1392
+#> 4 60-74 0.143 0.0563 246  856
+```
+
+The filled markers are the 2016 survey and the open ones the 2018
+survey, with the population estimate at the left. In 2016 the four
+groups moved by 18.7, 14.2, 18.8, 14.3 points from the youngest to the
+oldest, all inside the band of the population estimate. Adults in their
+sixties responded as much as adults in their twenties, a result that a
+comparison of the young with the old would have reported as no effect.
 
 ## The age profile
 
 Replacing the four groups with every single age gives the profile.
 [`plot_profile()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_profile.md)
 draws the estimate with the sampling interval as the darker band and the
-bias-aware interval as the lighter one.
+bias-aware interval as the lighter one, and here the four group
+estimates are overlaid as open circles.
 
 ``` r
 
 prof <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, order = 1, b = 5, ages = 20:70,
             levels = 1, controls = ctrl, reweight = comp)
-plot_profile(prof, scale = 100, ylab = "Effect (points)")
+plot_profile(prof, groups = cdd_groups(d, "natrace", onset = 2015, waves = 2016, H = 5, order = 1,
+                                       levels = 1, controls = ctrl, reweight = comp, align = "interview"),
+             scale = 100, ylab = "Effect (points)")
 ```
 
 ![](cohortDD_files/figure-html/profile-1.png)

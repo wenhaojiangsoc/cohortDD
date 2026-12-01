@@ -248,6 +248,36 @@ plot_dynamics(traj, level = "1", focal = "45-59", scale = 100,
 ![The same trajectories with the group aged 45 to 59 at onset
 highlighted.](visualization_files/figure-html/dynamics-old-1.png)
 
+## `plot_estimates()`: estimates with both intervals
+
+[`plot_estimates()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_estimates.md)
+draws a set of estimates that differ by group, date, or specification.
+Each estimate is a point with two vertical bars, a thick one for the 95
+percent sampling interval and a thin one for the bias-aware interval.
+Its input is any stack of rows returned by
+[`cdd_groups()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_groups.md),
+[`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md),
+or
+[`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md),
+and `by` names the column on the horizontal axis.
+
+``` r
+
+plot_estimates(subset(traj, wave %in% c(1993, 1994)), by = "group", series = "wave",
+               scale = 100, xlab = "Cohort group (age at onset)",
+               ylab = "Effect (percentage points)")
+```
+
+![Cohort-group estimates in 1993 and 1994 with sampling and bias-aware
+intervals.](visualization_files/figure-html/estimates-1.png)
+
+The argument `series` splits the estimates into series drawn side by
+side in shades of one colour, `open` marks estimates to be drawn with
+open grey markers, such as placebo dates, and `ref` adds a reference
+estimate as a dashed line with a band. The [Get
+started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md)
+article uses all three.
+
 ## `plot_bandwidth()`: estimated mean squared error by window
 
 [`plot_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_bandwidth.md)
