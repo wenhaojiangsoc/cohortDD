@@ -78,6 +78,9 @@ main table, table.table { font-size: 0.9rem; margin: 1rem 0 1.25rem; border: non
 main table th, main table td, .table > :not(caption) > * > * { padding: 0.45rem 0.75rem 0.45rem 0; vertical-align: top; text-align: left; background: transparent; box-shadow: none; }
 main table th { font-weight: 500; border-bottom: 1px solid var(--cdd-light); }
 main table td { border-bottom: 1px solid var(--cdd-divider); }
+/* Respect column alignment set by knitr::kable(align = ...) or Markdown (:---:); numbers in centred columns line up by digit width. */
+main table th[align="center"], main table td[align="center"], main table th[style*="center"], main table td[style*="center"] { text-align: center; padding-left: 0.4rem; padding-right: 0.4rem; font-variant-numeric: tabular-nums; }
+main table th[align="right"], main table td[align="right"], main table th[style*="right"], main table td[style*="right"] { text-align: right; font-variant-numeric: tabular-nums; }
 .table-striped > tbody > tr:nth-of-type(odd) > * { background: transparent; box-shadow: none; }
 
 /* Figures, quotes, logo, footer */
