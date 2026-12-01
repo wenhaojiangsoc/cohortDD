@@ -1,6 +1,6 @@
 #' Estimated risk and bandwidth selection for the two extrapolants
 #'
-#' For each number of pre-shock waves `H` in `grid` and each polynomial order,
+#' For each number of pre-event waves `H` in `grid` and each polynomial order,
 #' runs [cdd()] and evaluates the estimated mean squared error of the effect at
 #' each target age. For the local-linear extrapolant (order 1) the bias term is
 #' the squared worst-case bias over the curvature class, the square of `M` times the bias factor, so the
@@ -8,7 +8,7 @@
 #' the leading bias is the slope of the cohort trend times the weighted mean distance of the window from the target,
 #' which the smoothness class does not bound; it is therefore estimated
 #' by plugging in a pilot slope, the slope at the target wave of the global
-#' quadratic fitted to all pre-shock waves (the same fit that supplies `M`), and
+#' quadratic fitted to all pre-event waves (the same fit that supplies `M`), and
 #' the worst-case curvature remainder, `M` times the bias factor, is added. Taking the slope at the target
 #' rather than over the window matters when the trend is curved, since the
 #' window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
@@ -18,7 +18,7 @@
 #' @param grid Integer vector of candidate `H` values.
 #' @param orders Which extrapolants to evaluate, a subset of `c(0, 1)`.
 #' @param M Curvature bound. `NULL` uses the rule-of-thumb curvature estimated
-#'   at each age (a global quadratic over all pre-shock waves), which does not
+#'   at each age (a global quadratic over all pre-event waves), which does not
 #'   depend on `H`.
 #' @param pilot_H The window of the pilot local-linear fit whose curvature
 #'   estimate is used; defaults to `max(grid)`. (The pilot slope comes from the
@@ -32,21 +32,22 @@
 #'   and level, the `H` minimizing average risk, and the order with the smaller
 #'   minimized risk flagged by `best`).
 #' @examples
-#' data(gss_culture)
-#' bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016,
 #'                     grid = 3:6, ages = c(30, 50), b = 5, levels = 1)
 #' bw$selected
 #' @export
 cdd_bandwidth <- function(data, outcome, onset, wave, grid = 3:8, orders = c(0, 1),
                           M = NULL, pilot_H = NULL, ...) {
   if (is.null(pilot_H)) pilot_H <- max(grid)
-  ## the pilot fit supplies the slope and curvature; step down if fewer pre-shock surveys carry the outcome than max(grid)
+  ## the pilot fit supplies the slope and curvature; step down if fewer pre-event surveys carry the outcome than max(grid)
   pilot <- NULL
   for (hp in seq(pilot_H, 2)) {
     pilot <- try(cdd(data, outcome, onset, wave, H = hp, order = 1, permutation = FALSE, ...), silent = TRUE)
     if (!inherits(pilot, "try-error")) { pilot_H <- hp; break }
   }
-  if (is.null(pilot) || inherits(pilot, "try-error")) stop("no feasible pilot fit: fewer than two pre-shock surveys carry the outcome")
+  if (is.null(pilot) || inherits(pilot, "try-error")) stop("no feasible pilot fit: fewer than two pre-event surveys carry the outcome")
   pil <- as.data.frame(pilot)[, c("age", "level", "slope_q", "curv")]
   names(pil)[3:4] <- c("slope_pilot", "curv_pilot")
   rows <- list()
@@ -73,9 +74,9 @@ cdd_bandwidth <- function(data, outcome, onset, wave, grid = 3:8, orders = c(0, 
 
 #' @export
 print.cdd_bandwidth <- function(x, ...) {
-  cat("Estimated mean squared error by number of pre-shock surveys H (averaged over ages; column `risk`)\n")
+  cat("Estimated mean squared error by number of pre-event surveys H (averaged over ages; column `risk`)\n")
   cat("  local-linear fit (order 1): worst-case curvature bias (M B)^2 + variance\n")
-  cat("  kernel mean (order 0): (|slope| |ubar| + M B)^2 + variance; slope = slope at the target of a quadratic fitted to the pre-shock series\n")
+  cat("  kernel mean (order 0): (|slope| |ubar| + M B)^2 + variance; slope = slope at the target of a quadratic fitted to the pre-event series\n")
   print(x$summary, digits = 4, row.names = FALSE)
   cat("\nSelected:\n"); print(x$selected, digits = 4, row.names = FALSE)
   invisible(x)
@@ -84,7 +85,7 @@ print.cdd_bandwidth <- function(x, ...) {
 #' Table of the window and extrapolant selection
 #'
 #' Lays out the output of [cdd_bandwidth()] as a table with one column per
-#' number of pre-shock surveys `H` and one block of rows per extrapolant: the
+#' number of pre-event surveys `H` and one block of rows per extrapolant: the
 #' worst-case bias, the standard error, and the root mean squared error (the
 #' smallest in each block marked in bold). Estimates and cross-validation
 #' errors can be added as further rows.
@@ -103,8 +104,9 @@ print.cdd_bandwidth <- function(x, ...) {
 #' @return A data frame of character cells with columns `Estimator`,
 #'   `Quantity`, and one column per `H`, ready for [knitr::kable()].
 #' @examples
-#' data(gss_culture)
-#' bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993, grid = 3:5,
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:5,
 #'                     ages = c(30, 50), b = 5, levels = 1)
 #' cdd_bandwidth_table(bw, scale = 100)
 #' @export
@@ -189,9 +191,9 @@ cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
   out
 }
 
-#' Cross-validation over the number of pre-shock waves
+#' Cross-validation over the number of pre-event waves
 #'
-#' Two criteria. `"forward"` holds out the last `gap` pre-shock waves, fits on
+#' Two criteria. `"forward"` holds out the last `gap` pre-event waves, fits on
 #' the `H` waves that precede them, and records the squared extrapolation error
 #' at the held-out wave; it targets the design's own risk, extrapolation `gap`
 #' waves ahead, and is computed for every feasible holdout position. `"loo"`
@@ -203,17 +205,18 @@ cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
 #' @param type `"forward"` or `"loo"`.
 #' @param gap For `"forward"`, number of waves held out between the training
 #'   window and the predicted wave (1 = predict the next wave).
-#' @param max_pre For `"forward"`, use only the `max_pre` most recent pre-shock
+#' @param max_pre For `"forward"`, use only the `max_pre` most recent pre-event
 #'   waves as training and holdout material (default `2 * max(grid)`), so that
-#'   the criterion describes extrapolation in the period near the shock rather
-#'   than over the whole history of the survey. `Inf` uses every pre-shock wave.
+#'   the criterion describes extrapolation in the period near the event rather
+#'   than over the whole history of the survey. `Inf` uses every pre-event wave.
 #' @param ... Further arguments passed to [cdd()] for `"forward"`.
 #' @return A data frame with `H`, `type`, `level`, `age`, the held-out wave
 #'   (`forward`) and the mean squared prediction error `mse`; the attribute
 #'   `"summary"` averages over ages and holdouts.
 #' @examples
-#' data(gss_culture)
-#' cv <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 3:5, type = "forward",
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' cv <- cdd_cv(d, "natrace", onset = 2015, grid = 3:5, type = "forward",
 #'              ages = c(30, 50), b = 5, levels = 1)
 #' attr(cv, "summary")
 #' @export

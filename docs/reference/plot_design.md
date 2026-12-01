@@ -1,11 +1,11 @@
 # Plot the design at the aggregate level
 
 Survey means of the outcome for a given age range, each with its
-sampling interval; the kernel-weighted fit through the `H` pre-shock
+sampling interval; the kernel-weighted fit through the `H` pre-event
 surveys and its extension to the exposed survey; the extrapolated
 counterfactual (a filled point); and the gap between it and the observed
 mean (an arrow labeled with its value). Observed means are filled before
-the shock and open after.
+the event and open after.
 
 ## Usage
 
@@ -51,7 +51,7 @@ plot_design(
 
 - onset:
 
-  Onset year of the shock. Pre-shock waves are those strictly before it.
+  Onset year of the event. Pre-event waves are those strictly before it.
 
 - wave:
 
@@ -60,7 +60,7 @@ plot_design(
 
 - H:
 
-  Number of pre-shock waves (the bandwidth in waves).
+  Number of pre-event waves (the bandwidth in waves).
 
 - lo, hi:
 
@@ -94,7 +94,7 @@ plot_design(
 
 - col_window:
 
-  Fill of the pre-shock window.
+  Fill of the pre-event window.
 
 - col_cf:
 
@@ -144,19 +144,19 @@ sampling band. The lighter one adds the worst-case bias of the fit at
 each point, so it widens along the extension. For the local-linear fit
 (`order = 1`) the bias is the curvature bound `M` times the bias factor
 of the fit at that point. For the kernel mean (`order = 0`) it is the
-slope bias, the absolute slope of the pre-shock series times the
+slope bias, the absolute slope of the pre-event series times the
 distance from the weighted centre of the window, plus the curvature
 term. When `M` is `NULL` both the curvature and the slope are calibrated
 as in
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md),
-from a quadratic in survey year fitted to all pre-shock surveys. The
+from a quadratic in survey year fitted to all pre-event surveys. The
 figure uses no covariates and no composition weights, so its gap is the
 raw one.
 
 ## Examples
 
 ``` r
-data(gss_culture)
-plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
-            H = 5, from = 1985, level = 1, scale = 100)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+plot_design(d, "natrace", onset = 2015, wave = 2016, H = 5, from = 2000, level = 1, scale = 100)
 ```

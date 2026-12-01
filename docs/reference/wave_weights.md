@@ -12,7 +12,7 @@ wave_weights(waves, kernel = "triangular")
 
 - waves:
 
-  Numeric vector of the pre-shock waves to be used (any order).
+  Numeric vector of the pre-event waves to be used (any order).
 
 - kernel:
 

@@ -1,6 +1,6 @@
 # Kernel functions over wave rank
 
-The design applies the kernel to the rank of a pre-shock wave rather
+The design applies the kernel to the rank of a pre-event wave rather
 than to its calendar distance, because survey waves are unequally
 spaced. The `r`-th most recent of `H` waves is evaluated at
 `x = (r - 1)/H` (offset by 0.001 so that the most recent wave is

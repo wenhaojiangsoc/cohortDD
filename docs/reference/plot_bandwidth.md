@@ -1,6 +1,6 @@
-# Plot estimated mean squared error against the number of pre-shock surveys
+# Plot estimated mean squared error against the number of pre-event surveys
 
-Plot estimated mean squared error against the number of pre-shock
+Plot estimated mean squared error against the number of pre-event
 surveys
 
 ## Usage

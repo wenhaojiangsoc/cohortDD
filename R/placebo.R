@@ -1,6 +1,6 @@
-#' Placebo shocks
+#' Placebo dates
 #'
-#' Applies [cdd()] to pseudo-shocks at dates when no salient event occurred,
+#' Applies [cdd()] to pretend onsets at dates when nothing relevant happened,
 #' with the same settings as the main estimate, and returns the stacked
 #' pseudo-effects. Each element of `dates` is a pair `c(onset, wave)`.
 #'
@@ -9,9 +9,10 @@
 #' @param ... Further arguments passed to [cdd()].
 #' @return A data frame with the columns of a `cdd` object plus `onset` and `wave`.
 #' @examples
-#' data(gss_culture)
-#' pl <- cdd_placebo(gss_culture, "homosex", dates = list(c(1988, 1988), c(1989, 1989)),
-#'                   H = 4, ages = c(30, 50), levels = 1)
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' pl <- cdd_placebo(d, "natrace", dates = list(c(2011, 2012), c(2013, 2014)),
+#'                   H = 5, ages = c(30, 50), levels = 1)
 #' pl[, c("onset", "wave", "age", "ate", "se")]
 #' @export
 cdd_placebo <- function(data, outcome, dates, ...) {

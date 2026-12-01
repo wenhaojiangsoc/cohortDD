@@ -2,7 +2,7 @@
 % Please edit documentation in R/bandwidth.R
 \name{cdd_cv}
 \alias{cdd_cv}
-\title{Cross-validation over the number of pre-shock waves}
+\title{Cross-validation over the number of pre-event waves}
 \usage{
 cdd_cv(
   data,
@@ -31,7 +31,7 @@ cdd_cv(
 \item{outcome}{Name of the outcome column. Categorical outcomes are expanded
 into one linear probability equation per level unless \code{continuous = TRUE}.}
 
-\item{onset}{Onset year of the shock. Pre-shock waves are those strictly before it.}
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
 
 \item{grid}{Candidate \code{H} values.}
 
@@ -40,10 +40,10 @@ into one linear probability equation per level unless \code{continuous = TRUE}.}
 \item{gap}{For \code{"forward"}, number of waves held out between the training
 window and the predicted wave (1 = predict the next wave).}
 
-\item{max_pre}{For \code{"forward"}, use only the \code{max_pre} most recent pre-shock
+\item{max_pre}{For \code{"forward"}, use only the \code{max_pre} most recent pre-event
 waves as training and holdout material (default \code{2 * max(grid)}), so that
-the criterion describes extrapolation in the period near the shock rather
-than over the whole history of the survey. \code{Inf} uses every pre-shock wave.}
+the criterion describes extrapolation in the period near the event rather
+than over the whole history of the survey. \code{Inf} uses every pre-event wave.}
 
 \item{b}{Age half-width; respondents aged \code{a - b} to \code{a + b} are pooled.}
 
@@ -70,7 +70,7 @@ A data frame with \code{H}, \code{type}, \code{level}, \code{age}, the held-out 
 \code{"summary"} averages over ages and holdouts.
 }
 \description{
-Two criteria. \code{"forward"} holds out the last \code{gap} pre-shock waves, fits on
+Two criteria. \code{"forward"} holds out the last \code{gap} pre-event waves, fits on
 the \code{H} waves that precede them, and records the squared extrapolation error
 at the held-out wave; it targets the design's own risk, extrapolation \code{gap}
 waves ahead, and is computed for every feasible holdout position. \code{"loo"}
@@ -78,8 +78,9 @@ leaves one wave inside the window out at a time and predicts it from the
 others (interpolation), as in the earlier applications.
 }
 \examples{
-data(gss_culture)
-cv <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 3:5, type = "forward",
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+cv <- cdd_cv(d, "natrace", onset = 2015, grid = 3:5, type = "forward",
              ages = c(30, 50), b = 5, levels = 1)
 attr(cv, "summary")
 }

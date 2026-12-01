@@ -13,44 +13,47 @@ package.
 
 library(cohortDD)
 library(ggplot2)
-data(gss_culture)
+library(patchwork)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
 ```
 
 ## Setup at one target age
 
-The running example is the 1992-93 shock and the outcome `homosex`,
-level 1 (“always wrong”). The George Floyd example of the [replication
-article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
-has one pre-shock survey, which leaves no cohort trend to fit; this
-article therefore uses a General Social Survey example with five
-pre-shock surveys. The onset is 1992 and the exposed survey is 1993, one
-year later (`k = 1`). Take the target age 45 with age half-width
-`b = 5`. The age band then contains respondents aged 40 to 50 in every
-survey. In the 1993 survey these respondents were born around 1948. In
-an earlier survey the respondents of the same ages were born earlier by
-the number of years between the two surveys.
+The running example is the case of the [Get
+started](https://wenhaojiangsoc.github.io/cohortDD/articles/cohortDD.md)
+article: the killing of Michael Brown in Ferguson, Missouri, in August
+2014, and the share saying the country spends too little on improving
+the conditions of Blacks (`natrace`, level 1). The data are
+`gss_ferguson`, with the 2014 interviews conducted after August 9
+dropped. The onset is coded 2015 and the exposed survey is 2016. Take
+the target age 45 with age half-width `b = 5`. The age band then
+contains respondents aged 40 to 50 in every survey. In the 2016 survey
+these respondents were born around 1971. In an earlier survey the
+respondents of the same ages were born earlier by the number of years
+between the two surveys.
 
 Measure each survey by its distance in years from the exposed survey,
-which the code below calls `u`. The pre-shock surveys of 1987 to 1991
-sit 6 to 2 years before it, so `u` runs from -6 to -2. At a fixed age,
-this distance is also a distance in birth years: respondents aged 45 in
-1987 were born six years before the target cohort. The pre-shock surveys
-therefore show what successive cohorts answered at this age without the
-shock. What the design needs is the answer the target cohort would have
-given at this age without the shock, the counterfactual at `u = 0`, and
-the effect is the mean of the exposed respondents minus that
-counterfactual. The first quantity is observed. The second must be
+which the code below calls `u`. The five pre-event surveys of 2006 to
+2014 sit 10 to 2 years before it, so `u` runs from -10 to -2. At a fixed
+age, this distance is also a distance in birth years: respondents aged
+45 in 2006 were born ten years before the target cohort. The pre-event
+surveys therefore show what successive cohorts answered at this age
+without the event. What the design needs is the answer the target cohort
+would have given at this age without the event, the counterfactual at
+`u = 0`, and the effect is the mean of the exposed respondents minus
+that counterfactual. The first quantity is observed. The second must be
 extrapolated, because no survey observes the target cohort at this age
-without the shock.
+without the event.
 
 The code below computes the survey means in the age band.
 
 ``` r
 
-band <- subset(gss_culture, !is.na(homosex) & age >= 40 & age <= 50)
-band$y <- as.numeric(band$homosex == 1)
+band <- subset(d, !is.na(natrace) & age >= 40 & age <= 50)
+band$y <- as.numeric(band$natrace == 1)
 
-pre <- subset(band, year %in% 1987:1991)
+pre <- subset(band, year %in% seq(2006, 2014, 2))
 by_survey <- split(pre, pre$year)
 cells <- data.frame(
   year = as.numeric(names(by_survey)),
@@ -59,55 +62,55 @@ cells <- data.frame(
   wsum = sapply(by_survey, function(d) sum(d$weight)),
   row.names = NULL
 )
-cells$u <- cells$year - 1993
+cells$u <- cells$year - 2016
 
-exposed <- subset(band, year == 1993)
+exposed <- subset(band, year == 2016)
 ybar_exposed <- weighted.mean(exposed$y, exposed$weight)
 
 cells[, c("year", "u", "n", "ybar")]
-#>   year  u   n  ybar
-#> 1 1987 -6 310 0.763
-#> 2 1988 -5 172 0.752
-#> 3 1989 -4 191 0.699
-#> 4 1990 -3 167 0.788
-#> 5 1991 -2 181 0.767
+#>   year   u   n  ybar
+#> 1 2006 -10 334 0.417
+#> 2 2008  -8 188 0.386
+#> 3 2010  -6 179 0.323
+#> 4 2012  -4 171 0.300
+#> 5 2014  -2 161 0.305
 ybar_exposed
-#> [1] 0.633
+#> [1] 0.397
 ```
 
 ## Two extrapolants
 
 Both extrapolants estimate the counterfactual as a weighted combination
-of the pre-shock survey means, with weights that sum to one, and the
+of the pre-event survey means, with weights that sum to one, and the
 effect estimate is the exposed mean minus that combination. They differ
 in the weights.
 
 **Kernel mean** (`order = 0`). The counterfactual is a weighted average
-of the pre-shock means. All weights are positive. It assumes that the
+of the pre-event means. All weights are positive. It assumes that the
 cohort trend is flat over the window, so a trend with a slope biases it.
 
 **Local-linear fit** (`order = 1`). The counterfactual is the value at
-`u = 0` of a weighted regression line fitted to the pre-shock means. It
+`u = 0` of a weighted regression line fitted to the pre-event means. It
 follows a linear cohort trend exactly, and only curvature biases it. The
 price is a larger variance, because extrapolating a fitted line
 amplifies the noise in the survey means.
 
 ### Kernel weights
 
-Each pre-shock survey receives a kernel weight that declines with its
-distance from the shock. The kernel is applied to the rank of the survey
-and not to its calendar year, because surveys are unevenly spaced.
+Each pre-event survey receives a kernel weight that declines with its
+distance from the event. The kernel is applied to the rank of the survey
+and not to its calendar year, because surveys may be unevenly spaced.
 [`wave_weights()`](https://wenhaojiangsoc.github.io/cohortDD/reference/wave_weights.md)
 returns these weights.
 
 ``` r
 
-wave_weights(1987:1991, kernel = "triangular")
-#>  1991  1990  1989  1988  1987 
+wave_weights(seq(2006, 2014, 2), kernel = "triangular")
+#>  2014  2012  2010  2008  2006 
 #> 0.999 0.799 0.599 0.399 0.199
 ```
 
-The most recent pre-shock survey has the largest weight and the earliest
+The most recent pre-event survey has the largest weight and the earliest
 of the `H` surveys has the smallest positive weight. Other choices are
 `"rectangular"`, `"epanechnikov"`, and `"gaussian"`.
 
@@ -134,45 +137,28 @@ cells$l_mean   <- cells$omega / S0
 cells$l_linear <- cells$omega * (S2 - S1 * cells$u) / (S0 * S2 - S1^2)
 
 round(cells[, c("year", "u", "l_mean", "l_linear")], 3)
-#>   year  u l_mean l_linear
-#> 1 1987 -6  0.108   -0.423
-#> 2 1988 -5  0.127   -0.248
-#> 3 1989 -4  0.213   -0.005
-#> 4 1990 -3  0.233    0.445
-#> 5 1991 -2  0.319    1.230
+#>   year   u l_mean l_linear
+#> 1 2006 -10  0.118   -0.287
+#> 2 2008  -8  0.139   -0.144
+#> 3 2010  -6  0.203    0.073
+#> 4 2012  -4  0.247    0.434
+#> 5 2014  -2  0.293    0.924
 ```
-
-``` r
-
-w_long <- rbind(
-  data.frame(year = cells$year, weight = cells$l_mean,   extrapolant = "Kernel mean"),
-  data.frame(year = cells$year, weight = cells$l_linear, extrapolant = "Local-linear fit")
-)
-ggplot(w_long, aes(factor(year), weight)) +
-  geom_col(fill = "#1B2A41", width = 0.6) +
-  geom_hline(yintercept = 0) +
-  facet_wrap(~ extrapolant) +
-  labs(x = "Pre-shock survey", y = "Weight") +
-  theme_cdd()
-```
-
-![Bar chart of the weight each pre-shock survey receives under the
-kernel mean and under the local-linear
-fit.](estimator_files/figure-html/weights-plot-1.png)
 
 The kernel mean spreads positive weights over the window. The
-local-linear fit puts a weight above one on the most recent survey and
-negative weights on the earliest ones. The negative weights are what
-allow it to continue a slope: it adds to the most recent mean the change
-that the line implies between the centre of the window and `u = 0`. Two
-properties hold for the local-linear weights: they sum to one, and the
-weighted sum of the distances `u` is zero.
+local-linear fit puts most of its weight on the most recent survey and
+negative weights on the earliest ones (panel A of the figure below). The
+negative weights are what allow it to continue a slope: it adds to the
+most recent mean the change that the line implies between the centre of
+the window and `u = 0`. Two properties hold for the local-linear
+weights: they sum to one, and the weighted sum of the distances `u` is
+zero.
 
 ``` r
 
 c(sum_l = sum(cells$l_linear), sum_l_u = sum(cells$l_linear * cells$u))
-#>     sum_l   sum_l_u 
-#>  1.00e+00 -1.33e-15
+#>    sum_l  sum_l_u 
+#> 1.00e+00 4.44e-16
 ```
 
 ### The estimates by hand and from `cdd()`
@@ -184,19 +170,19 @@ m0_linear <- sum(cells$l_linear * cells$ybar)
 
 c(kernel_mean = ybar_exposed - m0_mean, local_linear = ybar_exposed - m0_linear)
 #>  kernel_mean local_linear 
-#>       -0.122       -0.148
+#>       0.0653       0.1372
 ```
 
 ``` r
 
-fit0 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+fit0 <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
             order = 0, ages = 45, levels = 1)
-fit1 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+fit1 <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
             order = 1, ages = 45, levels = 1)
 
 c(kernel_mean = fit0$ate, local_linear = fit1$ate)
 #>  kernel_mean local_linear 
-#>       -0.122       -0.148
+#>       0.0653       0.1372
 ```
 
 The two calculations agree.
@@ -205,40 +191,52 @@ works with individual respondents and not with survey means, which gives
 the same point estimate when there are no covariates and lets it add
 covariates and compute standard errors from individual residuals.
 
-The figure shows the two extrapolations.
+The figure shows the weights and the two extrapolations they produce.
 
 ``` r
 
+guides_y <- theme(panel.grid.major.y = element_line(colour = "grey93", linewidth = 0.3),
+                  plot.title = element_text(face = "bold", size = 10))
+w_long <- rbind(
+  data.frame(year = cells$year, weight = cells$l_mean,   extrapolant = "Kernel mean"),
+  data.frame(year = cells$year, weight = cells$l_linear, extrapolant = "Local-linear fit")
+)
+a <- ggplot(w_long, aes(factor(year), weight, fill = extrapolant)) +
+  geom_col(width = 0.7, position = position_dodge(width = 0.75)) +
+  geom_hline(yintercept = 0, colour = "grey45", linewidth = 0.35) +
+  scale_fill_manual(values = c("Kernel mean" = "#9DB9D9", "Local-linear fit" = "#00539B")) +
+  labs(x = "Pre-event survey", y = "Weight", fill = NULL, title = "A. Weights") +
+  theme_cdd() + guides_y
+
 line <- coef(lm(ybar ~ u, data = cells, weights = omega))
-ggplot(cells, aes(u, 100 * ybar)) +
-  geom_segment(aes(x = -6, xend = 0, y = 100 * m0_mean, yend = 100 * m0_mean),
-               linetype = "dashed", colour = "grey40") +
-  geom_segment(aes(x = -6, xend = 0, y = 100 * (line[1] - 6 * line[2]), yend = 100 * line[1]),
-               colour = "#1F5F9E") +
+b <- ggplot(cells, aes(u, 100 * ybar)) +
+  geom_segment(aes(x = -10, xend = 0, y = 100 * m0_mean, yend = 100 * m0_mean),
+               linetype = "dashed", colour = "#7FA3CC") +
+  geom_segment(aes(x = -10, xend = 0, y = 100 * (line[1] - 10 * line[2]), yend = 100 * line[1]),
+               colour = "#00539B") +
   geom_point(size = 2) +
-  annotate("point", x = 0, y = 100 * m0_mean, colour = "grey40", size = 2.4) +
-  annotate("point", x = 0, y = 100 * m0_linear, colour = "#1F5F9E", size = 2.4) +
+  annotate("point", x = 0, y = 100 * m0_mean, colour = "#7FA3CC", size = 2.4) +
+  annotate("point", x = 0, y = 100 * m0_linear, colour = "#00539B", size = 2.4) +
   annotate("point", x = 0, y = 100 * ybar_exposed, shape = 21, fill = "white", size = 2.4) +
-  annotate("text", x = 0.15, y = 100 * c(m0_mean, m0_linear, ybar_exposed), hjust = 0, size = 3,
+  annotate("text", x = 0.3, y = 100 * c(m0_mean, m0_linear, ybar_exposed), hjust = 0, size = 3,
            label = c("kernel mean", "local-linear fit", "observed")) +
-  scale_x_continuous(breaks = -6:0, limits = c(-6, 1.3)) +
-  labs(x = "u (survey year minus 1993)", y = "Share \"always wrong\" (percent)") +
-  theme_cdd()
-#> Warning in geom_segment(aes(x = -6, xend = 0, y = 100 * m0_mean, yend = 100 * : All aesthetics have length 1, but the data has 5 rows.
-#> ℹ Please consider using `annotate()` or provide this layer with data containing a single row.
-#> Warning in geom_segment(aes(x = -6, xend = 0, y = 100 * (line[1] - 6 * line[2]), : All aesthetics have length 1, but the data has 5 rows.
-#> ℹ Please consider using `annotate()` or provide this layer with data containing a single row.
+  scale_x_continuous(breaks = seq(-10, 0, 2), limits = c(-10, 3.2)) +
+  labs(x = "u (survey year minus 2016)", y = "Share \"too little\" (percent)",
+       title = "B. Extrapolation at ages 40 to 50") +
+  theme_cdd() + guides_y
+a | b
 ```
 
-![Pre-shock survey means at ages 40 to 50, the kernel mean and the
-local-linear fit extrapolated to the exposed survey, and the observed
+![Two panels. A: weight of each pre-event survey under the kernel mean
+and the local-linear fit. B: pre-event survey means at ages 40 to 50,
+both extrapolations carried to the exposed survey, and the observed
 exposed mean.](estimator_files/figure-html/extrapolants-1.png)
 
-Black points are the pre-shock survey means. The dashed line is the
-kernel mean and the solid line is the local-linear fit, each carried to
-`u = 0`. The open point is the observed mean of the exposed respondents.
-The effect estimate is the vertical distance from the open point to the
-extrapolated point.
+In panel B the black points are the pre-event survey means. The dashed
+line is the kernel mean and the solid line is the local-linear fit, each
+carried to `u = 0`. The open point is the observed mean of the exposed
+respondents. The effect estimate is the vertical distance from the open
+point to the extrapolated point.
 
 ## Bias
 
@@ -249,7 +247,7 @@ cohort trend has a particular shape, and the two miss different things.
 cohort trend: the slope times the weighted mean distance of the window
 from the target.
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
-returns that distance as `ubar`. It is negative because all pre-shock
+returns that distance as `ubar`. It is negative because all pre-event
 surveys lie before the exposed survey. If the outcome was rising across
 cohorts, the kernel mean understates the counterfactual and overstates
 the effect, and the reverse holds for a falling trend.
@@ -267,10 +265,10 @@ returns it as `bb`.
 
 c(B_by_hand = 0.5 * sum(abs(cells$l_linear) * cells$u^2), bb = fit1$bb)
 #> B_by_hand        bb 
-#>      15.2      15.2
+#>      25.6      25.6
 c(ubar_by_hand = sum(cells$l_mean * cells$u), ubar = fit0$ubar)
 #> ubar_by_hand         ubar 
-#>        -3.47        -3.47
+#>        -5.09        -5.09
 ```
 
 The bias factor grows quickly with the distance between the window and
@@ -285,7 +283,7 @@ window](https://wenhaojiangsoc.github.io/cohortDD/articles/bandwidth.md)).
 The estimate is a difference between two independent pieces, the mean of
 the exposed respondents and the extrapolated counterfactual, so their
 variances add. The first is the usual variance of a weighted mean. The
-second sums the squared residuals of the pre-shock respondents, each
+second sums the squared residuals of the pre-event respondents, each
 multiplied by the square of the weight that respondent receives in the
 extrapolation. It is larger for the local-linear fit, because its
 weights are larger in absolute value. The column `sum_l2` reports the
@@ -295,9 +293,9 @@ sum of those squared weights.
 
 rbind(kernel_mean  = unlist(as.data.frame(fit0)[, c("ate", "se", "lower", "higher", "sum_l2")]),
       local_linear = unlist(as.data.frame(fit1)[, c("ate", "se", "lower", "higher", "sum_l2")]))
-#>                 ate     se  lower  higher  sum_l2
-#> kernel_mean  -0.122 0.0389 -0.198 -0.0454 0.00154
-#> local_linear -0.148 0.0574 -0.261 -0.0356 0.01292
+#>                 ate    se   lower higher  sum_l2
+#> kernel_mean  0.0653 0.046 -0.0248  0.155 0.00175
+#> local_linear 0.1372 0.060  0.0197  0.255 0.00903
 ```
 
 `lower` and `higher` are the usual confidence interval, `ate` plus or
@@ -329,8 +327,8 @@ it.
   [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
   then uses a rule-of-thumb value, reported as `curv`: twice the
   absolute quadratic coefficient of a quadratic in survey year fitted to
-  all pre-shock surveys in the age band. This calibrates `M` to the
-  curvature seen before the shock.
+  all pre-event surveys in the age band. This calibrates `M` to the
+  curvature seen before the event.
 - Pass a number, for example `M = 0.002`, to state the bound directly.
   The units are outcome units per year squared.
 
@@ -338,14 +336,14 @@ it.
 
 as.data.frame(fit1)[, c("age", "ate", "se", "lower", "higher", "bb", "curv",
                         "honest_lower", "honest_higher")]
-#>   age    ate     se  lower  higher   bb     curv honest_lower honest_higher
-#> 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.000458       -0.268       -0.0287
+#>   age   ate   se  lower higher   bb     curv honest_lower honest_higher
+#> 1  45 0.137 0.06 0.0197  0.255 25.6 0.000284       0.0124         0.262
 
-fit1_M <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+fit1_M <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
               order = 1, ages = 45, levels = 1, M = 0.001)
 as.data.frame(fit1_M)[, c("age", "ate", "honest_lower", "honest_higher")]
-#>   age    ate honest_lower honest_higher
-#> 1  45 -0.148       -0.276       -0.0204
+#>   age   ate honest_lower honest_higher
+#> 1  45 0.137     -0.00594          0.28
 ```
 
 Two cautions apply. First, the rule-of-thumb curvature is itself an
@@ -368,13 +366,13 @@ adds it as the column `M0`.
 
 ``` r
 
-fit3 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+fit3 <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
             order = 1, ages = c(25, 45, 65), levels = 1)
 as.data.frame(cdd_breakdown(fit3))[, c("age", "ate", "se", "bb", "curv", "M0")]
-#>   age     ate     se   bb     curv      M0
-#> 1  25 -0.1692 0.0595 15.2 0.001129 0.00345
-#> 2  45 -0.1481 0.0574 15.2 0.000458 0.00234
-#> 3  65 -0.0353 0.0693 16.1 0.000468 0.00000
+#>   age   ate     se   bb     curv       M0
+#> 1  25 0.193 0.0605 24.7 2.81e-04 0.003008
+#> 2  45 0.137 0.0600 25.6 2.84e-04 0.000768
+#> 3  65 0.102 0.0640 22.9 3.45e-05 0.000000
 ```
 
 Compare `M0` with `curv`. When `M0` exceeds the rule-of-thumb curvature,
@@ -384,7 +382,7 @@ zero, the ordinary confidence interval already includes zero.
 ## Covariates and composition
 
 Two arguments adjust for differences between the exposed respondents and
-the pre-shock respondents other than the shock.
+the pre-event respondents other than the event.
 
 `controls` adds covariates to the fit. The counterfactual is predicted
 for each exposed respondent at that respondent’s covariate values, so
@@ -394,23 +392,24 @@ covariate means of the exposed sample.
 
 `reweight` addresses changes in the composition of a cohort across
 surveys, which arise from differential mortality, migration, and
-nonresponse. For each cohort it reweights the respondents observed in
-the window so that their distribution of the listed covariates matches
-the distribution of the same cohort pooled over the surveys before the
-window. Only covariates that do not change over the life course, such as
-sex and race, belong here.
+nonresponse. For each cohort it reweights the respondents observed from
+the start of the window through the exposed survey so that their
+distribution of the listed covariates matches the distribution of the
+same cohort pooled over the surveys before the window. Only covariates
+that do not change over the life course, such as sex and race, belong
+here.
 
 ``` r
 
-fit_cov <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+fit_cov <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
                order = 1, ages = c(25, 45, 65), levels = 1,
                controls = c("factor(race)", "factor(sex)", "educ"),
                reweight = c("factor(race)", "factor(sex)"))
 as.data.frame(fit_cov)[, c("age", "ate", "se", "bb")]
-#>   age     ate     se   bb
-#> 1  25 -0.1285 0.0594 15.8
-#> 2  45 -0.1464 0.0541 15.5
-#> 3  65 -0.0339 0.0662 16.9
+#>   age   ate     se   bb
+#> 1  25 0.220 0.0575 25.5
+#> 2  45 0.130 0.0582 25.5
+#> 3  65 0.109 0.0628 24.1
 ```
 
 ## Summary of the output columns
@@ -424,7 +423,7 @@ as.data.frame(fit_cov)[, c("age", "ate", "se", "bb")]
 | `curv` | Rule-of-thumb curvature, used as `M` when `M = NULL` |
 | `honest_lower`, `honest_higher` | Bias-aware interval: the confidence interval widened by `M` times `bb` on each side |
 | `ubar` | Weighted mean distance of the window from the target, zero for the local-linear fit |
-| `sum_l2` | Sum of squared extrapolation weights over pre-shock respondents |
+| `sum_l2` | Sum of squared extrapolation weights over pre-event respondents |
 | `slope` | Fitted slope of the local-linear fit, per year |
 | `sigma2` | Weighted residual variance of the fit |
-| `n1`, `n0` | Numbers of exposed and pre-shock respondents in the age band |
+| `n1`, `n0` | Numbers of exposed and pre-event respondents in the age band |

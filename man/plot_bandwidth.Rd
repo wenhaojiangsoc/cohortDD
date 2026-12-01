@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{plot_bandwidth}
 \alias{plot_bandwidth}
-\title{Plot estimated mean squared error against the number of pre-shock surveys}
+\title{Plot estimated mean squared error against the number of pre-event surveys}
 \usage{
 plot_bandwidth(bw, level = NULL, scale = 1, col = "#00539B")
 }
@@ -19,5 +19,5 @@ plot_bandwidth(bw, level = NULL, scale = 1, col = "#00539B")
 A ggplot object with one line per extrapolant, the selected \code{H} marked.
 }
 \description{
-Plot estimated mean squared error against the number of pre-shock surveys
+Plot estimated mean squared error against the number of pre-event surveys
 }

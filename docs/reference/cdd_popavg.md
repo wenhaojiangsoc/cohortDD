@@ -31,7 +31,7 @@ cdd_popavg(
 
 - onset:
 
-  Onset year of the shock. Pre-shock waves are those strictly before it.
+  Onset year of the event. Pre-event waves are those strictly before it.
 
 - wave:
 

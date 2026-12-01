@@ -9,7 +9,9 @@ plot_dynamics(
   level = NULL,
   focal = "20-30",
   scale = 1,
-  ylab = "Effect"
+  ylab = "Effect",
+  honest = TRUE,
+  col = "#00539B"
 )
 }
 \arguments{
@@ -17,15 +19,23 @@ plot_dynamics(
 
 \item{level}{Outcome level.}
 
-\item{focal}{Group label drawn in black with error bars; others in grey.}
+\item{focal}{Group label drawn in the main colour with interval bars; others in a lighter shade.}
 
 \item{scale}{Multiply effects by this.}
 
 \item{ylab}{Y-axis label.}
+
+\item{honest}{Logical; draw the thin bias-aware bar for the focal group when
+the columns \code{honest_lower} and \code{honest_higher} are present.}
+
+\item{col}{Main colour.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Plot the dynamic profile: effect by elapsed time, one line per cohort group
+One line per cohort group against years since onset. The group named in
+\code{focal} is drawn in the main colour with two vertical bars at each survey,
+a thick one for the sampling interval and a thin one for the bias-aware
+interval; the other groups are drawn in a lighter shade without bars.
 }

@@ -4,9 +4,9 @@ Non-Hispanic White respondents aged 18-84 of the Cooperative Election
 Study (CES, formerly CCES) common content of 2016, 2018, 2020 and 2022,
 with non-missing sex, education, party identification and common weight,
 and an answer to at least one of the two police items. The extract
-supports the running example of the package website: the effect of the
-killing of George Floyd (May 25, 2020) on attitudes toward the police,
-studied with a difference-in-differences by Keskintürk (2026).
+supports the replication article of the package website: the effect of
+the killing of George Floyd (May 25, 2020) on attitudes toward the
+police, studied with a difference-in-differences by Keskintürk (2026).
 
 ## Usage
 

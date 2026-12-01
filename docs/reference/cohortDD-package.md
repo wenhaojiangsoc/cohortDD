@@ -1,13 +1,13 @@
 # cohortDD: Cohort Discontinuity Design
 
-Estimate the causal effect of a dated period shock on each birth cohort
+Estimate the causal effect of a dated period event on each birth cohort
 from repeated cross-sectional surveys. The main function is
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md);
 the other functions wrap it for groups
 ([`cdd_groups()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_groups.md),
 [`cdd_popavg()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_popavg.md),
 [`cdd_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_design.md)),
-placebo shocks and adjustment
+placebo dates and adjustment
 ([`cdd_placebo()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo.md),
 [`cdd_adjust()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_adjust.md)),
 bandwidth selection

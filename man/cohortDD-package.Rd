@@ -6,10 +6,10 @@
 \alias{cohortDD-package}
 \title{cohortDD: Cohort Discontinuity Design}
 \description{
-Estimate the causal effect of a dated period shock on each birth cohort from
+Estimate the causal effect of a dated period event on each birth cohort from
 repeated cross-sectional surveys. The main function is \code{\link[=cdd]{cdd()}}; the other
 functions wrap it for groups (\code{\link[=cdd_groups]{cdd_groups()}}, \code{\link[=cdd_popavg]{cdd_popavg()}}, \code{\link[=cdd_design]{cdd_design()}}),
-placebo shocks and adjustment (\code{\link[=cdd_placebo]{cdd_placebo()}}, \code{\link[=cdd_adjust]{cdd_adjust()}}), bandwidth
+placebo dates and adjustment (\code{\link[=cdd_placebo]{cdd_placebo()}}, \code{\link[=cdd_adjust]{cdd_adjust()}}), bandwidth
 selection (\code{\link[=cdd_bandwidth]{cdd_bandwidth()}}, \code{\link[=cdd_cv]{cdd_cv()}}, \code{\link[=cdd_risk_ideal]{cdd_risk_ideal()}}), and plots
 (\code{\link[=plot_profile]{plot_profile()}}, \code{\link[=plot_dynamics]{plot_dynamics()}}, \code{\link[=plot_design]{plot_design()}}, \code{\link[=plot_bandwidth]{plot_bandwidth()}}).
 }

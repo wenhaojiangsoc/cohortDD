@@ -1,8 +1,8 @@
 #' Plot an age profile of effects
 #'
-#' Black line: point estimates by age; grey ribbon: sampling interval; light
-#' ribbon: bias-aware (honest) interval. Optionally overlays age-group
-#' estimates as open circles with bars.
+#' Line: point estimates by age; darker band: sampling interval; lighter
+#' band: bias-aware (honest) interval. Optionally overlays age-group
+#' estimates as open circles with plain bars.
 #'
 #' @param x A `cdd` object or a data frame with `age, ate, lower, higher,
 #'   honest_lower, honest_higher`, and optionally `wave` for faceting.
@@ -30,7 +30,7 @@ plot_profile <- function(x, level = NULL, groups = NULL, scale = 1, honest = TRU
     ggplot2::geom_line(ggplot2::aes(y = scale * .data$ate), colour = col_line, linewidth = 0.7)
   if (!is.null(groups)) {
     g <- as.data.frame(groups); g <- g[g$level == level, ]
-    p <- p + ggplot2::geom_errorbar(data = g, ggplot2::aes(x = .data$age, ymin = scale * .data$lower, ymax = scale * .data$higher), width = 0, colour = col_line) +
+    p <- p + ggplot2::geom_linerange(data = g, ggplot2::aes(x = .data$age, ymin = scale * .data$lower, ymax = scale * .data$higher), colour = col_line) +
       ggplot2::geom_point(data = g, ggplot2::aes(x = .data$age, y = scale * .data$ate), shape = 21, fill = "white", colour = col_line, size = 2.2)
   }
   if (!is.null(facet)) p <- p + ggplot2::facet_wrap(stats::as.formula(paste("~", facet)))
@@ -39,45 +39,60 @@ plot_profile <- function(x, level = NULL, groups = NULL, scale = 1, honest = TRU
 
 #' Plot the dynamic profile: effect by elapsed time, one line per cohort group
 #'
+#' One line per cohort group against years since onset. The group named in
+#' `focal` is drawn in the main colour with two vertical bars at each survey,
+#' a thick one for the sampling interval and a thin one for the bias-aware
+#' interval; the other groups are drawn in a lighter shade without bars.
+#'
 #' @param groups Output of [cdd_groups()] with `align = "onset"` (has `k`, `group`).
 #' @param level Outcome level.
-#' @param focal Group label drawn in black with error bars; others in grey.
+#' @param focal Group label drawn in the main colour with interval bars; others in a lighter shade.
 #' @param scale Multiply effects by this.
 #' @param ylab Y-axis label.
+#' @param honest Logical; draw the thin bias-aware bar for the focal group when
+#'   the columns `honest_lower` and `honest_higher` are present.
+#' @param col Main colour.
 #' @return A ggplot object.
 #' @export
-plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab = "Effect") {
+plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab = "Effect", honest = TRUE, col = "#00539B") {
   g <- as.data.frame(groups)
   if (is.null(level)) level <- g$level[1]
   g <- g[g$level == level & !is.na(g$ate), ]
   g$focal <- g$group == focal
-  ggplot2::ggplot(g, ggplot2::aes(x = .data$k, y = scale * .data$ate, group = .data$group)) +
-    ggplot2::geom_hline(yintercept = 0, linetype = "dotted") +
-    ggplot2::geom_line(data = g[!g$focal, ], colour = "grey60") +
-    ggplot2::geom_point(data = g[!g$focal, ], colour = "grey60", size = 1.4) +
-    ggplot2::geom_errorbar(data = g[g$focal, ], ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), width = 0.3, colour = "black") +
-    ggplot2::geom_line(data = g[g$focal, ], colour = "black") +
-    ggplot2::geom_point(data = g[g$focal, ], colour = "black", size = 2) +
+  light <- grDevices::adjustcolor(col, alpha.f = 0.45)
+  last <- do.call(rbind, lapply(split(g, g$group), function(x) x[which.max(x$k), ]))
+  p <- ggplot2::ggplot(g, ggplot2::aes(x = .data$k, y = scale * .data$ate, group = .data$group)) +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey55", linewidth = 0.35) +
+    ggplot2::geom_line(data = g[!g$focal, ], colour = light, linewidth = 0.5) +
+    ggplot2::geom_point(data = g[!g$focal, ], colour = light, fill = "white", shape = 21, size = 1.8, stroke = 0.7)
+  if (honest && all(c("honest_lower", "honest_higher") %in% names(g)))
+    p <- p + ggplot2::geom_linerange(data = g[g$focal, ], ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher), colour = col, linewidth = 0.35)
+  p + ggplot2::geom_linerange(data = g[g$focal, ], ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), colour = col, linewidth = 1.1) +
+    ggplot2::geom_line(data = g[g$focal, ], colour = col, linewidth = 0.7) +
+    ggplot2::geom_point(data = g[g$focal, ], colour = col, size = 2.2) +
+    ggplot2::geom_text(data = last, ggplot2::aes(label = .data$group, colour = .data$focal), hjust = 0, nudge_x = 0.08 * diff(range(g$k)) + 0.02, size = 2.9, show.legend = FALSE) +
+    ggplot2::scale_colour_manual(values = c(`FALSE` = light, `TRUE` = col), guide = "none") +
+    ggplot2::scale_x_continuous(breaks = sort(unique(g$k)), expand = ggplot2::expansion(mult = c(0.08, 0.2))) +
     ggplot2::labs(x = "Years since onset", y = ylab) + theme_cdd()
 }
 
 #' Plot the design at the aggregate level
 #'
 #' Survey means of the outcome for a given age range, each with its sampling
-#' interval; the kernel-weighted fit through the `H` pre-shock surveys and its
+#' interval; the kernel-weighted fit through the `H` pre-event surveys and its
 #' extension to the exposed survey; the extrapolated counterfactual (a filled
 #' point); and the gap between it and the observed mean (an arrow labeled with
-#' its value). Observed means are filled before the shock and open after.
+#' its value). Observed means are filled before the event and open after.
 #'
 #' With `bands = TRUE` the fit carries two bands. The darker one is its
 #' sampling band. The lighter one adds the worst-case bias of the fit at each
 #' point, so it widens along the extension. For the local-linear fit
 #' (`order = 1`) the bias is the curvature bound `M` times the bias factor of
 #' the fit at that point. For the kernel mean (`order = 0`) it is the slope
-#' bias, the absolute slope of the pre-shock series times the distance from
+#' bias, the absolute slope of the pre-event series times the distance from
 #' the weighted centre of the window, plus the curvature term. When `M` is
 #' `NULL` both the curvature and the slope are calibrated as in [cdd()], from
-#' a quadratic in survey year fitted to all pre-shock surveys. The figure
+#' a quadratic in survey year fitted to all pre-event surveys. The figure
 #' uses no covariates and no composition weights, so its gap is the raw one.
 #'
 #' @inheritParams cdd
@@ -86,7 +101,7 @@ plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab
 #' @param level Level of a categorical outcome to plot as a share (`NULL` for continuous).
 #' @param scale Multiply by this.
 #' @param col_fit Colour of the fit, its bands, and the counterfactual point.
-#' @param col_window Fill of the pre-shock window.
+#' @param col_window Fill of the pre-event window.
 #' @param col_cf Colour of the gap arrow and its label.
 #' @param col_point Colour of the survey means (filled before the onset, open after).
 #' @param digits Digits for the gap label.
@@ -98,9 +113,9 @@ plot_dynamics <- function(groups, level = NULL, focal = "20-30", scale = 1, ylab
 #'   the observed mean, the gap, the calibrated `M`, and the bias at the
 #'   exposed survey.
 #' @examples
-#' data(gss_culture)
-#' plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
-#'             H = 5, from = 1985, level = 1, scale = 100)
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' plot_design(d, "natrace", onset = 2015, wave = 2016, H = 5, from = 2000, level = 1, scale = 100)
 #' @export
 plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, from = NULL, level = NULL, scale = 1,
                         kernel = "triangular", year = "year", age = "age", weight = "weight",
@@ -110,7 +125,7 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
   d <- d[d$.age >= lo & d$.age <= hi, ]
   d$.y <- if (is.null(level)) d[[outcome]] else as.numeric(d[[outcome]] == level)
   z <- stats::qnorm(1 - (1 - conf) / 2)
-  ## curvature and slope calibrated from a quadratic over all pre-shock surveys, as in cdd()
+  ## curvature and slope calibrated from a quadratic over all pre-event surveys, as in cdd()
   g <- d[d$.yr < onset, ]; g$.u <- g$.yr - wave
   qm <- if (length(unique(g$.yr)) >= 3) try(stats::lm(.y ~ .u + I(.u^2), data = g, weights = g$.w), silent = TRUE) else NULL
   ok <- !is.null(qm) && !inherits(qm, "try-error")
@@ -125,7 +140,7 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
   W <- rev(sort(yrs[yrs < onset]))[seq_len(H)]; W <- W[!is.na(W)]
   kw <- wave_weights(W, kernel)
   pre <- means[means$year %in% W, ]; pre$om <- kw[as.character(pre$year)] * pre$sw
-  ## the fit at x is a weighted sum of the pre-shock survey means with weights l_j(x)
+  ## the fit at x is a weighted sum of the pre-event survey means with weights l_j(x)
   ell <- function(x) { u <- pre$year - x; S0 <- sum(pre$om)
     if (order == 0 || nrow(pre) < 2) return(pre$om / S0)
     S1 <- sum(pre$om * u); S2 <- sum(pre$om * u^2); pre$om * (S2 - S1 * u) / (S0 * S2 - S1^2) }
@@ -154,6 +169,7 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
     ggplot2::annotate("point", x = wave, y = scale * cf, colour = col_fit, size = 2.2) +
     ggplot2::scale_shape_manual(values = c(pre = 16, post = 21), guide = "none") +
     ggplot2::annotate("text", x = wave + 0.7, y = scale * (cf + obs) / 2, label = formatC(scale * (obs - cf), format = "f", digits = digits, flag = "+"), hjust = 0, size = 3, colour = col_cf) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.04, 0.22))) +
     ggplot2::labs(x = "Survey year", y = outcome) + theme_cdd()
   attr(p, "values") <- list(counterfactual = cf, observed = obs, gap = obs - cf, M = Mi, slope = slope, bias = line$bias[line$year == wave], se_fit = line$se[line$year == wave])
   p
@@ -198,8 +214,9 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
 #' @param dodge Horizontal offset between series.
 #' @return A ggplot object.
 #' @examples
-#' data(gss_culture)
-#' g <- cdd_groups(gss_culture, "homosex", onset = 1992, waves = 1993, H = 5, levels = 1)
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' g <- cdd_groups(d, "natrace", onset = 2015, waves = 2016, H = 5, levels = 1)
 #' plot_estimates(g, by = "group", scale = 100, ylab = "Effect (points)")
 #' @export
 plot_estimates <- function(x, by = "group", series = NULL, open = NULL, level = NULL, scale = 1, honest = TRUE, ref = NULL, vline = NULL,
@@ -244,7 +261,7 @@ plot_estimates <- function(x, by = "group", series = NULL, open = NULL, level = 
   p
 }
 
-#' Plot estimated mean squared error against the number of pre-shock surveys
+#' Plot estimated mean squared error against the number of pre-event surveys
 #'
 #' @param bw Output of [cdd_bandwidth()].
 #' @param level Outcome level.
@@ -259,7 +276,7 @@ plot_bandwidth <- function(bw, level = NULL, scale = 1, col = "#00539B") {
   ggplot2::ggplot(s, ggplot2::aes(.data$H, scale * sqrt(.data$risk), linetype = .data$order)) +
     ggplot2::geom_line(colour = col) + ggplot2::geom_point(colour = col, size = 1.6) +
     ggplot2::geom_point(data = sel, shape = 21, fill = "white", colour = col, size = 3, stroke = 0.7) +
-    ggplot2::labs(x = "Number of pre-shock surveys H", y = "Root estimated mean squared error", linetype = NULL) +
+    ggplot2::labs(x = "Number of pre-event surveys H", y = "Root estimated mean squared error", linetype = NULL) +
     theme_cdd() + ggplot2::theme(legend.position = "bottom")
 }
 

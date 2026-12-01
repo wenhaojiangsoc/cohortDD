@@ -3,7 +3,7 @@
 #' Each group is estimated once with [cdd()] at the group's midpoint age with
 #' the group's half-width as the age band, so the estimate is the group-
 #' averaged effect. With `align = "onset"` groups are defined by age at the
-#' onset of the shock and the target age advances with the wave, so that the
+#' onset of the event and the target age advances with the wave, so that the
 #' same cohorts are followed across waves (the dynamic profile); with
 #' `align = "interview"` groups are defined by age at interview (the age profile).
 #'
@@ -16,8 +16,9 @@
 #' @return A data frame with one row per group, wave, and level, with the
 #'   columns of a `cdd` object plus `group`, `wave`, `onset`, `align`.
 #' @examples
-#' data(gss_culture)
-#' g <- cdd_groups(gss_culture, "homosex", onset = 1992, waves = c(1993, 1994), H = 5, levels = 1)
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' g <- cdd_groups(d, "natrace", onset = 2015, waves = c(2016, 2018), H = 5, levels = 1)
 #' g[, c("group", "wave", "age", "ate", "se")]
 #' @export
 cdd_groups <- function(data, outcome, onset, wave = NULL, waves = wave,

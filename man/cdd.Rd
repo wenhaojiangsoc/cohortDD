@@ -35,11 +35,11 @@ cdd(
 \item{outcome}{Name of the outcome column. Categorical outcomes are expanded
 into one linear probability equation per level unless \code{continuous = TRUE}.}
 
-\item{onset}{Onset year of the shock. Pre-shock waves are those strictly before it.}
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
 
 \item{wave}{The treated survey wave (year) whose respondents are the treated sample.}
 
-\item{H}{Number of pre-shock waves (the bandwidth in waves).}
+\item{H}{Number of pre-event waves (the bandwidth in waves).}
 
 \item{b}{Age half-width; respondents aged \code{a - b} to \code{a + b} are pooled.}
 
@@ -89,17 +89,17 @@ level, columns \verb{age, cohort, level, ate, se, lower, higher, bb, bb_star, cu
 stored in \code{attr(x, "settings")}.
 }
 \description{
-Estimates the effect of a period shock with onset \code{onset} on the cohorts
+Estimates the effect of a period event with onset \code{onset} on the cohorts
 observed in survey wave \code{wave}, one target age at a time, by extrapolating
-the cohort trend at that age from the \code{H} pre-shock waves. Respondents aged
+the cohort trend at that age from the \code{H} pre-event waves. Respondents aged
 within \code{b} years of the target age are pooled; the survey wave is the running
 variable within the band. With \code{order = 1} the extrapolant is the kernel-
 weighted local-linear fit (the default); with \code{order = 0} it is the
-kernel-weighted mean of the pre-shock outcomes. Both are linear smoothers,
+kernel-weighted mean of the pre-event outcomes. Both are linear smoothers,
 and the function returns the quantities the theory needs: the effect, its
 plug-in standard error (treated-mean variance plus the variance of the
 extrapolated counterfactual), the bias factor \code{bb} (half the sum, over
-pre-shock surveys, of the absolute smoother weight times the squared
+pre-event surveys, of the absolute smoother weight times the squared
 distance of the survey from the target; a bound valid for any weights and
 the one used for the bias-aware interval), the exact worst-case factor of
 the local-linear fit \code{bb_star} (the same sum taken with signed weights,
@@ -109,8 +109,9 @@ cohort distance of the smoother weights (zero for order 1), and the
 sum of squared smoother weights.
 }
 \examples{
-data(gss_culture)
-fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+fit <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
            ages = c(25, 45, 65), controls = c("factor(race)", "factor(sex)", "educ"),
            reweight = c("factor(race)", "factor(sex)"))
 fit[fit$level == "1", c("age", "ate", "se", "bb")]

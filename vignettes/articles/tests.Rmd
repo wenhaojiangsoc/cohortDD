@@ -3,59 +3,56 @@ title: "Tests and falsification"
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE)
 options(width = 100, digits = 3)
+pts <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
 ```
 
-The design rests on one assumption that cannot be verified directly: without the shock, the cohort trend at a fixed age would have continued smoothly into the exposed survey.
+The design rests on one assumption that cannot be verified directly: without the event, the cohort trend at a fixed age would have continued smoothly into the exposed survey.
 This article collects the checks that probe this assumption.
 For each check it states what is being tested, how to run it, and how to read the result.
 
 | Check | What it asks | Function |
 |---|---|---|
-| Placebo shocks | Does the design find effects at dates when nothing happened? | `cdd_placebo()`, `cdd_placebo_summary()` |
-| Rank-based p-value | Is the estimate at the real date extreme among the placebo estimates? | computed from `cdd_popavg()` |
+| Placebo dates | Does the design find effects at dates when nothing happened? | `cdd_placebo()`, `cdd_placebo_summary()` |
 | Placebo adjustment | Does the conclusion survive removing each cohort's usual deviation? | `cdd_adjust()` |
 | Permutation test | Is the effect distinguishable from zero without a normal approximation? | `cdd(permutation = TRUE)` |
-| Negative-control outcomes | Do outcomes that the shock should not affect stay put? | `cdd()` on other outcomes |
-| Predetermined covariates | Did the composition of the sample change at the shock? | `cdd()` with a covariate as the outcome |
+| Negative-control outcomes | Do outcomes that the event should not affect stay put? | `cdd_popavg()` on other outcomes |
 | Breakdown curvature | How much curvature in the cohort trend would overturn the conclusion? | `cdd_breakdown()` |
 
 ```{r load}
 library(cohortDD)
 library(ggplot2)
-data(gss_culture)
+library(patchwork)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
 
-ctl <- c("factor(race)", "factor(sex)", "educ")
+ctrl <- c("factor(race)", "factor(sex)", "educ")
+comp <- c("factor(race)", "factor(sex)")
+titled <- function(p, title) p + labs(title = title) + theme(plot.title = element_text(face = "bold", size = 10))
 ```
 
-The running example is the 1992-93 shock with outcome `homosex`, level 1 ("always wrong"), onset 1992, and exposed survey 1993.
-Most of these checks need several pre-shock surveys, which the George Floyd example of the [replication article](floyd.html) does not have, so this article uses a General Social Survey example. The replication article shows the one check that example allows, a null-date estimate on a related item.
+The running example is the case of the [Get started](../articles/cohortDD.html) article: Ferguson in the General Social Survey, the share saying too little is spent on improving the conditions of Blacks (`natrace`, level 1), onset 2015, and exposed survey 2016, with the local-linear fit through five pre-event surveys.
 
-## Placebo shocks
+## Placebo dates
 
 **What it tests.**
-A placebo shock is a date at which no relevant event occurred.
-Running the design at such a date should give an estimate near zero, because the cohort trend should simply continue.
+A placebo date is a survey before the event, treated as if it had been the first survey after one.
+Running the design there should give an estimate near zero, because the cohort trend should simply continue.
 Placebo estimates that are far from zero indicate that the extrapolation fails in ordinary times, through curvature in the cohort trend or through year-to-year disturbances that move one survey relative to its neighbours.
 
 **How to run it.**
 `cdd_placebo()` applies `cdd()` at each placebo date.
-Each date is a pair `c(onset, wave)`.
-The pair `c(1990, 1990)` treats the 1990 survey as if it were the first exposed survey and uses the surveys before 1990 as pre-shock surveys.
+Each date is a pair `c(onset, wave)`: the pair `c(2011, 2012)` treats the 2012 survey as the first exposed one and uses the five surveys before it as the window.
 All other arguments are passed to `cdd()` and should equal those of the main estimate, so that the placebo estimates describe the same estimator.
 
-The placebo dates before 1992 have fewer pre-shock surveys behind them than the real shock has.
-With six surveys before 1992, the dates 1989, 1990, and 1991 each have at least three earlier surveys.
-The placebo analysis therefore uses `H = 3`, and the main estimate is recomputed with `H = 3` for the comparison.
-
 ```{r placebo}
-main <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 3, b = 5,
-            order = 1, ages = 20:70, levels = 1, controls = ctl)
+main <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5, order = 1,
+            ages = 20:70, levels = 1, controls = ctrl, reweight = comp)
 
-dates <- list(c(1989, 1989), c(1990, 1990), c(1991, 1991))
-pl <- cdd_placebo(gss_culture, "homosex", dates = dates, H = 3, b = 5,
-                  order = 1, ages = 20:70, levels = 1, controls = ctl)
+dates <- list(c(2005, 2006), c(2007, 2008), c(2009, 2010), c(2011, 2012), c(2013, 2014))
+pl <- cdd_placebo(d, "natrace", dates = dates, H = 5, b = 5, order = 1,
+                  ages = 20:70, levels = 1, controls = ctrl, reweight = comp)
 
 head(pl[, c("onset", "wave", "age", "cohort", "ate", "se")])
 ```
@@ -64,21 +61,34 @@ The result stacks the output of `cdd()` for the placebo dates and adds the colum
 A date that does not have `H` earlier surveys is skipped with a warning.
 
 **How to read it.**
-Plot the placebo profiles next to the real one.
-`plot_profile()` accepts the placebo output and can facet by `wave`.
+The figure sets the placebo dates beside the real one in two ways.
+Panel A reduces each date to one number, the effect on everyone aged 20 to 70 from `cdd_popavg()`, with open markers for the placebo dates.
+Panel B overlays the age profiles: the five placebo profiles as thin lines and the profile at the real date with its bands.
 
-```{r placebo-plot, fig.height = 5.4, fig.alt = "Age profiles of the estimated effect at three placebo dates and at the real exposed survey of 1993."}
-both <- rbind(pl, cbind(as.data.frame(main), onset = 1992, wave = 1993))
-both$wave <- factor(both$wave, labels = c("Placebo 1989", "Placebo 1990", "Placebo 1991", "Real shock, 1993"))
-plot_profile(both, level = "1", scale = 100, honest = FALSE, facet = "wave",
-             ylab = "Estimate (percentage points)")
+```{r placebo-plot, fig.width = 9, fig.height = 3.9, fig.alt = "Two panels. A: population estimates at five placebo dates and at the 2016 survey. B: age profiles at the placebo dates and at the real date."}
+pop <- function(p) cdd_popavg(d, "natrace", onset = p[1], waves = p[2], H = 5, order = 1,
+                              levels = 1, controls = ctrl, reweight = comp)
+pre  <- do.call(rbind, lapply(dates, pop)); real <- pop(c(2015, 2016))
+both <- rbind(cbind(placebo = TRUE, pre), cbind(placebo = FALSE, real))
+
+a <- plot_estimates(both, by = "wave", open = "placebo", scale = 100, vline = 2014.6,
+                    xlab = "Survey treated as the first one after an event", ylab = "Estimate (points)") +
+  scale_x_continuous(breaks = seq(2006, 2016, 2))
+b <- plot_profile(main, scale = 100, ylab = "Estimate (points)") +
+  geom_line(data = pl, aes(age, 100 * ate, group = wave), colour = "grey55", linewidth = 0.35)
+titled(a, "A. Everyone aged 20 to 70") | titled(b, "B. By age: placebo dates (grey) and 2016")
 ```
 
-At the placebo dates the profiles wander around zero and the confidence bands mostly include it.
-At the real date the profile lies below zero over most of the age range.
-The comparison is informative about size as well as sign: an estimate at the real date is credible when it lies outside the range of what the design produces at placebo dates.
+```{r placebo-values, include = FALSE}
+sdp <- sd(pre$ate)
+```
 
-`cdd_placebo_summary()` reduces the placebo estimates to a few numbers.
+The placebo estimates are `r paste(pts(pre$ate), collapse = ", ")` points, against `r pts(real$ate)` at the real date.
+One of them, at 2010, lies outside its own sampling interval: the share saying too little was lower in that survey than in those around it, and no choice of window removes it.
+Disturbances of this kind, shared by everyone interviewed in one year, are not captured by a sampling interval, so the spread of the placebo estimates is the more appropriate yardstick.
+Their standard deviation is `r pts(sdp)` points, and the estimate at the real date is `r formatC(real$ate / sdp, format = "f", digits = 1)` times that.
+
+`cdd_placebo_summary()` reduces the age-by-age placebo estimates to a few numbers.
 
 ```{r placebo-summary}
 cdd_placebo_summary(pl)
@@ -87,64 +97,17 @@ c(mean_main = mean(main$ate), mean_abs_main = mean(abs(main$ate)))
 ```
 
 `n` is the number of placebo estimates (ages times dates), `sd` is their standard deviation, `mean_abs` is their mean absolute value, and `q025` and `q975` are their 2.5 and 97.5 percent quantiles.
-Two readings are useful.
-The standard deviation of the placebo estimates should be close to the typical standard error reported by `cdd()`. If it is much larger, the standard errors understate the true variability of the design.
-The main estimates should lie outside the interval from `q025` to `q975` if the effect is to be distinguished from ordinary fluctuations.
+If `sd` is much larger than the typical standard error reported by `cdd()`, the standard errors understate the variability of the design, and the main estimates should lie outside the interval from `q025` to `q975` if the effect is to be distinguished from ordinary fluctuations.
 
-## A rank-based p-value
-
-**What it tests.**
-The null hypothesis is that the real date is no different from the placebo dates.
-Under this hypothesis the estimate at the real date is as likely as any placebo estimate to be the largest in absolute value.
-The p-value is the rank of the real estimate among all estimates: one plus the number of placebo dates whose estimate is at least as large in absolute value as the real one, divided by one plus the number of placebo dates.
-The test does not use the standard errors, so it remains valid when they are too small.
-
-**How to run it.**
-A single number per date is needed, and the population-average effect from `cdd_popavg()` is the natural choice.
-The smallest p-value the test can produce is one over the number of placebo dates plus one, for example 0.25 with three dates, so the test needs many dates.
-Three pre-shock dates are too few.
-The code below adds the surveys from 2000 onward as placebo dates.
-This treats those years as ordinary times for this outcome, which is an assumption the analyst has to defend, because a shock with lasting or growing effects can leave a trend in later surveys.
-
-```{r rank}
-pop <- function(onset, wave) {
-  cdd_popavg(gss_culture, "homosex", onset = onset, wave = wave, lo = 20, hi = 70,
-             H = 3, order = 1, levels = 1, controls = ctl)[, c("onset", "wave", "ate", "se")]
-}
-
-real <- pop(1992, 1993)
-years <- c(1989, 1990, 1991, 2000, 2002, 2004, 2006, 2008, 2010)
-plac <- do.call(rbind, lapply(years, function(y) pop(y, y)))
-
-rbind(real, plac)
-
-p_rank <- (1 + sum(abs(plac$ate) >= abs(real$ate))) / (1 + nrow(plac))
-p_rank
-```
-
-**How to read it.**
-The p-value is the share of dates, counting the real one, at which the estimate is at least as large in absolute value as at the real date.
-With nine placebo dates the smallest possible value is 0.1, and the real date attains it when its estimate is the largest of all.
-The placebo estimates are not independent, because neighbouring dates share pre-shock surveys, so the p-value is approximate.
-
-```{r rank-plot, fig.height = 3.4, fig.alt = "Population-average estimates at the placebo dates and at the real date, with confidence intervals."}
-allp <- rbind(cbind(real, kind = "Real shock"), cbind(plac, kind = "Placebo"))
-ggplot(allp, aes(wave, 100 * ate, shape = kind)) +
-  geom_hline(yintercept = 0, linetype = "dotted") +
-  geom_errorbar(aes(ymin = 100 * (ate - 1.96 * se), ymax = 100 * (ate + 1.96 * se)), width = 0) +
-  geom_point(size = 2.2, fill = "white") +
-  scale_shape_manual(values = c("Placebo" = 21, "Real shock" = 16)) +
-  labs(x = "Exposed survey (real or placebo)", y = "Estimate (percentage points)", shape = NULL) +
-  theme_cdd()
-```
+One caution applies to choosing the dates.
+A survey that was itself affected by an earlier event should not sit in the window of a later placebo date, because it raises or lowers the fitted trend and produces a spurious estimate at the dates that follow it.
 
 ## Placebo adjustment
 
 **What it tests.**
-Some cohorts may sit persistently above or below the trend of their neighbours for reasons unrelated to the shock.
+Some cohorts may sit persistently above or below the trend of their neighbours for reasons unrelated to the event.
 Such a deviation travels with the cohort from survey to survey, so it appears in the placebo estimates for that cohort as well as in the main estimate.
-The placebo adjustment subtracts it.
-The check asks whether the conclusion survives this correction.
+The placebo adjustment subtracts it, and the check asks whether the conclusion survives the correction.
 
 **How to run it.**
 `cdd_adjust()` takes the main fit and the placebo output.
@@ -157,112 +120,79 @@ adj[adj$age %in% c(25, 35, 45, 55, 65),
 ```
 
 `delta` is the mean placebo estimate for the cohort, `n_p` is the number of placebo dates that contribute to it, `ate_adj` is `ate - delta`, and `se_adj` is the adjusted standard error, which is never smaller than `se`.
-`lower_adj` and `higher_adj` give the adjusted confidence interval.
-Matching is by birth cohort and not by age.
-A cohort that falls outside the age range at every placebo date has no adjustment and gets `NA`. Here these are the youngest cohorts, who were under 20 at the placebo dates.
+Matching is by birth cohort and not by age, and a cohort that falls outside the age range at every placebo date has no adjustment and gets `NA`.
 
 **How to read it.**
 
-```{r adjust-plot, fig.height = 3.8, fig.alt = "Unadjusted and placebo-adjusted age profiles."}
+```{r adjust-plot, fig.width = 9, fig.height = 3.6, fig.alt = "Unadjusted and placebo-adjusted age profiles, side by side."}
 prof <- rbind(
   data.frame(age = adj$age, level = adj$level, ate = adj$ate, lower = adj$lower,
-             higher = adj$higher, version = "Unadjusted"),
+             higher = adj$higher, version = "A. Unadjusted"),
   data.frame(age = adj$age, level = adj$level, ate = adj$ate_adj, lower = adj$lower_adj,
-             higher = adj$higher_adj, version = "Placebo-adjusted")
+             higher = adj$higher_adj, version = "B. Placebo-adjusted")
 )
-prof$version <- factor(prof$version, levels = c("Unadjusted", "Placebo-adjusted"))
-plot_profile(prof, level = "1", scale = 100, honest = FALSE, facet = "version",
-             ylab = "Effect (percentage points)")
+plot_profile(prof, scale = 100, honest = FALSE, facet = "version", ylab = "Effect (points)")
 ```
 
 If the adjusted profile is close to the unadjusted one, persistent cohort deviations do not explain the estimate.
-A large change at particular ages points to cohorts that were already unusual before the shock.
+A large change at particular ages points to cohorts that were already unusual before the event.
 The adjusted intervals are wider because the correction is itself estimated.
 
 ## Permutation test
 
 **What it tests.**
-The sharp null hypothesis says that the shock changed no respondent's outcome.
-If it holds, and the fitted cohort trend is correct, the deviations of the exposed respondents from the extrapolated trend come from the same distribution as the residuals of the pre-shock respondents.
+The sharp null hypothesis says that the event changed no respondent's outcome.
+If it holds, and the fitted cohort trend is correct, the deviations of the exposed respondents from the extrapolated trend come from the same distribution as the residuals of the pre-event respondents.
 The permutation test compares the two sets of deviations without relying on a normal approximation, which matters when the number of exposed respondents in an age band is small or the outcome is rare.
 
 **How to run it.**
-Set `permutation = TRUE` in `cdd()`.
-`R` is the number of random relabellings.
+Set `permutation = TRUE` in `cdd()`; `R` is the number of random relabellings.
 
 ```{r permutation}
 set.seed(1)
-fit_perm <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
-                order = 1, ages = c(25, 45, 65), levels = 1,
-                permutation = TRUE, R = 2000)
+fit_perm <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5, order = 1,
+                ages = c(25, 45, 65), levels = 1, permutation = TRUE, R = 2000)
 as.data.frame(fit_perm)[, c("age", "ate", "se", "lower", "higher",
                             "p_perm", "lower_perm", "higher_perm")]
 ```
 
 **How to read it.**
-`p_perm` is the two-sided permutation p-value: the share of relabellings in which the weighted mean difference is at least as large in absolute value as the observed one.
-With `R` relabellings it cannot be smaller than one over `R` plus one.
-`lower_perm` and `higher_perm` bound an interval obtained from the permutation distribution.
-
-The test conditions on the fitted trend.
-It treats the extrapolated counterfactual as known and does not include the uncertainty in estimating it, which is the second term of the standard error.
-For this reason the permutation interval is narrower than the confidence interval from `lower` and `higher`, and the permutation p-value is smaller than a p-value based on `se`.
-Use it as a check on the distributional approximation for the exposed sample, and base conclusions on the confidence interval and the bias-aware interval.
+`p_perm` is the two-sided permutation p-value, the share of relabellings in which the weighted mean difference is at least as large in absolute value as the observed one; with `R` relabellings it cannot be smaller than one over `R` plus one.
+The test treats the extrapolated counterfactual as known and leaves out the uncertainty in estimating it.
+For this reason the permutation interval is narrower than the sampling interval, and the test is best used as a check on the distributional approximation for the exposed sample, with conclusions based on the sampling and bias-aware intervals.
 
 ## Negative-control outcomes
 
 **What it tests.**
-A negative-control outcome is an item that the shock should not have moved.
-If the design finds an effect on it at the date of the shock, something other than the shock changed between the pre-shock surveys and the exposed survey, for example the survey procedures, the composition of the sample, or the general political climate.
+A negative-control outcome is an item that the event should not have moved.
+If the design finds an effect on it at the date of the event, something other than the event changed between the pre-event surveys and the exposed survey, for example the survey procedures, the composition of the sample, or the general political climate.
 
 **How to run it.**
 Run the same specification on the control outcomes.
-The example uses four items that have no direct link to the gay-rights controversy and were asked in the same surveys: whether women are suited for politics (`fepol`), whether abortion should be available for any reason (`abany`), whether racial differences are due to discrimination (`racdif1`), and whether it is better for the man to work and the woman to tend the home (`fefam`).
+`gss_ferguson` carries four: spending on the environment (`natenvir`, from the same battery of spending questions as the outcome), whether most people can be trusted (`trust`), general happiness (`happy`), and whether premarital sex is wrong (`premarsx`).
 The choice of controls is a substantive judgment and should be made before looking at the results.
 
-```{r negative}
-neg <- lapply(c("homosex", "fepol", "abany", "racdif1", "fefam"), function(v) {
-  x <- cdd_popavg(gss_culture, v, onset = 1992, wave = 1993, lo = 20, hi = 70,
-                  H = 5, order = 1, levels = 1, controls = ctl)
-  data.frame(outcome = v, ate = x$ate, se = x$se, z = x$ate / x$se, n1 = x$n1)
-})
-do.call(rbind, neg)
+```{r negative, fig.height = 3.4, fig.alt = "Estimates for the outcome and four negative-control items at the 2016 survey, in standard deviations."}
+nc <- do.call(rbind, lapply(c("natrace", "natenvir", "trust", "happy", "premarsx"), function(v) {
+  dv <- d[!is.na(d[[v]]), ]
+  x <- cdd_popavg(dv, v, onset = 2015, waves = 2016, H = 5, order = 1, levels = 1,
+                  controls = ctrl, reweight = comp)
+  sd0 <- sd(dv[[v]][dv$year %in% 2006:2014] == 1)          # pre-event SD of the plotted response
+  for (k in c("ate", "lower", "higher", "honest_lower", "honest_higher")) x[[k]] <- x[[k]] / sd0
+  cbind(outcome = v, control = v != "natrace", x)
+}))
+nc$outcome <- factor(nc$outcome, levels = nc$outcome)
+plot_estimates(nc, by = "outcome", open = "control", xlab = "Outcome (open markers: negative controls)",
+               ylab = "Estimate in 2016 (pre-event SDs)")
+nc[, c("outcome", "ate", "lower", "higher", "n1")]
 ```
 
 **How to read it.**
-The first row is the outcome of interest and the remaining rows are the controls.
-For each control, `ate` should be small relative to `se`.
-One control with a ratio near 2 in absolute value is not alarming when several are examined.
-A pattern of nonzero estimates across controls is a warning that the exposed survey differs from its predecessors for reasons other than the shock.
-
-## Predetermined covariates as outcomes
-
-**What it tests.**
-Characteristics fixed before the shock, such as sex, race, and for most adults years of schooling, cannot be affected by it.
-If the design finds a jump in one of them, the respondents of the exposed survey differ in composition from what the cohort trend predicts, and the outcome estimate may reflect that difference.
-This is the analogue of the covariate continuity check in a regression discontinuity design.
-
-**How to run it.**
-Use the covariate as the outcome, with `continuous = TRUE` for numeric or 0/1 variables, and leave `controls` and `reweight` empty so that nothing is adjusted away.
-
-```{r covariates}
-d <- gss_culture
-d$female <- as.numeric(d$sex == 2)
-d$white  <- as.numeric(d$race == 1)
-
-cov <- lapply(c("female", "white", "educ"), function(v) {
-  x <- cdd_popavg(d, v, onset = 1992, wave = 1993, lo = 20, hi = 70,
-                  H = 5, order = 1, continuous = TRUE)
-  data.frame(covariate = v, ate = x$ate, se = x$se, z = x$ate / x$se)
-})
-do.call(rbind, cov)
-```
-
-**How to read it.**
-Each estimate should be small relative to its standard error.
-The estimates for `female` and `white` are differences in proportions and the estimate for `educ` is in years of schooling.
-A clear jump in a covariate is a reason to add it to `controls`, to `reweight` if it is fixed over the life course, or to both, and to report the outcome estimate with and without the adjustment.
-The same check can be run by age with `cdd()` to see whether composition shifts in a particular part of the age range.
+Each item is coded as the share giving its first response and scaled by that share's standard deviation before the event, so that the items are comparable.
+The first row is the outcome of interest and the open markers are the controls.
+For each control the interval should include zero, and one control that misses it narrowly is not alarming when several are examined.
+A pattern of nonzero estimates across controls would be a warning that the exposed survey differs from its predecessors for reasons other than the event.
+Here spending on the environment, the control closest in format to the outcome, is `r formatC(nc$ate[2], format = "f", digits = 2)` standard deviations with an interval that just excludes zero, against `r formatC(nc$ate[1], format = "f", digits = 2)` for the outcome, and the other three controls are close to zero.
 
 ## Breakdown curvature
 
@@ -270,17 +200,16 @@ The breakdown curvature is the smallest bound `M` on the curvature of the cohort
 It is described in [The estimator and its inference](estimator.html) and is listed here because it answers a falsification question: how far from linear would the cohort trend have to be for the estimate to be explained by extrapolation bias alone?
 
 ```{r breakdown}
-fit3 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
-            order = 1, ages = c(25, 45, 65), levels = 1, controls = ctl)
-as.data.frame(cdd_breakdown(fit3))[, c("age", "ate", "se", "bb", "curv", "M0")]
+brk <- cdd_breakdown(real)
+brk[, c("ate", "se", "bb", "curv", "M0")]
 ```
 
-Compare `M0` with `curv`, the curvature estimated from the pre-shock surveys.
-An `M0` well above `curv` means that the conclusion tolerates more curvature than the pre-shock period shows.
-An `M0` of zero means that the confidence interval already includes zero.
+Compare `M0` with `curv`, the curvature calibrated from the pre-event surveys.
+Here `M0` is `r formatC(brk$M0 / brk$curv, format = "f", digits = 0)` times `curv`, so the conclusion tolerates far more curvature than the pre-event period shows.
+An `M0` of zero would mean that the sampling interval already includes zero.
 
 ## Putting the checks together
 
 No single check establishes the assumption.
-Each one rules out a different alternative explanation: placebo shocks and the rank-based p-value address ordinary fluctuations of the design, the placebo adjustment addresses persistent cohort deviations, negative controls address events that coincide with the shock, covariate checks address composition, and the breakdown curvature addresses nonlinearity of the cohort trend.
-An estimate that passes all of them is harder to attribute to anything other than the shock.
+Each one rules out a different alternative explanation: placebo dates address ordinary fluctuations of the design, the placebo adjustment addresses persistent cohort deviations, negative controls address changes that coincide with the event, and the breakdown curvature addresses nonlinearity of the cohort trend.
+An estimate that passes all of them is harder to attribute to anything other than the event.

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,9 +75,10 @@
 
     
     
-<p>The package has four plotting functions and one theme. Each function
+<p>The package has five plotting functions and one theme. Each function
 returns a <code>ggplot</code> object, so labels, scales, and themes can
-be changed by adding ggplot2 layers.</p>
+be changed by adding ggplot2 layers, and panels can be combined with a
+package such as patchwork.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -94,45 +95,62 @@ be changed by adding ggplot2 layers.</p>
 <td><code><a href="../reference/plot_design.html">plot_design()</a></code></td>
 <td>the survey data</td>
 <td>The design for all ages pooled: survey means, the fit through the
-pre-shock surveys, the extrapolated counterfactual, and the gap</td>
+pre-event surveys with its bands, the extrapolated counterfactual, and
+the gap</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/plot_profile.html">plot_profile()</a></code></td>
 <td>output of <code><a href="../reference/cdd.html">cdd()</a></code>
 </td>
-<td>The age profile: effect by age in the exposed survey with its
+<td>The age profile: effect by age in the exposed survey with its two
 intervals</td>
 </tr>
 <tr class="odd">
+<td><code><a href="../reference/plot_estimates.html">plot_estimates()</a></code></td>
+<td>output of <code><a href="../reference/cdd_groups.html">cdd_groups()</a></code>, <code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code>, or
+<code><a href="../reference/cdd.html">cdd()</a></code>
+</td>
+<td>A set of estimates by group, date, or specification, each with its
+two intervals</td>
+</tr>
+<tr class="even">
 <td><code><a href="../reference/plot_dynamics.html">plot_dynamics()</a></code></td>
 <td>output of <code><a href="../reference/cdd_groups.html">cdd_groups()</a></code>
 </td>
 <td>Trajectories: effect by years since onset for cohort groups</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/plot_bandwidth.html">plot_bandwidth()</a></code></td>
 <td>output of <code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>
 </td>
-<td>Estimated mean squared error by number of pre-shock surveys</td>
+<td>Estimated mean squared error by number of pre-event surveys</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/theme_cdd.html">theme_cdd()</a></code></td>
 <td>none</td>
-<td>The plain theme used by all four</td>
+<td>The plain theme used by all five</td>
 </tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_ferguson</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">gss_ferguson</span>, <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">84</span> <span class="op">&amp;</span> <span class="va">post_ferguson14</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span></code></pre></div>
-<p>All examples use the 1992-93 shock and the outcome
-<code>homosex</code>, level 1 (“always wrong”), with onset 1992 and
-first exposed survey 1993. The George Floyd example of the <a href="floyd.html">replication article</a> has one pre-shock survey,
-which leaves no cohort trend to fit; this article therefore uses a
-General Social Survey example with five pre-shock surveys.</p>
+<span><span class="va">ctrl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span>
+<span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span></span>
+<span><span class="va">titled</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">title</span><span class="op">)</span> <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>All examples use the case of the <a href="../articles/cohortDD.html">Get started</a> article: Ferguson in
+the General Social Survey, the share saying too little is spent on
+improving the conditions of Blacks (<code>natrace</code>, level 1), with
+onset 2015 and exposed surveys 2016 and 2018. Two conventions hold
+across the figures. Where an estimate has two intervals, the sampling
+interval is the thick bar or the darker band and the bias-aware interval
+is the thin bar or the lighter band. And the helper
+<code>titled()</code> above gives a panel its lettered title when two
+figures are placed side by side.</p>
 <div class="section level2">
 <h2 id="plot_design-the-design-in-one-picture">
 <code>plot_design()</code>: the design in one picture<a class="anchor" aria-label="anchor" href="#plot_design-the-design-in-one-picture"></a>
@@ -140,165 +158,84 @@ General Social Survey example with five pre-shock surveys.</p>
 <p><code><a href="../reference/plot_design.html">plot_design()</a></code> works on the raw data and needs no fitted
 object. It pools respondents aged <code>lo</code> to <code>hi</code>,
 computes the weighted mean of the outcome in each survey, fits the
-extrapolant through the <code>H</code> pre-shock surveys, and extends it
-to the exposed survey.</p>
+extrapolant through the <code>H</code> pre-event surveys, and extends it
+to the exposed survey. Pointing <code>wave</code> at a later survey
+shows the extrapolation over a longer distance.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>            lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, from <span class="op">=</span> <span class="fl">1985</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Share answering \"always wrong\" (percent)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/design-1.png" class="r-plt" alt="Survey means of the share answering always wrong, with the local-linear fit through the pre-shock surveys and its extrapolation to 1993." width="672"></p>
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                 lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, from <span class="op">=</span> <span class="fl">2000</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Too little spent on Blacks (%)"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2018</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                 lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, from <span class="op">=</span> <span class="fl">2000</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Too little spent on Blacks (%)"</span><span class="op">)</span></span>
+<span><span class="fu">titled</span><span class="op">(</span><span class="va">a</span>, <span class="st">"A. Extended to 2016"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. Extended to 2018"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/design-1.png" class="r-plt" alt="Two panels of the design figure, with the fit extended to the 2016 survey and to the 2018 survey." width="864"></p>
 <p>How to read the figure:</p>
 <ul>
-<li>Filled black points are survey means before the shock and open
-points are survey means after it.</li>
-<li>The shaded region covers the <code>H</code> pre-shock surveys used
-in the fit.</li>
-<li>The vertical dashed line marks the onset.</li>
-<li>The solid line is the kernel-weighted local-linear fit and the
-dotted segment is its extrapolation to the exposed survey.</li>
-<li>The grey point is the extrapolated counterfactual, the estimate of
-what the exposed cohort would have reported without the shock.</li>
+<li>Filled points are survey means before the event and white-filled
+points are survey means after it, each with its 95 percent
+interval.</li>
+<li>The shaded region covers the <code>H</code> pre-event surveys used
+in the fit, and the vertical dashed line marks the onset.</li>
+<li>The solid line is the kernel-weighted fit and the dashed segment its
+extension to the exposed survey. The darker band around it is its
+sampling band, and the lighter band adds the largest bias the fit could
+have under the curvature bound, which widens along the extension.</li>
+<li>The blue point is the extrapolated counterfactual, the estimate of
+what the exposed cohorts would have reported without the event.</li>
 <li>The arrow is the gap between the observed mean and the
-counterfactual, labelled with its value. This is the estimate for the
-pooled age range.</li>
+counterfactual, labelled with its value.</li>
 </ul>
 <p>Useful arguments are <code>from</code> (the first survey shown),
 <code>level</code> (the level of a categorical outcome to plot as a
 share, or <code>NULL</code> for a numeric outcome), <code>scale</code>
-(use 100 for percent), <code>digits</code> (digits in the gap label),
-and the colours <code>col_fit</code>, <code>col_window</code>, and
-<code>col_cf</code>. The figure is descriptive: it uses no covariates
+(use 100 for percent), <code>order</code> (0 for the kernel mean),
+<code>bands</code> and <code>M</code> (the bands and the curvature
+bound), <code>digits</code> (digits in the gap label), and the colours
+<code>col_fit</code>, <code>col_window</code>, <code>col_cf</code>, and
+<code>col_point</code>. The figure is descriptive: it uses no covariates
 and pools all ages, so its gap need not equal an estimate from
 <code><a href="../reference/cdd.html">cdd()</a></code> with controls.</p>
-<p>Pointing <code>wave</code> at a later survey shows the extrapolation
-over a longer distance.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1996</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>            lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, from <span class="op">=</span> <span class="fl">1985</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>            col_fit <span class="op">=</span> <span class="st">"#1B2A41"</span>, col_window <span class="op">=</span> <span class="st">"#CBDCEB"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Share answering \"always wrong\" (percent)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/design-later-1.png" class="r-plt" alt="The same design figure with the extrapolation carried to the 1996 survey." width="672"></p>
 </div>
 <div class="section level2">
 <h2 id="plot_profile-the-age-profile">
 <code>plot_profile()</code>: the age profile<a class="anchor" aria-label="anchor" href="#plot_profile-the-age-profile"></a>
 </h2>
 <p><code><a href="../reference/plot_profile.html">plot_profile()</a></code> draws the estimates from
-<code><a href="../reference/cdd.html">cdd()</a></code> against age in the exposed survey.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>           order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span>,</span>
-<span>           reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/profile-1.png" class="r-plt" alt="Age profile of the effect in 1993 with confidence and bias-aware bands." width="672"></p>
+<code><a href="../reference/cdd.html">cdd()</a></code> against age in the exposed survey. <code>facet</code>
+splits the plot by a column of the input, which is how to compare
+profiles across exposed surveys, outcomes, or specifications: stack the
+fits in one data frame with a column that identifies them.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="va">w</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                       ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span><span class="va">fit16</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="fl">2016</span><span class="op">)</span>; <span class="va">fit18</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="fl">2018</span><span class="op">)</span></span>
+<span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit16</span><span class="op">)</span>, survey <span class="op">=</span> <span class="st">"A. 2016, by age in 2016"</span><span class="op">)</span>,</span>
+<span>             <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit18</span><span class="op">)</span>, survey <span class="op">=</span> <span class="st">"B. 2018, by age in 2018"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">two</span>, scale <span class="op">=</span> <span class="fl">100</span>, facet <span class="op">=</span> <span class="st">"survey"</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/profile-1.png" class="r-plt" alt="Age profiles of the effect in the 2016 and 2018 surveys, with sampling and bias-aware bands." width="864"></p>
 <p>How to read the figure:</p>
 <ul>
-<li>The black line is the estimated effect for the cohort that has the
-age on the horizontal axis in the exposed survey. Younger cohorts are on
-the left.</li>
-<li>The dark band is the 95 percent confidence interval
+<li>The line is the estimated effect for the cohort that has the age on
+the horizontal axis in the exposed survey. Younger cohorts are on the
+left.</li>
+<li>The darker band is the 95 percent sampling interval
 (<code>lower</code>, <code>higher</code>).</li>
-<li>The light band is the bias-aware interval
+<li>The lighter band is the bias-aware interval
 (<code>honest_lower</code>, <code>honest_higher</code>), which also
 allows for curvature in the cohort trend.</li>
-<li>The dotted horizontal line is zero.</li>
 </ul>
 <p>Estimates at neighbouring ages use overlapping age bands and are
 strongly correlated, so short wiggles in the line are not evidence of
-differences between adjacent cohorts.</p>
-<div class="section level3">
-<h3 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a>
-</h3>
-<p><code>honest = FALSE</code> drops the bias-aware band.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/profile-nohonest-1.png" class="r-plt" alt="Age profile with the confidence band only." width="672"></p>
-<p><code>groups</code> overlays estimates for age groups from
-<code><a href="../reference/cdd_groups.html">cdd_groups()</a></code> as open circles with confidence bars. Each
-circle is placed at the midpoint age of its group. The group estimates
-are less noisy than the single-year profile because each pools a wider
-age range.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                  order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>, align <span class="op">=</span> <span class="st">"interview"</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, level <span class="op">=</span> <span class="st">"1"</span>, groups <span class="op">=</span> <span class="va">grp</span>, scale <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/profile-groups-1.png" class="r-plt" alt="Age profile with age-group estimates overlaid as open circles." width="672"></p>
-<p><code>facet</code> splits the plot by a column of the input, which is
-how to compare profiles across exposed surveys, outcomes, or
-specifications. Stack the fits in one data frame with a column that
-identifies them.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit96</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1996</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>             order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span>,</span>
-<span>             reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, wave <span class="op">=</span> <span class="fl">1993</span><span class="op">)</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit96</span><span class="op">)</span>, wave <span class="op">=</span> <span class="fl">1996</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">two</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, facet <span class="op">=</span> <span class="st">"wave"</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/profile-facet-1.png" class="r-plt" alt="Age profiles in the exposed surveys of 1993 and 1996, side by side." width="672"></p>
-<p>In the right panel the horizontal axis is age in 1996, so a given
-cohort appears three years further to the right than in the left panel.
-The bands are wider in 1996 because the extrapolation covers a longer
-distance, which raises both the variance and the bias factor.</p>
-<p><code>level</code> selects the outcome level when the fit contains
-several. The effects on the levels of a categorical outcome sum to zero
-at each age, so a fall in one answer shows up as a rise in others.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>               order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
-<span><span class="va">lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit_all</span><span class="op">)</span></span>
-<span><span class="va">lev</span><span class="op">$</span><span class="va">answer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">lev</span><span class="op">$</span><span class="va">level</span> <span class="op">==</span> <span class="st">"1"</span>, <span class="st">"Always wrong"</span>, <span class="st">"Not wrong at all"</span><span class="op">)</span></span>
-<span><span class="va">lev</span><span class="op">$</span><span class="va">level</span> <span class="op">&lt;-</span> <span class="st">"x"</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">lev</span>, level <span class="op">=</span> <span class="st">"x"</span>, scale <span class="op">=</span> <span class="fl">100</span>, facet <span class="op">=</span> <span class="st">"answer"</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/profile-levels-1.png" class="r-plt" alt="Age profiles for the answers always wrong and not wrong at all." width="672"></p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="plot_dynamics-trajectories-of-cohort-groups">
-<code>plot_dynamics()</code>: trajectories of cohort groups<a class="anchor" aria-label="anchor" href="#plot_dynamics-trajectories-of-cohort-groups"></a>
-</h2>
-<p><code><a href="../reference/plot_dynamics.html">plot_dynamics()</a></code> shows how the effect on the same cohorts
-evolves with time since onset. Its input is the output of
-<code><a href="../reference/cdd_groups.html">cdd_groups()</a></code> with <code>align = "onset"</code> over several
-exposed surveys. With this alignment each group is defined by age at
-onset, and the target age advances with the survey so that the same
-birth cohorts are followed.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>,</span>
-<span>                   waves <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1993</span>, <span class="fl">1994</span>, <span class="fl">1996</span>, <span class="fl">1998</span><span class="op">)</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                   levels <span class="op">=</span> <span class="fl">1</span>, align <span class="op">=</span> <span class="st">"onset"</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dynamics.html">plot_dynamics</a></span><span class="op">(</span><span class="va">traj</span>, level <span class="op">=</span> <span class="st">"1"</span>, focal <span class="op">=</span> <span class="st">"20-30"</span>, scale <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>              ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/dynamics-1.png" class="r-plt" alt="Effect by years since onset for four cohort groups, with the group aged 20 to 30 at onset highlighted." width="672"></p>
-<p>How to read the figure:</p>
-<ul>
-<li>The horizontal axis is <code>k</code>, the years since onset. The
-exposed surveys of 1993, 1994, 1996, and 1998 are at <code>k</code> of
-1, 2, 4, and 6.</li>
-<li>Each line is one cohort group, labelled by its age range at
-onset.</li>
-<li>The group named in <code>focal</code> is drawn in black with 95
-percent confidence bars. The other groups are drawn in grey without
-bars.</li>
-<li>A line that stays level indicates an effect that persists. A line
-that moves away from zero indicates an effect that keeps growing, and a
-line that returns to zero indicates one that fades.</li>
-</ul>
-<p>The confidence bars lengthen with <code>k</code> because the
-counterfactual is extrapolated further from the same pre-shock surveys.
-Estimates at large <code>k</code> therefore say less, and the bias
-factor <code>bb</code> in the <code><a href="../reference/cdd_groups.html">cdd_groups()</a></code> output shows how
-quickly the possible curvature bias grows.</p>
-<p>Change <code>focal</code> to highlight another group.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_dynamics.html">plot_dynamics</a></span><span class="op">(</span><span class="va">traj</span>, level <span class="op">=</span> <span class="st">"1"</span>, focal <span class="op">=</span> <span class="st">"45-59"</span>, scale <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>              ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/dynamics-old-1.png" class="r-plt" alt="The same trajectories with the group aged 45 to 59 at onset highlighted." width="672"></p>
+differences between adjacent cohorts. In panel B the horizontal axis is
+age in 2018, so a given cohort appears two years further to the right
+than in panel A, and the lighter band is wider because the trend is
+extended over a longer distance.</p>
+<p>Other arguments: <code>honest = FALSE</code> drops the bias-aware
+band, <code>level</code> selects the outcome level when the fit contains
+several, <code>col_band</code> and <code>col_line</code> set the
+colours, and <code>groups</code> overlays estimates for age groups from
+<code><a href="../reference/cdd_groups.html">cdd_groups()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="plot_estimates-estimates-with-both-intervals">
@@ -311,16 +248,62 @@ thin one for the bias-aware interval. Its input is any stack of rows
 returned by <code><a href="../reference/cdd_groups.html">cdd_groups()</a></code>, <code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code>, or
 <code><a href="../reference/cdd.html">cdd()</a></code>, and <code>by</code> names the column on the
 horizontal axis.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">traj</span>, <span class="va">wave</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1993</span>, <span class="fl">1994</span><span class="op">)</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"group"</span>, series <span class="op">=</span> <span class="st">"wave"</span>,</span>
-<span>               scale <span class="op">=</span> <span class="fl">100</span>, xlab <span class="op">=</span> <span class="st">"Cohort group (age at onset)"</span>,</span>
-<span>               ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/estimates-1.png" class="r-plt" alt="Cohort-group estimates in 1993 and 1994 with sampling and bias-aware intervals." width="672"></p>
-<p>The argument <code>series</code> splits the estimates into series
-drawn side by side in shades of one colour, <code>open</code> marks
-estimates to be drawn with open grey markers, such as placebo dates, and
-<code>ref</code> adds a reference estimate as a dashed line with a band.
-The <a href="cohortDD.html">Get started</a> article uses all three.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, waves <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                              levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span><span class="va">pre</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2005</span>, <span class="fl">2006</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2011</span>, <span class="fl">2012</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2013</span>, <span class="fl">2014</span><span class="op">)</span><span class="op">)</span>, <span class="va">pop</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">pop</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2016</span><span class="op">)</span><span class="op">)</span>, <span class="fu">pop</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2018</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">grp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, waves <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2016</span>, <span class="fl">2018</span><span class="op">)</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                   levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>placebo <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">pre</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>placebo <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">post</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                    by <span class="op">=</span> <span class="st">"wave"</span>, open <span class="op">=</span> <span class="st">"placebo"</span>, scale <span class="op">=</span> <span class="fl">100</span>, vline <span class="op">=</span> <span class="fl">2014.6</span>,</span>
+<span>                    xlab <span class="op">=</span> <span class="st">"Survey treated as the first one after an event"</span>, ylab <span class="op">=</span> <span class="st">"Estimate (points)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2006</span>, <span class="fl">2018</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">grp</span>, by <span class="op">=</span> <span class="st">"group"</span>, series <span class="op">=</span> <span class="st">"wave"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ref <span class="op">=</span> <span class="va">post</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span>,</span>
+<span>                    xlab <span class="op">=</span> <span class="st">"Cohort group (age in 2015)"</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span>
+<span><span class="fu">titled</span><span class="op">(</span><span class="va">a</span>, <span class="st">"A. By survey"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. By cohort group"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/estimates-1.png" class="r-plt" alt="Two panels. A: population estimates at placebo dates and at the two surveys after the event. B: cohort-group estimates in 2016 and 2018." width="864"></p>
+<p>The argument <code>open</code> marks estimates to be drawn with open
+grey markers, such as placebo dates, and <code>vline</code> adds a
+vertical line (panel A). <code>series</code> splits the estimates into
+series drawn side by side in shades of one colour, and <code>ref</code>
+adds a reference estimate as a dashed line with a band for its sampling
+interval (panel B, where the reference is the population estimate for
+2016). <code>facet</code> puts subsets in panels on a common scale, and
+<code>n</code> prints sample sizes under the axis labels.</p>
+</div>
+<div class="section level2">
+<h2 id="plot_dynamics-trajectories-of-cohort-groups">
+<code>plot_dynamics()</code>: trajectories of cohort groups<a class="anchor" aria-label="anchor" href="#plot_dynamics-trajectories-of-cohort-groups"></a>
+</h2>
+<p><code><a href="../reference/plot_dynamics.html">plot_dynamics()</a></code> shows how the effect on the same cohorts
+evolves with time since onset. Its input is the output of
+<code><a href="../reference/cdd_groups.html">cdd_groups()</a></code> with <code>align = "onset"</code> over several
+exposed surveys. With this alignment each group is defined by age at
+onset, and the target age advances with the survey so that the same
+birth cohorts are followed.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_dynamics.html">plot_dynamics</a></span><span class="op">(</span><span class="va">grp</span>, focal <span class="op">=</span> <span class="st">"20-30"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_dynamics.html">plot_dynamics</a></span><span class="op">(</span><span class="va">grp</span>, focal <span class="op">=</span> <span class="st">"60-74"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span>
+<span><span class="fu">titled</span><span class="op">(</span><span class="va">a</span>, <span class="st">"A. Aged 20 to 30 in 2015 highlighted"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. Aged 60 to 74 in 2015 highlighted"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/dynamics-1.png" class="r-plt" alt="Effect by years since onset for four cohort groups, with the youngest and then the oldest group highlighted." width="864"></p>
+<p>How to read the figure:</p>
+<ul>
+<li>The horizontal axis is the number of years since onset. The exposed
+surveys of 2016 and 2018 are at 1 and 3.</li>
+<li>Each line is one cohort group, labelled at its right end by its age
+range at onset.</li>
+<li>The group named in <code>focal</code> is drawn in the main colour
+with the two interval bars. The other groups are drawn in a lighter
+shade without bars.</li>
+<li>A line that stays level indicates an effect that persists. A line
+that moves away from zero indicates an effect that keeps growing, and a
+line that returns to zero indicates one that fades.</li>
+</ul>
+<p>The bars lengthen with time since onset because the counterfactual is
+extrapolated further from the same pre-event surveys, and the thin bar
+lengthens faster than the thick one.</p>
 </div>
 <div class="section level2">
 <h2 id="plot_bandwidth-estimated-mean-squared-error-by-window">
@@ -328,55 +311,55 @@ The <a href="cohortDD.html">Get started</a> article uses all three.</p>
 window<a class="anchor" aria-label="anchor" href="#plot_bandwidth-estimated-mean-squared-error-by-window"></a>
 </h2>
 <p><code><a href="../reference/plot_bandwidth.html">plot_bandwidth()</a></code> displays the output of
-<code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>,</span>
-<span>                    ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_bandwidth.html">plot_bandwidth</a></span><span class="op">(</span><span class="va">bw</span>, level <span class="op">=</span> <span class="st">"1"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Number of pre-shock surveys H"</span>, y <span class="op">=</span> <span class="st">"Root estimated MSE"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/bandwidth-1.png" class="r-plt" alt="Root estimated mean squared error against the number of pre-shock surveys for both extrapolants." width="672"></p>
+<code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>. <code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code> gives
+the same numbers as a table, which is usually the better way to report
+them; see <a href="bandwidth.html">Choosing the extrapolant and the
+window</a>.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>,</span>
+<span>                    ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_bandwidth.html">plot_bandwidth</a></span><span class="op">(</span><span class="va">bw</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Root estimated mean squared error (points)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/bandwidth-1.png" class="r-plt" alt="Root estimated mean squared error against the number of pre-event surveys for both extrapolants." width="672"></p>
 <p>How to read the figure:</p>
 <ul>
-<li>The horizontal axis is <code>H</code>, the number of pre-shock
+<li>The horizontal axis is <code>H</code>, the number of pre-event
 surveys.</li>
 <li>The vertical axis is the square root of the estimated mean squared
-error, averaged over the target ages. It is in outcome units, so 0.08 is
-eight percentage points.</li>
-<li>There is one line per extrapolant, the kernel mean
-(<code>p = 0</code> in the legend) and the local-linear fit
-(<code>p = 1</code>).</li>
-<li>The open circle on each line marks the <code>H</code> with the
-smallest estimated mean squared error for that extrapolant.</li>
+error, averaged over the target ages, here in percentage points.</li>
+<li>There is one line per extrapolant, and the open circle on each line
+marks the <code>H</code> with the smallest estimated mean squared error
+for that extrapolant.</li>
 </ul>
-<p>The article <a href="bandwidth.html">Choosing the extrapolant and the
-window</a> explains how the criterion is built and how to use it.</p>
 </div>
 <div class="section level2">
 <h2 id="theme_cdd-and-customization">
 <code>theme_cdd()</code> and customization<a class="anchor" aria-label="anchor" href="#theme_cdd-and-customization"></a>
 </h2>
-<p>All four functions end with <code><a href="../reference/theme_cdd.html">theme_cdd()</a></code>, a plain theme
+<p>All five functions end with <code><a href="../reference/theme_cdd.html">theme_cdd()</a></code>, a plain theme
 that can be used for other figures built from the package output.
 Because the functions return <code>ggplot</code> objects, the usual
-ggplot2 tools apply.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span> <span class="op">+</span></span>
+ggplot2 tools apply. For a figure that the package does not provide,
+plot the output directly: the output of <code><a href="../reference/cdd.html">cdd()</a></code> and of the
+group functions is a data frame with the columns <code>ate</code>,
+<code>lower</code>, <code>higher</code>, <code>honest_lower</code>, and
+<code>honest_higher</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit16</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Effect of the 1992-93 shock by age in 1993"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Share answering that same-sex relations are always wrong"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/custom-1.png" class="r-plt" alt="Age profile with a title, custom axis breaks, and a larger base font size." width="672"></p>
-<p>For a figure that the package does not provide, plot the output
-directly. The output of <code><a href="../reference/cdd.html">cdd()</a></code> and of the group functions is
-a data frame with the columns <code>ate</code>, <code>lower</code>, and
-<code>higher</code>.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">grp</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">group</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_pointrange</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">lower</span>, ymax <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">higher</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Age in 1993"</span>, y <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="visualization_files/figure-html/own-1.png" class="r-plt" alt="Age-group estimates drawn directly with ggplot2 as points with confidence bars." width="672"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"A. Customized: breaks, title, font size"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">g16</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">grp</span>, <span class="va">wave</span> <span class="op">==</span> <span class="fl">2016</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">g16</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">group</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey55"</span>, linewidth <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_linerange</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">honest_lower</span>, ymax <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">honest_higher</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#00539B"</span>, linewidth <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_linerange</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">lower</span>, ymax <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">higher</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#00539B"</span>, linewidth <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#00539B"</span>, size <span class="op">=</span> <span class="fl">2.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Cohort group (age in 2015)"</span>, y <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. Drawn directly from the output"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="visualization_files/figure-html/custom-1.png" class="r-plt" alt="Two panels. A: the 2016 age profile with a title, custom axis breaks and a larger font. B: age-group estimates drawn directly with ggplot2." width="864"></p>
 <p>To save a figure, use <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code>, for example
 <code>ggsave("profile.pdf", width = 6, height = 3.5)</code>.</p>
 </div>

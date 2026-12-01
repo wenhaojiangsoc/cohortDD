@@ -1,16 +1,16 @@
 #' Cohort Discontinuity estimator
 #'
-#' Estimates the effect of a period shock with onset `onset` on the cohorts
+#' Estimates the effect of a period event with onset `onset` on the cohorts
 #' observed in survey wave `wave`, one target age at a time, by extrapolating
-#' the cohort trend at that age from the `H` pre-shock waves. Respondents aged
+#' the cohort trend at that age from the `H` pre-event waves. Respondents aged
 #' within `b` years of the target age are pooled; the survey wave is the running
 #' variable within the band. With `order = 1` the extrapolant is the kernel-
 #' weighted local-linear fit (the default); with `order = 0` it is the
-#' kernel-weighted mean of the pre-shock outcomes. Both are linear smoothers,
+#' kernel-weighted mean of the pre-event outcomes. Both are linear smoothers,
 #' and the function returns the quantities the theory needs: the effect, its
 #' plug-in standard error (treated-mean variance plus the variance of the
 #' extrapolated counterfactual), the bias factor `bb` (half the sum, over
-#' pre-shock surveys, of the absolute smoother weight times the squared
+#' pre-event surveys, of the absolute smoother weight times the squared
 #' distance of the survey from the target; a bound valid for any weights and
 #' the one used for the bias-aware interval), the exact worst-case factor of
 #' the local-linear fit `bb_star` (the same sum taken with signed weights,
@@ -22,9 +22,9 @@
 #' @param data A data frame of repeated cross-sections.
 #' @param outcome Name of the outcome column. Categorical outcomes are expanded
 #'   into one linear probability equation per level unless `continuous = TRUE`.
-#' @param onset Onset year of the shock. Pre-shock waves are those strictly before it.
+#' @param onset Onset year of the event. Pre-event waves are those strictly before it.
 #' @param wave The treated survey wave (year) whose respondents are the treated sample.
-#' @param H Number of pre-shock waves (the bandwidth in waves).
+#' @param H Number of pre-event waves (the bandwidth in waves).
 #' @param b Age half-width; respondents aged `a - b` to `a + b` are pooled.
 #' @param ages Integer vector of target ages.
 #' @param order 0 for the kernel-weighted mean, 1 for the local-linear extrapolant.
@@ -59,8 +59,9 @@
 #'   stored in `attr(x, "settings")`.
 #' @references Jiang, W., Mark, N., and Wu, L. L. (2026). The Cohort Discontinuity Design.
 #' @examples
-#' data(gss_culture)
-#' fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+#' data(gss_ferguson)
+#' d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+#' fit <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
 #'            ages = c(25, 45, 65), controls = c("factor(race)", "factor(sex)", "educ"),
 #'            reweight = c("factor(race)", "factor(sex)"))
 #' fit[fit$level == "1", c("age", "ate", "se", "bb")]
@@ -77,7 +78,7 @@ cdd <- function(data, outcome, onset, wave, H = 5, b = 5, ages = 20:70,
 
   waves_all <- sort(unique(d$.yr), decreasing = TRUE)
   pre_waves <- waves_all[waves_all < onset]
-  if (length(pre_waves) < H) stop("only ", length(pre_waves), " pre-shock waves available; H = ", H)
+  if (length(pre_waves) < H) stop("only ", length(pre_waves), " pre-event waves available; H = ", H)
   if (!wave %in% waves_all) stop("treated wave ", wave, " not in data")
   W <- pre_waves[seq_len(H)]; pre_start <- min(W)
   kw <- wave_weights(W, kernel)
@@ -163,7 +164,7 @@ cdd <- function(data, outcome, onset, wave, H = 5, b = 5, ages = 20:70,
       se <- sqrt(vT + vU)
       sigma2 <- sum(wp * res^2) / sum(wp)
       slope <- if (order == 1) unname(stats::coef(m)[".u"]) else NA_real_
-      ## rule-of-thumb curvature from a global quadratic over all pre-shock waves
+      ## rule-of-thumb curvature from a global quadratic over all pre-event waves
       glob$.y <- if (continuous) glob[[outcome]] else as.numeric(glob[[outcome]] == l)
       qm <- try(stats::lm(rhs_formula(".y", c(".u", "I(.u^2)", controls)), data = glob, weights = glob$.w), silent = TRUE)
       curv <- if (inherits(qm, "try-error")) NA_real_ else unname(abs(2 * stats::coef(qm)["I(.u^2)"]))
@@ -228,7 +229,7 @@ stabilize_composition <- function(d, reweight, b, ages, pre_start, wave = Inf) {
 #' @export
 print.cdd <- function(x, ...) {
   s <- attr(x, "settings")
-  cat(sprintf("Cohort Discontinuity estimates: %s, onset %s, exposed survey %s (k = %s), H = %d pre-shock surveys (%s), b = %d, %s, %s kernel\n",
+  cat(sprintf("Cohort Discontinuity estimates: %s, onset %s, exposed survey %s (k = %s), H = %d pre-event surveys (%s), b = %d, %s, %s kernel\n",
               s$outcome, s$onset, s$wave, s$k, s$H, paste(rev(s$waves), collapse = "/"), s$b, c("kernel mean", "local-linear fit")[s$order + 1], s$kernel))
   print.data.frame(as.data.frame(x)[, intersect(c("age", "cohort", "level", "ate", "se", "lower", "higher", "bb", "curv", "n1", "p_perm"), names(x))], digits = 4, row.names = FALSE, ...)
   invisible(x)

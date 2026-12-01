@@ -2,7 +2,7 @@
 
 Lays out the output of
 [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md)
-as a table with one column per number of pre-shock surveys `H` and one
+as a table with one column per number of pre-event surveys `H` and one
 block of rows per extrapolant: the worst-case bias, the standard error,
 and the root mean squared error (the smallest in each block marked in
 bold). Estimates and cross-validation errors can be added as further
@@ -71,15 +71,16 @@ and one column per `H`, ready for
 ## Examples
 
 ``` r
-data(gss_culture)
-bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993, grid = 3:5,
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:5,
                     ages = c(30, 50), b = 5, levels = 1)
 cdd_bandwidth_table(bw, scale = 100)
-#>          Estimator                Quantity   H = 3 H = 4   H = 5
-#> 1      Kernel mean         Worst-case bias     3.1   3.6     4.2
-#> 2                           Standard error     4.2   4.1     4.0
-#> 3                  Root mean squared error **5.2**   5.4     5.8
-#> 4 Local-linear fit         Worst-case bias     0.9   1.1     1.2
-#> 5                           Standard error     8.3   6.9     5.8
-#> 6                  Root mean squared error     8.4   6.9 **5.9**
+#>          Estimator                Quantity H = 3   H = 4   H = 5
+#> 1      Kernel mean         Worst-case bias   1.5     1.8     2.3
+#> 2                           Standard error   4.6     4.4     4.3
+#> 3                  Root mean squared error   4.8 **4.8**     4.8
+#> 4 Local-linear fit         Worst-case bias   0.2     0.4     0.5
+#> 5                           Standard error   7.5     6.5     5.8
+#> 6                  Root mean squared error   7.5     6.5 **5.8**
 ```

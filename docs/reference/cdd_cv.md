@@ -1,6 +1,6 @@
-# Cross-validation over the number of pre-shock waves
+# Cross-validation over the number of pre-event waves
 
-Two criteria. `"forward"` holds out the last `gap` pre-shock waves, fits
+Two criteria. `"forward"` holds out the last `gap` pre-event waves, fits
 on the `H` waves that precede them, and records the squared
 extrapolation error at the held-out wave; it targets the design's own
 risk, extrapolation `gap` waves ahead, and is computed for every
@@ -46,7 +46,7 @@ cdd_cv(
 
 - onset:
 
-  Onset year of the shock. Pre-shock waves are those strictly before it.
+  Onset year of the event. Pre-event waves are those strictly before it.
 
 - grid:
 
@@ -63,10 +63,10 @@ cdd_cv(
 
 - max_pre:
 
-  For `"forward"`, use only the `max_pre` most recent pre-shock waves as
+  For `"forward"`, use only the `max_pre` most recent pre-event waves as
   training and holdout material (default `2 * max(grid)`), so that the
-  criterion describes extrapolation in the period near the shock rather
-  than over the whole history of the survey. `Inf` uses every pre-shock
+  criterion describes extrapolation in the period near the event rather
+  than over the whole history of the survey. `Inf` uses every pre-event
   wave.
 
 - b:
@@ -119,12 +119,13 @@ A data frame with `H`, `type`, `level`, `age`, the held-out wave
 ## Examples
 
 ``` r
-data(gss_culture)
-cv <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 3:5, type = "forward",
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+cv <- cdd_cv(d, "natrace", onset = 2015, grid = 3:5, type = "forward",
              ages = c(30, 50), b = 5, levels = 1)
 attr(cv, "summary")
 #>   H    type level         mse
-#> 1 3 forward     1 0.004667424
-#> 2 4 forward     1 0.002948638
-#> 3 5 forward     1 0.001705318
+#> 1 3 forward     1 0.007949001
+#> 2 4 forward     1 0.005832076
+#> 3 5 forward     1 0.005023827
 ```

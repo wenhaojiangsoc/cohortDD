@@ -25,25 +25,30 @@ response of every cohort.
 
 ## The question and the data
 
-`gss_culture` is an extract of the cumulative GSS with one row per
-respondent. The design needs three columns, the survey year, the age of
-the respondent, and a survey weight, whose default names are `year`,
-`age`, and `weight`. The item `natrace` is coded 1 for too little, 2 for
-about right, and 3 for too much, and the GSS asks it of a random part of
-each sample.
+`gss_ferguson` is the extract of the cumulative GSS for this case, with
+one row per respondent. The design needs three columns, the survey year,
+the age of the respondent, and a survey weight, whose default names are
+`year`, `age`, and `weight`. The item `natrace` is coded 1 for too
+little, 2 for about right, and 3 for too much, and the GSS asks it of a
+random part of each sample.
 
 ``` r
 
 library(cohortDD)
-data(gss_culture)
+library(patchwork)
+data(gss_ferguson)
 
-gss_culture[gss_culture$year == 2016 & !is.na(gss_culture$natrace), ][1:4,
-            c("year", "age", "sex", "race", "educ", "weight", "natrace")]
-#>       year age sex race educ weight natrace
-#> 59242 2016  47   1    1   16  0.727       1
-#> 59243 2016  61   1    1   12  0.338       1
-#> 59244 2016  72   1    1   16  1.391       2
-#> 59245 2016  43   2    1   12  1.248       2
+gss_ferguson[gss_ferguson$year == 2016 & !is.na(gss_ferguson$natrace), ][1:4,
+             c("year", "age", "sex", "race", "educ", "weight", "natrace", "helpblk")]
+#>       year age sex race educ weight natrace helpblk
+#> 59242 2016  47   1    1   16  0.727       1      NA
+#> 59243 2016  61   1    1   12  0.338       1       3
+#> 59244 2016  72   1    1   16  1.391       2       5
+#> 59245 2016  43   2    1   12  1.248       2      NA
+
+# a small helper that gives a panel its lettered title
+titled <- function(p, title) p + ggplot2::labs(title = title) +
+  ggplot2::theme(plot.title = ggplot2::element_text(face = "bold", size = 10))
 ```
 
 ## The onset and the straddling survey
@@ -58,7 +63,7 @@ before 2015 is a pre-event survey.
 
 ``` r
 
-d <- subset(gss_culture, age <= 84 & post_ferguson14 == 0)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
 table(d$year[!is.na(d$natrace) & d$year >= 2006 & d$year <= 2018])
 #> 
 #> 2006 2008 2010 2012 2014 2016 2018 
@@ -72,13 +77,19 @@ five pre-event surveys, and the arrow is the gap between its extension
 and the first survey after the event. The darker band around the fit is
 its sampling band, and the lighter band adds the largest bias the fit
 could have under the calibrated curvature, which is small here because
-the series was close to a straight line before 2014.
+the series was close to a straight line before 2014. Panel A shows the
+spending item and panel B a second item on the same question, a
+five-point scale from “government should help Blacks” (1) to “no special
+treatment” (5), on which lower values favor help.
 
 ``` r
 
-plot_design(subset(d, year <= 2018), "natrace", onset = 2015, wave = 2016, H = 5,
-            from = 2000, level = 1, scale = 100) +
+a <- plot_design(d, "natrace", onset = 2015, wave = 2016, H = 5,
+                 from = 2000, level = 1, scale = 100) +
   ggplot2::labs(y = "Too little spent on Blacks (%)")
+b <- plot_design(d, "helpblk", onset = 2015, wave = 2016, H = 5, from = 2000, digits = 2) +
+  ggplot2::labs(y = "Help scale (1 = help, 5 = no special treatment)")
+titled(a, "A. Spending on Blacks") | titled(b, "B. Government help for Blacks")
 ```
 
 ![](cohortDD_files/figure-html/design-1.png)
@@ -271,9 +282,9 @@ long-run composition. The weights are built only from surveys up to the
 exposed one, so an estimate for 2016 does not change when later surveys
 are added to the data. Without any adjustment the estimate is 15.8
 points, with controls 16.0, and with both 16.7 (panel C). The adjustment
-moves the estimate by about a point and a half, which is small relative
-to the estimate itself, so the shift is not produced by a change in who
-was interviewed.
+moves the estimate by 0.9 points, which is small relative to the
+estimate itself, so the shift is not produced by a change in who was
+interviewed.
 
 ## The curvature bound: `M`
 
@@ -311,18 +322,22 @@ pl <- do.call(rbind, lapply(list(c(2005, 2006), c(2011, 2012), c(2013, 2014)), f
              controls = ctrl, reweight = comp)))
 post <- est(wave = c(2016, 2018))
 pre_post <- rbind(cbind(placebo = TRUE, pl), cbind(placebo = FALSE, post))
-plot_estimates(pre_post, by = "wave", open = "placebo", scale = 100, vline = 2014.6,
-               xlab = "Survey treated as the first one after an event", ylab = "Estimate (points)") +
-  ggplot2::scale_x_continuous(breaks = seq(2006, 2018, 2))
+pre_post[, c("placebo", "wave", "ate", "lower", "higher")]
+#>   placebo wave    ate   lower higher
+#> 1    TRUE 2006 0.0256 -0.0202 0.0714
+#> 2    TRUE 2012 0.0137 -0.0425 0.0699
+#> 3    TRUE 2014 0.0214 -0.0348 0.0776
+#> 4   FALSE 2016 0.1674  0.1137 0.2210
+#> 5   FALSE 2018 0.2115  0.1449 0.2781
 ```
 
-![](cohortDD_files/figure-html/placebo-1.png)
-
-The estimates at 2006, 2012, and 2014 (open markers) are 2.6, 1.4, 2.1
-points, and none is distinguishable from zero. The estimates at 2016 and
-2018 are 16.7 and 21.1.
+The estimates at 2006, 2012, and 2014 are 2.6, 1.4, 2.1 points, and none
+is distinguishable from zero. The estimates at 2016 and 2018 are 16.7
+and 21.1.
 [`cdd_placebo()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo.md)
-returns the same placebo estimates age by age.
+returns the same placebo estimates age by age. Panel A of the figure in
+the next section draws them as open markers beside the two surveys after
+the event.
 
 ## Cohort groups and the population average
 
@@ -336,8 +351,14 @@ grp <- cdd_groups(d, "natrace", onset = 2015, waves = c(2016, 2018), H = 5, orde
                   levels = 1, controls = ctrl, reweight = comp)
 all2 <- est(wave = c(2016, 2018)); all2$group <- "All ages"; all2$align <- "onset"
 grp2 <- rbind(all2[, names(grp)], grp)
-plot_estimates(grp2, by = "group", series = "wave", scale = 100, ref = main,
-               xlab = "Cohort group (age in 2015)", ylab = "Effect (points)")
+
+a <- plot_estimates(pre_post, by = "wave", open = "placebo", scale = 100, vline = 2014.6,
+                    xlab = "Survey treated as the first one after an event",
+                    ylab = "Estimate (points)") +
+  ggplot2::scale_x_continuous(breaks = seq(2006, 2018, 2))
+b <- plot_estimates(grp2, by = "group", series = "wave", scale = 100, ref = main,
+                    xlab = "Cohort group (age in 2015)", ylab = "Effect (points)")
+titled(a, "A. Before and after the event") | titled(b, "B. Cohort groups, 2016 and 2018")
 ```
 
 ![](cohortDD_files/figure-html/groups-1.png)
@@ -352,8 +373,8 @@ grp[grp$wave == 2016, c("group", "ate", "se", "n1", "n0")]
 #> 4 60-74 0.149 0.0560 246  856
 ```
 
-The filled markers are the 2016 survey and the open ones the 2018
-survey, with the population estimate at the left. In 2016 the four
+In panel B the filled markers are the 2016 survey and the open ones the
+2018 survey, with the population estimate at the left. In 2016 the four
 groups moved by 18.4, 13.9, 19.0, 14.9 points from the youngest to the
 oldest, all inside the band of the population estimate. Adults in their
 sixties responded as much as adults in their twenties, a result that a
@@ -364,16 +385,17 @@ comparison of the young with the old would have reported as no effect.
 Replacing the four groups with every single age gives the profile.
 [`plot_profile()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_profile.md)
 draws the estimate with the sampling interval as the darker band and the
-bias-aware interval as the lighter one, and here the four group
-estimates are overlaid as open circles.
+bias-aware interval as the lighter one, here for the 2016 survey and for
+the 2018 survey, each by age in that survey.
 
 ``` r
 
-prof <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, order = 1, b = 5, ages = 20:70,
-            levels = 1, controls = ctrl, reweight = comp)
-plot_profile(prof, groups = cdd_groups(d, "natrace", onset = 2015, waves = 2016, H = 5, order = 1,
-                                       levels = 1, controls = ctrl, reweight = comp, align = "interview"),
-             scale = 100, ylab = "Effect (points)")
+prof <- function(w) cdd(d, "natrace", onset = 2015, wave = w, H = 5, order = 1, b = 5, ages = 20:70,
+                        levels = 1, controls = ctrl, reweight = comp)
+yl <- ggplot2::coord_cartesian(ylim = c(-25, 60))
+a <- plot_profile(prof(2016), scale = 100, ylab = "Effect (points)") + yl
+b <- plot_profile(prof(2018), scale = 100, ylab = "Effect (points)") + yl
+titled(a, "A. 2016, by age in 2016") | titled(b, "B. 2018, by age in 2018")
 ```
 
 ![](cohortDD_files/figure-html/profile-1.png)
@@ -385,10 +407,11 @@ shape.
 
 ## Later surveys
 
-The 2018 survey observes the same cohorts three years after the onset,
-and the group figure above shows it as the lighter series. The
-population estimate is 21.1 points, and the bias-aware interval is wider
-than in 2016 because the trend is extended further.
+The 2018 survey observes the same cohorts three years after the onset;
+the group figure above shows it as the lighter series and the profile
+figure as panel B. The population estimate is 21.1 points, and the
+bias-aware interval is wider than in 2016 because the trend is extended
+further.
 
 ``` r
 

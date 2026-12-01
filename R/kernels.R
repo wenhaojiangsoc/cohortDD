@@ -1,6 +1,6 @@
 #' Kernel functions over wave rank
 #'
-#' The design applies the kernel to the rank of a pre-shock wave rather than
+#' The design applies the kernel to the rank of a pre-event wave rather than
 #' to its calendar distance, because survey waves are unequally spaced. The
 #' `r`-th most recent of `H` waves is evaluated at `x = (r - 1)/H` (offset by
 #' 0.001 so that the most recent wave is strictly inside the support), so the
@@ -24,7 +24,7 @@ cdd_kernel <- function(kernel = c("triangular", "rectangular", "epanechnikov", "
 
 #' Wave weights from a kernel applied to wave rank
 #'
-#' @param waves Numeric vector of the pre-shock waves to be used (any order).
+#' @param waves Numeric vector of the pre-event waves to be used (any order).
 #' @param kernel Kernel name, see [cdd_kernel()].
 #' @return Named numeric vector of kernel weights, names are the waves, most
 #'   recent wave first. Weights are unnormalized; [cdd()] rescales them so the

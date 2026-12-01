@@ -1,16 +1,16 @@
 # Cohort Discontinuity estimator
 
-Estimates the effect of a period shock with onset `onset` on the cohorts
+Estimates the effect of a period event with onset `onset` on the cohorts
 observed in survey wave `wave`, one target age at a time, by
-extrapolating the cohort trend at that age from the `H` pre-shock waves.
+extrapolating the cohort trend at that age from the `H` pre-event waves.
 Respondents aged within `b` years of the target age are pooled; the
 survey wave is the running variable within the band. With `order = 1`
 the extrapolant is the kernel- weighted local-linear fit (the default);
-with `order = 0` it is the kernel-weighted mean of the pre-shock
+with `order = 0` it is the kernel-weighted mean of the pre-event
 outcomes. Both are linear smoothers, and the function returns the
 quantities the theory needs: the effect, its plug-in standard error
 (treated-mean variance plus the variance of the extrapolated
-counterfactual), the bias factor `bb` (half the sum, over pre-shock
+counterfactual), the bias factor `bb` (half the sum, over pre-event
 surveys, of the absolute smoother weight times the squared distance of
 the survey from the target; a bound valid for any weights and the one
 used for the bias-aware interval), the exact worst-case factor of the
@@ -62,7 +62,7 @@ cdd(
 
 - onset:
 
-  Onset year of the shock. Pre-shock waves are those strictly before it.
+  Onset year of the event. Pre-event waves are those strictly before it.
 
 - wave:
 
@@ -71,7 +71,7 @@ cdd(
 
 - H:
 
-  Number of pre-shock waves (the bandwidth in waves).
+  Number of pre-event waves (the bandwidth in waves).
 
 - b:
 
@@ -163,13 +163,14 @@ Design.
 ## Examples
 
 ``` r
-data(gss_culture)
-fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+fit <- cdd(d, "natrace", onset = 2015, wave = 2016, H = 5, b = 5,
            ages = c(25, 45, 65), controls = c("factor(race)", "factor(sex)", "educ"),
            reweight = c("factor(race)", "factor(sex)"))
 fit[fit$level == "1", c("age", "ate", "se", "bb")]
-#>  age      ate      se    bb
-#>   25 -0.12850 0.05938 15.83
-#>   45 -0.14639 0.05409 15.51
-#>   65 -0.03386 0.06622 16.87
+#>  age    ate      se    bb
+#>   25 0.2199 0.05745 25.52
+#>   45 0.1304 0.05820 25.52
+#>   65 0.1088 0.06282 24.12
 ```

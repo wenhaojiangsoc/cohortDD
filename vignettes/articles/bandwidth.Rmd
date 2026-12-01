@@ -7,24 +7,26 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 options(width = 100, digits = 3)
 ```
 
-Two choices must be made before running `cdd()`: which extrapolant to use (`order`) and how many pre-shock surveys to use (`H`).
-This article explains the trade-off, shows how `cdd_bandwidth()` scores each combination by its estimated mean squared error, and shows how forward cross-validation with `cdd_cv()` checks the choice against held-out pre-shock surveys.
+Two choices must be made before running `cdd()`: which extrapolant to use (`order`) and how many pre-event surveys to use (`H`).
+This article explains the trade-off, shows how `cdd_bandwidth()` scores each combination by its estimated mean squared error, and shows how forward cross-validation with `cdd_cv()` checks the choice against held-out pre-event surveys.
 
 ```{r load}
 library(cohortDD)
 library(ggplot2)
-data(gss_culture)
+library(patchwork)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
 
 ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
-The choice exists only when there are several pre-shock surveys. The George Floyd example of the [replication article](floyd.html) has one, so this article uses the 1992-93 shock in the General Social Survey, outcome `homosex`, level 1 ("always wrong").
+The example is the case of the [Get started](../articles/cohortDD.html) article: Ferguson in the General Social Survey, outcome `natrace`, level 1 ("too little"), with onset 2015 and exposed survey 2016. The choice exists only when there are several pre-event surveys; the George Floyd example of the [replication article](floyd.html) has one and leaves nothing to choose.
 
 ## The trade-off
 
 The error of the estimate has a bias part and a variance part, and the two choices move them in opposite directions.
 
-* A larger `H` averages over more pre-shock surveys, which lowers the variance. It also reaches further back in time, where the cohort trend may differ from its value at the target, which raises the bias.
+* A larger `H` averages over more pre-event surveys, which lowers the variance. It also reaches further back in time, where the cohort trend may differ from its value at the target, which raises the bias.
 * The kernel mean has a small variance and is biased by the slope of the cohort trend. The local-linear fit removes the slope bias and is biased only by curvature, and it has a larger variance.
 
 When the cohort trend is close to flat, the kernel mean is the better estimator because its slope bias is small and its variance is low.
@@ -42,7 +44,7 @@ For the kernel mean the leading bias is the slope of the cohort trend times the 
 Its estimated MSE is the square of that slope bias plus the curvature bound, plus the squared standard error.
 
 The slope is a pilot estimate.
-It is the slope, at the exposed survey, of a quadratic in survey year fitted to all pre-shock surveys in the age band.
+It is the slope, at the exposed survey, of a quadratic in survey year fitted to all pre-event surveys in the age band.
 The same quadratic supplies the rule-of-thumb curvature used for `M` when `M = NULL`.
 The pilot values do not depend on `H`, so the comparison across windows is driven by the bias factor, the mean distance, and the standard error.
 The derivations are in the article that accompanies the package.
@@ -50,12 +52,12 @@ The derivations are in the article that accompanies the package.
 ## Running `cdd_bandwidth()`
 
 The function runs `cdd()` for every `H` in `grid` and both extrapolants, and averages the estimated MSE over the target ages.
-The grid cannot exceed the number of pre-shock surveys in the data.
-In the running example the grid stops at six surveys, which reach back to 1985.
+The grid cannot exceed the number of pre-event surveys in the data.
+In the running example the grid runs from three to eight surveys, the longest of which reaches back to 2000.
 
 ```{r bw}
-bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
-                    grid = 2:6, orders = c(0, 1),
+bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016,
+                    grid = 3:8, orders = c(0, 1),
                     ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
 bw
 ```
@@ -84,27 +86,21 @@ Bold marks the smallest root mean squared error in each block.
 Its arguments `estimates` and `cv` add the estimates at each window and the forward cross-validation error as further rows, as in the [Get started](cohortDD.html) article.
 
 ```{r bw-table}
-knitr::kable(cdd_bandwidth_table(bw, scale = 100), align = "llccccc")
+knitr::kable(cdd_bandwidth_table(bw, scale = 100), align = "llcccccc")
 ```
 
-`plot_bandwidth()` draws the first table.
-
-```{r bw-plot, fig.height = 3.8, fig.alt = "Root estimated mean squared error against the number of pre-shock surveys for the kernel mean and the local-linear fit."}
-plot_bandwidth(bw, level = "1") +
-  labs(x = "Number of pre-shock surveys H", y = "Root estimated MSE")
-```
-
-Each line is one extrapolant, the vertical axis is the square root of the estimated MSE, and the open circle marks the minimizing window of each line.
-The usual shape is visible.
-For the local-linear fit the estimated MSE is high at small `H`, where a line through two or three survey means is noisy, and it turns up again at large `H`, where the bias factor grows.
-For the kernel mean the variance is small at every `H`, and the estimated MSE rises with `H` because a longer window lies further from the target on average.
+`plot_bandwidth()` draws the first table; it is shown below as panel A of the figure in the section on forward cross-validation, beside the cross-validation error.
+In that panel each line is one extrapolant, the vertical axis is the square root of the estimated MSE, and the open circle marks the minimizing window of each line.
+For the kernel mean the variance is small at every `H`, and the estimated MSE rises with `H` because a longer window lies further from the target on average and so carries more slope bias.
+For the local-linear fit the estimated MSE is high at small `H`, where a line through three survey means is noisy, and falls as surveys are added.
+In a series with more curvature it would turn up again at large `H`, where the bias factor grows; here the series was close to a straight line before 2014, so the curve keeps falling over this grid.
 
 ### How to read the result
 
 The selection is a guide and not a rule that must be followed mechanically.
 Three points help in using it.
 
-1. The ranking of the two extrapolants depends on the pilot slope. If the pre-shock trend is flat, the kernel mean is selected. If one has substantive reasons to expect a sloping cohort trend, the local-linear fit is the safer choice even when its estimated MSE is somewhat larger, because its bias bound does not depend on the slope.
+1. The ranking of the two extrapolants depends on the pilot slope. If the pre-event trend is flat, as it is here, the kernel mean is selected. If one has substantive reasons to expect a sloping cohort trend, the local-linear fit is the safer choice even when its estimated MSE is somewhat larger, because its bias bound does not depend on the slope.
 2. A flat stretch of the curve means that neighbouring windows are about equally good. Prefer a window in the flat stretch over one at the edge of the grid.
 3. Report the estimate under both extrapolants at their selected windows. Agreement between them is evidence that the choice does not drive the conclusion.
 
@@ -112,9 +108,9 @@ The estimates under the two selected combinations can be compared directly.
 
 ```{r compare}
 ages <- seq(25, 65, by = 10)
-f_mean <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = h0, b = 5,
+f_mean <- cdd(d, "natrace", onset = 2015, wave = 2016, H = h0, b = 5,
               order = 0, ages = ages, levels = 1, controls = ctl)
-f_lin  <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = h1, b = 5,
+f_lin  <- cdd(d, "natrace", onset = 2015, wave = 2016, H = h1, b = 5,
               order = 1, ages = ages, levels = 1, controls = ctl)
 
 data.frame(age = ages,
@@ -139,8 +135,8 @@ Passing a number fixes the bound for all ages.
 A larger `M` penalizes long windows more heavily and moves the selected `H` down.
 
 ```{r bw-M}
-bw_M <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
-                      grid = 2:6, M = 0.005,
+bw_M <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016,
+                      grid = 3:8, M = 0.005,
                       ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
 bw_M$selected
 ```
@@ -148,16 +144,16 @@ bw_M$selected
 ## Forward cross-validation
 
 The estimated MSE relies on pilot values for the slope and the curvature.
-Forward cross-validation checks the choice of `H` without them, by doing on the pre-shock surveys what the design does at the shock.
+Forward cross-validation checks the choice of `H` without them, by doing on the pre-event surveys what the design does at the event.
 
-For each candidate `H` and each pre-shock survey that has at least `H` surveys before it, `cdd_cv()` treats that survey as if it were an exposed survey, extrapolates to it from the `H` surveys that precede it, and records the squared difference between the observed mean and the extrapolation.
-No shock occurred at these dates, so the difference is extrapolation error plus sampling noise.
+For each candidate `H` and each pre-event survey that has at least `H` surveys before it, `cdd_cv()` treats that survey as if it were an exposed survey, extrapolates to it from the `H` surveys that precede it, and records the squared difference between the observed mean and the extrapolation.
+No event occurred at these dates, so the difference is extrapolation error plus sampling noise.
 The criterion is the average of the squared differences.
 
 ```{r cv}
-cv1 <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 2:5, type = "forward",
+cv1 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
               order = 1, ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
-cv0 <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 2:5, type = "forward",
+cv0 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
               order = 0, ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
 
 head(cv1)
@@ -172,15 +168,20 @@ cv <- rbind(cbind(extrapolant = "Local-linear fit", attr(cv1, "summary")),
 cv
 ```
 
-```{r cv-plot, fig.height = 3.8, fig.alt = "Root mean squared forward prediction error against the number of pre-shock surveys for both extrapolants."}
-ggplot(cv, aes(H, sqrt(mse), linetype = extrapolant)) +
-  geom_line() + geom_point(size = 1.6) +
-  labs(x = "Number of pre-shock surveys H", y = "Root mean squared forward prediction error",
-       linetype = NULL) +
-  theme_cdd()
+```{r cv-plot, fig.width = 9, fig.height = 3.9, message = FALSE, warning = FALSE, fig.alt = "Two panels. A: root estimated mean squared error by number of pre-event surveys for both extrapolants. B: root mean squared forward prediction error for both."}
+ttl <- theme(plot.title = element_text(face = "bold", size = 10))
+a <- plot_bandwidth(bw, scale = 100) +
+  labs(y = "Root estimated MSE (points)", title = "A. Estimated mean squared error") + ttl
+b <- ggplot(cv, aes(H, 100 * sqrt(mse), linetype = extrapolant)) +
+  geom_line(colour = "#00539B") + geom_point(colour = "#00539B", size = 1.6) +
+  scale_linetype_manual(values = c("Kernel mean" = "solid", "Local-linear fit" = "dashed")) +
+  labs(x = "Number of pre-event surveys H", y = "Root forward prediction error (points)",
+       linetype = NULL, title = "B. Forward cross-validation") +
+  theme_cdd() + ttl
+a | b
 ```
 
-Read the plot in the same way as the estimated MSE: a lower value means that this combination predicted held-out pre-shock surveys better.
+Read panel B in the same way as the estimated MSE in panel A: a lower value means that this combination predicted held-out pre-event surveys better.
 Three features of the criterion matter when reading it.
 
 * Every squared error contains the sampling variance of the held-out survey mean, which is the same for all `H`. Differences between windows are therefore informative, and the level is not.
@@ -190,11 +191,11 @@ Three features of the criterion matter when reading it.
 with(cv1, table(H, holdout))
 ```
 
-* The argument `gap` sets how far ahead the prediction is made, counted in surveys. The default `gap = 1` predicts the next survey, which matches an exposed survey that is the first one after the shock. The argument `max_pre` limits the exercise to the most recent pre-shock surveys so that the criterion describes the period near the shock.
+* The argument `gap` sets how far ahead the prediction is made, counted in surveys. The default `gap = 1` predicts the next survey, which matches an exposed survey that is the first one after the event. The argument `max_pre` limits the exercise to the most recent pre-event surveys so that the criterion describes the period near the event.
 
 `cdd_cv(type = "loo")` is a different criterion.
 It leaves out one survey inside the window and predicts it from the others, which is interpolation.
-It is provided for comparison with earlier applications of the design, and the forward criterion is the one that matches the extrapolation the design performs.
+It is provided for comparison, and the forward criterion is the one that matches the extrapolation the design performs.
 
 ## The comparison in an idealized design
 
@@ -208,10 +209,12 @@ attr(r, "h_star")
 
 ideal <- rbind(data.frame(h = r$h, rmse = sqrt(r$risk0), extrapolant = "Kernel mean"),
                data.frame(h = r$h, rmse = sqrt(r$risk1), extrapolant = "Local-linear fit"))
-ggplot(ideal, aes(h, rmse, linetype = extrapolant)) +
+ggplot(ideal, aes(h, rmse, colour = extrapolant)) +
   geom_line() +
-  labs(x = "Window length h (years)", y = "Root MSE", linetype = NULL) +
-  theme_cdd()
+  scale_colour_manual(values = c("Kernel mean" = "#7FA3CC", "Local-linear fit" = "#00539B")) +
+  labs(x = "Window length h (years)", y = "Root MSE", colour = NULL) +
+  theme_cdd() +
+  theme(legend.position = "bottom", panel.grid.major.y = element_line(colour = "grey93", linewidth = 0.3))
 ```
 
 The attribute `"h_star"` gives the minimizing window length for each extrapolant.

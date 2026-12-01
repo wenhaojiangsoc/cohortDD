@@ -37,11 +37,11 @@ plot_design(
 \item{outcome}{Name of the outcome column. Categorical outcomes are expanded
 into one linear probability equation per level unless \code{continuous = TRUE}.}
 
-\item{onset}{Onset year of the shock. Pre-shock waves are those strictly before it.}
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
 
 \item{wave}{The treated survey wave (year) whose respondents are the treated sample.}
 
-\item{H}{Number of pre-shock waves (the bandwidth in waves).}
+\item{H}{Number of pre-event waves (the bandwidth in waves).}
 
 \item{lo, hi}{Age range of respondents to pool.}
 
@@ -57,7 +57,7 @@ into one linear probability equation per level unless \code{continuous = TRUE}.}
 
 \item{col_fit}{Colour of the fit, its bands, and the counterfactual point.}
 
-\item{col_window}{Fill of the pre-shock window.}
+\item{col_window}{Fill of the pre-event window.}
 
 \item{col_cf}{Colour of the gap arrow and its label.}
 
@@ -85,10 +85,10 @@ exposed survey.
 }
 \description{
 Survey means of the outcome for a given age range, each with its sampling
-interval; the kernel-weighted fit through the \code{H} pre-shock surveys and its
+interval; the kernel-weighted fit through the \code{H} pre-event surveys and its
 extension to the exposed survey; the extrapolated counterfactual (a filled
 point); and the gap between it and the observed mean (an arrow labeled with
-its value). Observed means are filled before the shock and open after.
+its value). Observed means are filled before the event and open after.
 }
 \details{
 With \code{bands = TRUE} the fit carries two bands. The darker one is its
@@ -96,14 +96,14 @@ sampling band. The lighter one adds the worst-case bias of the fit at each
 point, so it widens along the extension. For the local-linear fit
 (\code{order = 1}) the bias is the curvature bound \code{M} times the bias factor of
 the fit at that point. For the kernel mean (\code{order = 0}) it is the slope
-bias, the absolute slope of the pre-shock series times the distance from
+bias, the absolute slope of the pre-event series times the distance from
 the weighted centre of the window, plus the curvature term. When \code{M} is
 \code{NULL} both the curvature and the slope are calibrated as in \code{\link[=cdd]{cdd()}}, from
-a quadratic in survey year fitted to all pre-shock surveys. The figure
+a quadratic in survey year fitted to all pre-event surveys. The figure
 uses no covariates and no composition weights, so its gap is the raw one.
 }
 \examples{
-data(gss_culture)
-plot_design(subset(gss_culture, year <= 2000), "homosex", onset = 1992, wave = 1993,
-            H = 5, from = 1985, level = 1, scale = 100)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+plot_design(d, "natrace", onset = 2015, wave = 2016, H = 5, from = 2000, level = 1, scale = 100)
 }

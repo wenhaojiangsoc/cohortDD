@@ -7,7 +7,7 @@
 wave_weights(waves, kernel = "triangular")
 }
 \arguments{
-\item{waves}{Numeric vector of the pre-shock waves to be used (any order).}
+\item{waves}{Numeric vector of the pre-event waves to be used (any order).}
 
 \item{kernel}{Kernel name, see \code{\link[=cdd_kernel]{cdd_kernel()}}.}
 }

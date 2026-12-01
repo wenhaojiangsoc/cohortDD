@@ -14,7 +14,7 @@ The estimator, its print and summary methods.
 ## Choosing the extrapolant and window
 
 Estimated mean squared error of the kernel mean and the local-linear fit
-for each number of pre-shock surveys, forward cross-validation, and the
+for each number of pre-event surveys, forward cross-validation, and the
 closed-form comparison in an idealized design.
 
 - [`cdd_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth.md)
@@ -22,17 +22,17 @@ closed-form comparison in an idealized design.
 - [`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
   : Table of the window and extrapolant selection
 - [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md)
-  : Cross-validation over the number of pre-shock waves
+  : Cross-validation over the number of pre-event waves
 - [`cdd_risk_ideal()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_risk_ideal.md)
   : Closed-form mean squared error and optimal window in the evenly
   spread design
 
 ## Placebo and falsification tests
 
-Placebo shocks, placebo adjustment, and the breakdown curvature.
+Placebo dates, placebo adjustment, and the breakdown curvature.
 
 - [`cdd_placebo()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo.md)
-  : Placebo shocks
+  : Placebo dates
 - [`cdd_placebo_summary()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_placebo_summary.md)
   : Placebo summary: dispersion of pseudo-effects
 - [`cdd_adjust()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_adjust.md)
@@ -55,7 +55,7 @@ average.
 ## Plotting
 
 - [`plot_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_bandwidth.md)
-  : Plot estimated mean squared error against the number of pre-shock
+  : Plot estimated mean squared error against the number of pre-event
   surveys
 - [`plot_design()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_design.md)
   : Plot the design at the aggregate level
@@ -71,8 +71,8 @@ average.
 
 ## Data
 
-- [`gss_culture`](https://wenhaojiangsoc.github.io/cohortDD/reference/gss_culture.md)
-  : General Social Survey extract for cultural attitudes, 1972-2024
+- [`gss_ferguson`](https://wenhaojiangsoc.github.io/cohortDD/reference/gss_ferguson.md)
+  : General Social Survey extract for the Ferguson example, 1972-2018
 - [`ces_police`](https://wenhaojiangsoc.github.io/cohortDD/reference/ces_police.md)
   : Cooperative Election Study extract on attitudes toward the police,
   2016-2022

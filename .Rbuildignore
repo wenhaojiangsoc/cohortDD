@@ -9,3 +9,4 @@
 ^vignettes/articles$
 ^\.gitignore$
 ^data-raw$
+^README\.html$

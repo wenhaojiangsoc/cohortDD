@@ -5,14 +5,14 @@
 # Cohort Discontinuity Design <img src="man/figures/logo-animated.svg" align="right" height="160" alt="cohortDD logo" />
 
 `cohortDD` is an R package for the cohort discontinuity design (CDD). A
-period shock reaches everyone alive at the same date, so no unexposed
-group exists at that date. The design compares respondents of a given
-age in a survey taken after the shock with respondents who were the same
-age in the surveys just before it, and it uses the trend across those
-earlier cohorts to extrapolate what the exposed cohort would have
-reported without the shock. The gap between the observed mean and the
-extrapolated one estimates the effect of the shock on that cohort,
-`Delta_c(k)`, at `k` years since onset, and repeating the comparison age
+public event with a date reaches everyone alive at that date, so no
+unexposed group exists afterward. The design compares respondents of a
+given age in a survey taken after the event with respondents who were
+the same age in the surveys just before it, and it uses the trend across
+those earlier cohorts to extrapolate what the exposed cohort would have
+reported without the event. The gap between the observed mean and the
+extrapolated one estimates the effect of the event on that cohort a
+given number of years after its onset, and repeating the comparison age
 by age gives the effect for every birth cohort.
 
 The package needs only repeated cross-sectional surveys with the survey
@@ -30,17 +30,17 @@ remotes::install_github("wenhaojiangsoc/cohortDD")
 The example is the killing of Michael Brown in Ferguson, Missouri, on
 August 9, 2014, and the share of Americans who say the country spends
 too little on improving the conditions of Blacks. The data are the
-bundled extract of the General Social Survey, `gss_culture`. The call
-below drops the 2014 interviews conducted after August 9 and estimates
-the effect on each cohort aged 20 to 70 in 2016, from a local-linear fit
-(`order = 1`) through the five surveys before the event (`H = 5`, the
-surveys of 2006 to 2014), pooling respondents within five years of each
-target age (`b = 5`).
+bundled extract of the General Social Survey for this case,
+`gss_ferguson`. The call below drops the 2014 interviews conducted after
+August 9 and estimates the effect on each cohort aged 20 to 70 in 2016,
+from a local-linear fit (`order = 1`) through the five surveys before
+the event (`H = 5`, the surveys of 2006 to 2014), pooling respondents
+within five years of each target age (`b = 5`).
 
 ``` r
 library(cohortDD)
-data(gss_culture)
-d <- subset(gss_culture, age <= 84 & post_ferguson14 == 0)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
 
 fit <- cdd(d, outcome = "natrace", onset = 2015, wave = 2016,
            H = 5, order = 1, b = 5, ages = 20:70, levels = 1,
@@ -60,46 +60,26 @@ share saying too little, `se` is its standard error, and `lower` and
 `higher` bound the 95 percent sampling interval.
 
 ``` r
-plot_design(subset(d, year <= 2018), "natrace", onset = 2015, wave = 2016, H = 5,
-            from = 2000, level = 1, scale = 100) +
+library(patchwork)
+titled <- function(p, title) p + ggplot2::labs(title = title) +
+  ggplot2::theme(plot.title = ggplot2::element_text(face = "bold", size = 10))
+
+a <- plot_design(d, "natrace", onset = 2015, wave = 2016, H = 5,
+                 from = 2000, level = 1, scale = 100) +
   ggplot2::labs(y = "Too little spent on Blacks (%)")
+b <- plot_profile(fit, scale = 100, ylab = "Effect in 2016 (points)")
+titled(a, "A. The design") | titled(b, "B. The age profile")
 ```
 
-``` r
-groups <- cdd_groups(d, "natrace", onset = 2015, wave = 2016, H = 5, order = 1, levels = 1,
-                     controls = c("factor(race)", "factor(sex)", "educ"),
-                     reweight = c("factor(race)", "factor(sex)"), align = "interview")
-plot_profile(fit, groups = groups, scale = 100, ylab = "Effect (points)")
-```
+<img src="man/figures/README-example-1.png" alt="Two panels. A: share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016. B: estimated effect of Ferguson on that share by age in 2016." width="100%" />
 
-<div class="cdd-figs">
-
-<table>
-
-<tr>
-
-<td width="50%" valign="top">
-
-<img src="man/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%" /><br /><em>The
-design.</em> Survey means for ages 20 to 70 with 95 percent intervals.
+Panel A shows survey means for ages 20 to 70 with 95 percent intervals.
 The line is the fit through the five pre-event surveys (shaded), with
-its sampling band and, lighter, the worst-case bias. The arrow is the
-gap between its extension and the first survey after the event.
-</td>
-
-<td width="50%" valign="top">
-
-<img src="man/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%" /><br /><em>The
-age profile.</em> The estimated effect for each cohort by age in 2016.
-The darker band is the 95 percent sampling interval and the lighter band
-the bias-aware interval. Open circles are estimates for four age groups.
-</td>
-
-</tr>
-
-</table>
-
-</div>
+its sampling band and, lighter, the worst-case bias, and the arrow is
+the gap between its extension and the first survey after the event.
+Panel B shows the estimated effect for each cohort by age in 2016, with
+the 95 percent sampling interval as the darker band and the bias-aware
+interval as the lighter one.
 
 `plot_design()` shows the comparison for all ages pooled, and
 `plot_profile()` shows it cohort by cohort. The share saying too little
@@ -116,8 +96,8 @@ article goes through this case one specification at a time.
 |----|----|----|
 | What does each specification do, on one worked case? | [Get started](articles/cohortDD.html) | `cdd()`, `cdd_popavg()`, `cdd_bandwidth_table()`, `plot_estimates()` |
 | What does the estimator compute, and how are the intervals built? | [The estimator and its inference](articles/estimator.html) | `cdd()`, `cdd_breakdown()`, `wave_weights()` |
-| Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](articles/bandwidth.html) | `cdd_bandwidth()`, `cdd_bandwidth_table()`, `cdd_cv()` |
-| Could the estimate arise without a shock? | [Tests and falsification](articles/tests.html) | `cdd_placebo()`, `cdd_adjust()`, `cdd_placebo_summary()` |
+| Kernel mean or local-linear fit, and how many pre-event surveys? | [Choosing the extrapolant and the window](articles/bandwidth.html) | `cdd_bandwidth()`, `cdd_bandwidth_table()`, `cdd_cv()` |
+| Could the estimate arise without an event? | [Tests and falsification](articles/tests.html) | `cdd_placebo()`, `cdd_adjust()`, `cdd_placebo_summary()` |
 | Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_estimates()`, `plot_dynamics()`, `plot_bandwidth()` |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](articles/groups.html) | `cdd_groups()`, `cdd_popavg()`, `cdd_design()` |
 | How does the design relate to a difference-in-differences? | [Replicating a difference-in-differences](articles/floyd.html) | `cdd()`, `cdd_groups()` |

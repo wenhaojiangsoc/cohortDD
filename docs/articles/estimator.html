@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,39 +84,41 @@ are in the article that accompanies the package.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_ferguson</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">gss_ferguson</span>, <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">84</span> <span class="op">&amp;</span> <span class="va">post_ferguson14</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="setup-at-one-target-age">Setup at one target age<a class="anchor" aria-label="anchor" href="#setup-at-one-target-age"></a>
 </h2>
-<p>The running example is the 1992-93 shock and the outcome
-<code>homosex</code>, level 1 (“always wrong”). The George Floyd example
-of the <a href="floyd.html">replication article</a> has one pre-shock
-survey, which leaves no cohort trend to fit; this article therefore uses
-a General Social Survey example with five pre-shock surveys. The onset
-is 1992 and the exposed survey is 1993, one year later
-(<code>k = 1</code>). Take the target age 45 with age half-width
-<code>b = 5</code>. The age band then contains respondents aged 40 to 50
-in every survey. In the 1993 survey these respondents were born around
-1948. In an earlier survey the respondents of the same ages were born
-earlier by the number of years between the two surveys.</p>
+<p>The running example is the case of the <a href="../articles/cohortDD.html">Get started</a> article: the killing of
+Michael Brown in Ferguson, Missouri, in August 2014, and the share
+saying the country spends too little on improving the conditions of
+Blacks (<code>natrace</code>, level 1). The data are
+<code>gss_ferguson</code>, with the 2014 interviews conducted after
+August 9 dropped. The onset is coded 2015 and the exposed survey is
+2016. Take the target age 45 with age half-width <code>b = 5</code>. The
+age band then contains respondents aged 40 to 50 in every survey. In the
+2016 survey these respondents were born around 1971. In an earlier
+survey the respondents of the same ages were born earlier by the number
+of years between the two surveys.</p>
 <p>Measure each survey by its distance in years from the exposed survey,
-which the code below calls <code>u</code>. The pre-shock surveys of 1987
-to 1991 sit 6 to 2 years before it, so <code>u</code> runs from -6 to
--2. At a fixed age, this distance is also a distance in birth years:
-respondents aged 45 in 1987 were born six years before the target
-cohort. The pre-shock surveys therefore show what successive cohorts
-answered at this age without the shock. What the design needs is the
-answer the target cohort would have given at this age without the shock,
+which the code below calls <code>u</code>. The five pre-event surveys of
+2006 to 2014 sit 10 to 2 years before it, so <code>u</code> runs from
+-10 to -2. At a fixed age, this distance is also a distance in birth
+years: respondents aged 45 in 2006 were born ten years before the target
+cohort. The pre-event surveys therefore show what successive cohorts
+answered at this age without the event. What the design needs is the
+answer the target cohort would have given at this age without the event,
 the counterfactual at <code>u = 0</code>, and the effect is the mean of
 the exposed respondents minus that counterfactual. The first quantity is
 observed. The second must be extrapolated, because no survey observes
-the target cohort at this age without the shock.</p>
+the target cohort at this age without the event.</p>
 <p>The code below computes the survey means in the age band.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">band</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">homosex</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">40</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">50</span><span class="op">)</span></span>
-<span><span class="va">band</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">band</span><span class="op">$</span><span class="va">homosex</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">band</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">d</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">natrace</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">40</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">band</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">band</span><span class="op">$</span><span class="va">natrace</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">band</span>, <span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1987</span><span class="op">:</span><span class="fl">1991</span><span class="op">)</span></span>
+<span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">band</span>, <span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2006</span>, <span class="fl">2014</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">by_survey</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">pre</span>, <span class="va">pre</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
 <span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">by_survey</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -125,50 +127,50 @@ the target cohort at this age without the shock.</p>
 <span>  wsum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">by_survey</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  row.names <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">cells</span><span class="op">$</span><span class="va">u</span> <span class="op">&lt;-</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span> <span class="op">-</span> <span class="fl">1993</span></span>
+<span><span class="va">cells</span><span class="op">$</span><span class="va">u</span> <span class="op">&lt;-</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span> <span class="op">-</span> <span class="fl">2016</span></span>
 <span></span>
-<span><span class="va">exposed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">band</span>, <span class="va">year</span> <span class="op">==</span> <span class="fl">1993</span><span class="op">)</span></span>
+<span><span class="va">exposed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">band</span>, <span class="va">year</span> <span class="op">==</span> <span class="fl">2016</span><span class="op">)</span></span>
 <span><span class="va">ybar_exposed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">exposed</span><span class="op">$</span><span class="va">y</span>, <span class="va">exposed</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cells</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"u"</span>, <span class="st">"n"</span>, <span class="st">"ybar"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   year  u   n  ybar</span></span>
-<span><span class="co">#&gt; 1 1987 -6 310 0.763</span></span>
-<span><span class="co">#&gt; 2 1988 -5 172 0.752</span></span>
-<span><span class="co">#&gt; 3 1989 -4 191 0.699</span></span>
-<span><span class="co">#&gt; 4 1990 -3 167 0.788</span></span>
-<span><span class="co">#&gt; 5 1991 -2 181 0.767</span></span>
+<span><span class="co">#&gt;   year   u   n  ybar</span></span>
+<span><span class="co">#&gt; 1 2006 -10 334 0.417</span></span>
+<span><span class="co">#&gt; 2 2008  -8 188 0.386</span></span>
+<span><span class="co">#&gt; 3 2010  -6 179 0.323</span></span>
+<span><span class="co">#&gt; 4 2012  -4 171 0.300</span></span>
+<span><span class="co">#&gt; 5 2014  -2 161 0.305</span></span>
 <span><span class="va">ybar_exposed</span></span>
-<span><span class="co">#&gt; [1] 0.633</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.397</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="two-extrapolants">Two extrapolants<a class="anchor" aria-label="anchor" href="#two-extrapolants"></a>
 </h2>
 <p>Both extrapolants estimate the counterfactual as a weighted
-combination of the pre-shock survey means, with weights that sum to one,
+combination of the pre-event survey means, with weights that sum to one,
 and the effect estimate is the exposed mean minus that combination. They
 differ in the weights.</p>
 <p><strong>Kernel mean</strong> (<code>order = 0</code>). The
-counterfactual is a weighted average of the pre-shock means. All weights
+counterfactual is a weighted average of the pre-event means. All weights
 are positive. It assumes that the cohort trend is flat over the window,
 so a trend with a slope biases it.</p>
 <p><strong>Local-linear fit</strong> (<code>order = 1</code>). The
 counterfactual is the value at <code>u = 0</code> of a weighted
-regression line fitted to the pre-shock means. It follows a linear
+regression line fitted to the pre-event means. It follows a linear
 cohort trend exactly, and only curvature biases it. The price is a
 larger variance, because extrapolating a fitted line amplifies the noise
 in the survey means.</p>
 <div class="section level3">
 <h3 id="kernel-weights">Kernel weights<a class="anchor" aria-label="anchor" href="#kernel-weights"></a>
 </h3>
-<p>Each pre-shock survey receives a kernel weight that declines with its
-distance from the shock. The kernel is applied to the rank of the survey
-and not to its calendar year, because surveys are unevenly spaced.
+<p>Each pre-event survey receives a kernel weight that declines with its
+distance from the event. The kernel is applied to the rank of the survey
+and not to its calendar year, because surveys may be unevenly spaced.
 <code><a href="../reference/wave_weights.html">wave_weights()</a></code> returns these weights.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/wave_weights.html">wave_weights</a></span><span class="op">(</span><span class="fl">1987</span><span class="op">:</span><span class="fl">1991</span>, kernel <span class="op">=</span> <span class="st">"triangular"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  1991  1990  1989  1988  1987 </span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/wave_weights.html">wave_weights</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2006</span>, <span class="fl">2014</span>, <span class="fl">2</span><span class="op">)</span>, kernel <span class="op">=</span> <span class="st">"triangular"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  2014  2012  2010  2008  2006 </span></span>
 <span><span class="co">#&gt; 0.999 0.799 0.599 0.399 0.199</span></span></code></pre></div>
-<p>The most recent pre-shock survey has the largest weight and the
+<p>The most recent pre-event survey has the largest weight and the
 earliest of the <code>H</code> surveys has the smallest positive weight.
 Other choices are <code>"rectangular"</code>,
 <code>"epanechnikov"</code>, and <code>"gaussian"</code>.</p>
@@ -195,87 +197,87 @@ sums of <code>u</code> and of <code>u</code> squared.</p>
 <span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span> <span class="op">&lt;-</span> <span class="va">cells</span><span class="op">$</span><span class="va">omega</span> <span class="op">*</span> <span class="op">(</span><span class="va">S2</span> <span class="op">-</span> <span class="va">S1</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">S0</span> <span class="op">*</span> <span class="va">S2</span> <span class="op">-</span> <span class="va">S1</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">cells</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"u"</span>, <span class="st">"l_mean"</span>, <span class="st">"l_linear"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   year  u l_mean l_linear</span></span>
-<span><span class="co">#&gt; 1 1987 -6  0.108   -0.423</span></span>
-<span><span class="co">#&gt; 2 1988 -5  0.127   -0.248</span></span>
-<span><span class="co">#&gt; 3 1989 -4  0.213   -0.005</span></span>
-<span><span class="co">#&gt; 4 1990 -3  0.233    0.445</span></span>
-<span><span class="co">#&gt; 5 1991 -2  0.319    1.230</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span>, weight <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">l_mean</span>,   extrapolant <span class="op">=</span> <span class="st">"Kernel mean"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span>, weight <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span>, extrapolant <span class="op">=</span> <span class="st">"Local-linear fit"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">w_long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>, <span class="va">weight</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#1B2A41"</span>, width <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">extrapolant</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Pre-shock survey"</span>, y <span class="op">=</span> <span class="st">"Weight"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="estimator_files/figure-html/weights-plot-1.png" class="r-plt" alt="Bar chart of the weight each pre-shock survey receives under the kernel mean and under the local-linear fit." width="672"></p>
+<span><span class="co">#&gt;   year   u l_mean l_linear</span></span>
+<span><span class="co">#&gt; 1 2006 -10  0.118   -0.287</span></span>
+<span><span class="co">#&gt; 2 2008  -8  0.139   -0.144</span></span>
+<span><span class="co">#&gt; 3 2010  -6  0.203    0.073</span></span>
+<span><span class="co">#&gt; 4 2012  -4  0.247    0.434</span></span>
+<span><span class="co">#&gt; 5 2014  -2  0.293    0.924</span></span></code></pre></div>
 <p>The kernel mean spreads positive weights over the window. The
-local-linear fit puts a weight above one on the most recent survey and
-negative weights on the earliest ones. The negative weights are what
-allow it to continue a slope: it adds to the most recent mean the change
-that the line implies between the centre of the window and
-<code>u = 0</code>. Two properties hold for the local-linear weights:
-they sum to one, and the weighted sum of the distances <code>u</code> is
-zero.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+local-linear fit puts most of its weight on the most recent survey and
+negative weights on the earliest ones (panel A of the figure below). The
+negative weights are what allow it to continue a slope: it adds to the
+most recent mean the change that the line implies between the centre of
+the window and <code>u = 0</code>. Two properties hold for the
+local-linear weights: they sum to one, and the weighted sum of the
+distances <code>u</code> is zero.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sum_l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span><span class="op">)</span>, sum_l_u <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     sum_l   sum_l_u </span></span>
-<span><span class="co">#&gt;  1.00e+00 -1.33e-15</span></span></code></pre></div>
+<span><span class="co">#&gt;    sum_l  sum_l_u </span></span>
+<span><span class="co">#&gt; 1.00e+00 4.44e-16</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="the-estimates-by-hand-and-from-cdd">The estimates by hand and from <code>cdd()</code><a class="anchor" aria-label="anchor" href="#the-estimates-by-hand-and-from-cdd"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m0_mean</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_mean</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">ybar</span><span class="op">)</span></span>
 <span><span class="va">m0_linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">ybar</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kernel_mean <span class="op">=</span> <span class="va">ybar_exposed</span> <span class="op">-</span> <span class="va">m0_mean</span>, local_linear <span class="op">=</span> <span class="va">ybar_exposed</span> <span class="op">-</span> <span class="va">m0_linear</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  kernel_mean local_linear </span></span>
-<span><span class="co">#&gt;       -0.122       -0.148</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
+<span><span class="co">#&gt;       0.0653       0.1372</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
+<span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>kernel_mean <span class="op">=</span> <span class="va">fit0</span><span class="op">$</span><span class="va">ate</span>, local_linear <span class="op">=</span> <span class="va">fit1</span><span class="op">$</span><span class="va">ate</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  kernel_mean local_linear </span></span>
-<span><span class="co">#&gt;       -0.122       -0.148</span></span></code></pre></div>
+<span><span class="co">#&gt;       0.0653       0.1372</span></span></code></pre></div>
 <p>The two calculations agree. <code><a href="../reference/cdd.html">cdd()</a></code> works with individual
 respondents and not with survey means, which gives the same point
 estimate when there are no covariates and lets it add covariates and
 compute standard errors from individual residuals.</p>
-<p>The figure shows the two extrapolations.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ybar</span> <span class="op">~</span> <span class="va">u</span>, data <span class="op">=</span> <span class="va">cells</span>, weights <span class="op">=</span> <span class="va">omega</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cells</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">u</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ybar</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">6</span>, xend <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span>, yend <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span><span class="op">)</span>,</span>
-<span>               linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">6</span>, xend <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">line</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">6</span> <span class="op">*</span> <span class="va">line</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, yend <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">line</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>               colour <span class="op">=</span> <span class="st">"#1F5F9E"</span><span class="op">)</span> <span class="op">+</span></span>
+<p>The figure shows the weights and the two extrapolations they
+produce.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">guides_y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>panel.grid.major.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"grey93"</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>                  plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">w_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span>, weight <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">l_mean</span>,   extrapolant <span class="op">=</span> <span class="st">"Kernel mean"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">year</span>, weight <span class="op">=</span> <span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span>, extrapolant <span class="op">=</span> <span class="st">"Local-linear fit"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">w_long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>, <span class="va">weight</span>, fill <span class="op">=</span> <span class="va">extrapolant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.7</span>, position <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/position_dodge.html" class="external-link">position_dodge</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey45"</span>, linewidth <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Kernel mean"</span> <span class="op">=</span> <span class="st">"#9DB9D9"</span>, <span class="st">"Local-linear fit"</span> <span class="op">=</span> <span class="st">"#00539B"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Pre-event survey"</span>, y <span class="op">=</span> <span class="st">"Weight"</span>, fill <span class="op">=</span> <span class="cn">NULL</span>, title <span class="op">=</span> <span class="st">"A. Weights"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">guides_y</span></span>
+<span></span>
+<span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">ybar</span> <span class="op">~</span> <span class="va">u</span>, data <span class="op">=</span> <span class="va">cells</span>, weights <span class="op">=</span> <span class="va">omega</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cells</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">u</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ybar</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, xend <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span>, yend <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span><span class="op">)</span>,</span>
+<span>               linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"#7FA3CC"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">10</span>, xend <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">line</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">line</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, yend <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">line</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>               colour <span class="op">=</span> <span class="st">"#00539B"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"point"</span>, x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span>, colour <span class="op">=</span> <span class="st">"grey40"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"point"</span>, x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_linear</span>, colour <span class="op">=</span> <span class="st">"#1F5F9E"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"point"</span>, x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_mean</span>, colour <span class="op">=</span> <span class="st">"#7FA3CC"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"point"</span>, x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">m0_linear</span>, colour <span class="op">=</span> <span class="st">"#00539B"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"point"</span>, x <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">ybar_exposed</span>, shape <span class="op">=</span> <span class="fl">21</span>, fill <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">0.15</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m0_mean</span>, <span class="va">m0_linear</span>, <span class="va">ybar_exposed</span><span class="op">)</span>, hjust <span class="op">=</span> <span class="fl">0</span>, size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">0.3</span>, y <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">m0_mean</span>, <span class="va">m0_linear</span>, <span class="va">ybar_exposed</span><span class="op">)</span>, hjust <span class="op">=</span> <span class="fl">0</span>, size <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>           label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kernel mean"</span>, <span class="st">"local-linear fit"</span>, <span class="st">"observed"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="op">-</span><span class="fl">6</span><span class="op">:</span><span class="fl">0</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">6</span>, <span class="fl">1.3</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"u (survey year minus 1993)"</span>, y <span class="op">=</span> <span class="st">"Share \"always wrong\" (percent)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in geom_segment(aes(x = -6, xend = 0, y = 100 * m0_mean, yend = 100 * : All aesthetics have length 1, but the data has 5 rows.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Please consider using `annotate()` or provide this layer with data containing a single row.</span></span>
-<span><span class="co">#&gt; Warning in geom_segment(aes(x = -6, xend = 0, y = 100 * (line[1] - 6 * line[2]), : All aesthetics have length 1, but the data has 5 rows.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Please consider using `annotate()` or provide this layer with data containing a single row.</span></span></code></pre></div>
-<p><img src="estimator_files/figure-html/extrapolants-1.png" class="r-plt" alt="Pre-shock survey means at ages 40 to 50, the kernel mean and the local-linear fit extrapolated to the exposed survey, and the observed exposed mean." width="672"></p>
-<p>Black points are the pre-shock survey means. The dashed line is the
-kernel mean and the solid line is the local-linear fit, each carried to
-<code>u = 0</code>. The open point is the observed mean of the exposed
-respondents. The effect estimate is the vertical distance from the open
-point to the extrapolated point.</p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">3.2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"u (survey year minus 2016)"</span>, y <span class="op">=</span> <span class="st">"Share \"too little\" (percent)"</span>,</span>
+<span>       title <span class="op">=</span> <span class="st">"B. Extrapolation at ages 40 to 50"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">guides_y</span></span>
+<span><span class="va">a</span> <span class="op">|</span> <span class="va">b</span></span></code></pre></div>
+<p><img src="estimator_files/figure-html/extrapolants-1.png" class="r-plt" alt="Two panels. A: weight of each pre-event survey under the kernel mean and the local-linear fit. B: pre-event survey means at ages 40 to 50, both extrapolations carried to the exposed survey, and the observed exposed mean." width="864"></p>
+<p>In panel B the black points are the pre-event survey means. The
+dashed line is the kernel mean and the solid line is the local-linear
+fit, each carried to <code>u = 0</code>. The open point is the observed
+mean of the exposed respondents. The effect estimate is the vertical
+distance from the open point to the extrapolated point.</p>
 </div>
 </div>
 <div class="section level2">
@@ -287,7 +289,7 @@ things.</p>
 <p><strong>Kernel mean.</strong> Its leading bias is proportional to the
 slope of the cohort trend: the slope times the weighted mean distance of
 the window from the target. <code><a href="../reference/cdd.html">cdd()</a></code> returns that distance as
-<code>ubar</code>. It is negative because all pre-shock surveys lie
+<code>ubar</code>. It is negative because all pre-event surveys lie
 before the exposed survey. If the outcome was rising across cohorts, the
 kernel mean understates the counterfactual and overstates the effect,
 and the reverse holds for a falling trend.</p>
@@ -299,13 +301,13 @@ changes from one cohort to the next. If that curvature is at most
 <code>M</code> times a bias factor. The bias factor depends only on the
 weights and the spacing of the surveys, not on the outcome, and
 <code><a href="../reference/cdd.html">cdd()</a></code> returns it as <code>bb</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>B_by_hand <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_linear</span><span class="op">)</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, bb <span class="op">=</span> <span class="va">fit1</span><span class="op">$</span><span class="va">bb</span><span class="op">)</span></span>
 <span><span class="co">#&gt; B_by_hand        bb </span></span>
-<span><span class="co">#&gt;      15.2      15.2</span></span>
+<span><span class="co">#&gt;      25.6      25.6</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ubar_by_hand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">cells</span><span class="op">$</span><span class="va">l_mean</span> <span class="op">*</span> <span class="va">cells</span><span class="op">$</span><span class="va">u</span><span class="op">)</span>, ubar <span class="op">=</span> <span class="va">fit0</span><span class="op">$</span><span class="va">ubar</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ubar_by_hand         ubar </span></span>
-<span><span class="co">#&gt;        -3.47        -3.47</span></span></code></pre></div>
+<span><span class="co">#&gt;        -5.09        -5.09</span></span></code></pre></div>
 <p>The bias factor grows quickly with the distance between the window
 and the exposed survey and with the length of the window. A longer
 window lowers the variance and raises the bias factor, and this is the
@@ -317,17 +319,17 @@ trade-off behind the choice of <code>H</code> (see <a href="bandwidth.html">Choo
 <p>The estimate is a difference between two independent pieces, the mean
 of the exposed respondents and the extrapolated counterfactual, so their
 variances add. The first is the usual variance of a weighted mean. The
-second sums the squared residuals of the pre-shock respondents, each
+second sums the squared residuals of the pre-event respondents, each
 multiplied by the square of the weight that respondent receives in the
 extrapolation. It is larger for the local-linear fit, because its
 weights are larger in absolute value. The column <code>sum_l2</code>
 reports the sum of those squared weights.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>kernel_mean  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit0</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"sum_l2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>      local_linear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"sum_l2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                 ate     se  lower  higher  sum_l2</span></span>
-<span><span class="co">#&gt; kernel_mean  -0.122 0.0389 -0.198 -0.0454 0.00154</span></span>
-<span><span class="co">#&gt; local_linear -0.148 0.0574 -0.261 -0.0356 0.01292</span></span></code></pre></div>
+<span><span class="co">#&gt;                 ate    se   lower higher  sum_l2</span></span>
+<span><span class="co">#&gt; kernel_mean  0.0653 0.046 -0.0248  0.155 0.00175</span></span>
+<span><span class="co">#&gt; local_linear 0.1372 0.060  0.0197  0.255 0.00903</span></span></code></pre></div>
 <p><code>lower</code> and <code>higher</code> are the usual confidence
 interval, <code>ate</code> plus or minus a normal critical value times
 <code>se</code>, with the level set by <code>conf</code>. This interval
@@ -354,22 +356,22 @@ ways to set it.</p>
 <li>Leave <code>M = NULL</code>. <code><a href="../reference/cdd.html">cdd()</a></code> then uses a
 rule-of-thumb value, reported as <code>curv</code>: twice the absolute
 quadratic coefficient of a quadratic in survey year fitted to all
-pre-shock surveys in the age band. This calibrates <code>M</code> to the
-curvature seen before the shock.</li>
+pre-event surveys in the age band. This calibrates <code>M</code> to the
+curvature seen before the event.</li>
 <li>Pass a number, for example <code>M = 0.002</code>, to state the
 bound directly. The units are outcome units per year squared.</li>
 </ul>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>,</span>
 <span>                        <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age    ate     se  lower  higher   bb     curv honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.000458       -0.268       -0.0287</span></span>
+<span><span class="co">#&gt;   age   ate   se  lower higher   bb     curv honest_lower honest_higher</span></span>
+<span><span class="co">#&gt; 1  45 0.137 0.06 0.0197  0.255 25.6 0.000284       0.0124         0.262</span></span>
 <span></span>
-<span><span class="va">fit1_M</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
+<span><span class="va">fit1_M</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span>, M <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit1_M</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age    ate honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1  45 -0.148       -0.276       -0.0204</span></span></code></pre></div>
+<span><span class="co">#&gt;   age   ate honest_lower honest_higher</span></span>
+<span><span class="co">#&gt; 1  45 0.137     -0.00594          0.28</span></span></code></pre></div>
 <p>Two cautions apply. First, the rule-of-thumb curvature is itself an
 estimate from few surveys and can be noisy at a single age. Second, the
 bound covers the curvature bias only. For the kernel mean the leading
@@ -388,14 +390,14 @@ the confidence interval leaves, divided by the bias factor, and zero if
 the confidence interval already includes zero. A conclusion that the
 effect is not zero survives any curvature below it.
 <code><a href="../reference/cdd_breakdown.html">cdd_breakdown()</a></code> adds it as the column <code>M0</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age     ate     se   bb     curv      M0</span></span>
-<span><span class="co">#&gt; 1  25 -0.1692 0.0595 15.2 0.001129 0.00345</span></span>
-<span><span class="co">#&gt; 2  45 -0.1481 0.0574 15.2 0.000458 0.00234</span></span>
-<span><span class="co">#&gt; 3  65 -0.0353 0.0693 16.1 0.000468 0.00000</span></span></code></pre></div>
+<span><span class="co">#&gt;   age   ate     se   bb     curv       M0</span></span>
+<span><span class="co">#&gt; 1  25 0.193 0.0605 24.7 2.81e-04 0.003008</span></span>
+<span><span class="co">#&gt; 2  45 0.137 0.0600 25.6 2.84e-04 0.000768</span></span>
+<span><span class="co">#&gt; 3  65 0.102 0.0640 22.9 3.45e-05 0.000000</span></span></code></pre></div>
 <p>Compare <code>M0</code> with <code>curv</code>. When <code>M0</code>
 exceeds the rule-of-thumb curvature, the bias-aware interval at that
 curvature excludes zero. When <code>M0</code> is zero, the ordinary
@@ -405,7 +407,7 @@ confidence interval already includes zero.</p>
 <h2 id="covariates-and-composition">Covariates and composition<a class="anchor" aria-label="anchor" href="#covariates-and-composition"></a>
 </h2>
 <p>Two arguments adjust for differences between the exposed respondents
-and the pre-shock respondents other than the shock.</p>
+and the pre-event respondents other than the event.</p>
 <p><code>controls</code> adds covariates to the fit. The counterfactual
 is predicted for each exposed respondent at that respondent’s covariate
 values, so the comparison holds the listed covariates at the
@@ -414,20 +416,21 @@ reproduce the covariate means of the exposed sample.</p>
 <p><code>reweight</code> addresses changes in the composition of a
 cohort across surveys, which arise from differential mortality,
 migration, and nonresponse. For each cohort it reweights the respondents
-observed in the window so that their distribution of the listed
-covariates matches the distribution of the same cohort pooled over the
-surveys before the window. Only covariates that do not change over the
-life course, such as sex and race, belong here.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
+observed from the start of the window through the exposed survey so that
+their distribution of the listed covariates matches the distribution of
+the same cohort pooled over the surveys before the window. Only
+covariates that do not change over the life course, such as sex and
+race, belong here.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>               order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>               controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span>
 <span>               reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit_cov</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age     ate     se   bb</span></span>
-<span><span class="co">#&gt; 1  25 -0.1285 0.0594 15.8</span></span>
-<span><span class="co">#&gt; 2  45 -0.1464 0.0541 15.5</span></span>
-<span><span class="co">#&gt; 3  65 -0.0339 0.0662 16.9</span></span></code></pre></div>
+<span><span class="co">#&gt;   age   ate     se   bb</span></span>
+<span><span class="co">#&gt; 1  25 0.220 0.0575 25.5</span></span>
+<span><span class="co">#&gt; 2  45 0.130 0.0582 25.5</span></span>
+<span><span class="co">#&gt; 3  65 0.109 0.0628 24.1</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="summary-of-the-output-columns">Summary of the output columns<a class="anchor" aria-label="anchor" href="#summary-of-the-output-columns"></a>
@@ -486,7 +489,7 @@ local-linear fit</td>
 </tr>
 <tr class="even">
 <td><code>sum_l2</code></td>
-<td>Sum of squared extrapolation weights over pre-shock respondents</td>
+<td>Sum of squared extrapolation weights over pre-event respondents</td>
 </tr>
 <tr class="odd">
 <td><code>slope</code></td>
@@ -500,7 +503,7 @@ local-linear fit</td>
 <td>
 <code>n1</code>, <code>n0</code>
 </td>
-<td>Numbers of exposed and pre-shock respondents in the age band</td>
+<td>Numbers of exposed and pre-event respondents in the age band</td>
 </tr>
 </tbody>
 </table>

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@
     
     
 <p>The design rests on one assumption that cannot be verified directly:
-without the shock, the cohort trend at a fixed age would have continued
+without the event, the cohort trend at a fixed age would have continued
 smoothly into the exposed survey. This article collects the checks that
 probe this assumption. For each check it states what is being tested,
 how to run it, and how to read the result.</p>
@@ -93,42 +93,29 @@ how to run it, and how to read the result.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Placebo shocks</td>
+<td>Placebo dates</td>
 <td>Does the design find effects at dates when nothing happened?</td>
 <td>
 <code><a href="../reference/cdd_placebo.html">cdd_placebo()</a></code>, <code><a href="../reference/cdd_placebo_summary.html">cdd_placebo_summary()</a></code>
 </td>
 </tr>
 <tr class="even">
-<td>Rank-based p-value</td>
-<td>Is the estimate at the real date extreme among the placebo
-estimates?</td>
-<td>computed from <code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code>
-</td>
-</tr>
-<tr class="odd">
 <td>Placebo adjustment</td>
 <td>Does the conclusion survive removing each cohort’s usual
 deviation?</td>
 <td><code><a href="../reference/cdd_adjust.html">cdd_adjust()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Permutation test</td>
 <td>Is the effect distinguishable from zero without a normal
 approximation?</td>
 <td><code>cdd(permutation = TRUE)</code></td>
 </tr>
-<tr class="odd">
-<td>Negative-control outcomes</td>
-<td>Do outcomes that the shock should not affect stay put?</td>
-<td>
-<code><a href="../reference/cdd.html">cdd()</a></code> on other outcomes</td>
-</tr>
 <tr class="even">
-<td>Predetermined covariates</td>
-<td>Did the composition of the sample change at the shock?</td>
+<td>Negative-control outcomes</td>
+<td>Do outcomes that the event should not affect stay put?</td>
 <td>
-<code><a href="../reference/cdd.html">cdd()</a></code> with a covariate as the outcome</td>
+<code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code> on other outcomes</td>
 </tr>
 <tr class="odd">
 <td>Breakdown curvature</td>
@@ -141,330 +128,238 @@ conclusion?</td>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_ferguson</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">gss_ferguson</span>, <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">84</span> <span class="op">&amp;</span> <span class="va">post_ferguson14</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span></code></pre></div>
-<p>The running example is the 1992-93 shock with outcome
-<code>homosex</code>, level 1 (“always wrong”), onset 1992, and exposed
-survey 1993. Most of these checks need several pre-shock surveys, which
-the George Floyd example of the <a href="floyd.html">replication
-article</a> does not have, so this article uses a General Social Survey
-example. The replication article shows the one check that example
-allows, a null-date estimate on a related item.</p>
+<span><span class="va">ctrl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span>
+<span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span></span>
+<span><span class="va">titled</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">title</span><span class="op">)</span> <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The running example is the case of the <a href="../articles/cohortDD.html">Get started</a> article: Ferguson in
+the General Social Survey, the share saying too little is spent on
+improving the conditions of Blacks (<code>natrace</code>, level 1),
+onset 2015, and exposed survey 2016, with the local-linear fit through
+five pre-event surveys.</p>
 <div class="section level2">
-<h2 id="placebo-shocks">Placebo shocks<a class="anchor" aria-label="anchor" href="#placebo-shocks"></a>
+<h2 id="placebo-dates">Placebo dates<a class="anchor" aria-label="anchor" href="#placebo-dates"></a>
 </h2>
-<p><strong>What it tests.</strong> A placebo shock is a date at which no
-relevant event occurred. Running the design at such a date should give
-an estimate near zero, because the cohort trend should simply continue.
-Placebo estimates that are far from zero indicate that the extrapolation
-fails in ordinary times, through curvature in the cohort trend or
-through year-to-year disturbances that move one survey relative to its
-neighbours.</p>
+<p><strong>What it tests.</strong> A placebo date is a survey before the
+event, treated as if it had been the first survey after one. Running the
+design there should give an estimate near zero, because the cohort trend
+should simply continue. Placebo estimates that are far from zero
+indicate that the extrapolation fails in ordinary times, through
+curvature in the cohort trend or through year-to-year disturbances that
+move one survey relative to its neighbours.</p>
 <p><strong>How to run it.</strong> <code><a href="../reference/cdd_placebo.html">cdd_placebo()</a></code> applies
 <code><a href="../reference/cdd.html">cdd()</a></code> at each placebo date. Each date is a pair
-<code>c(onset, wave)</code>. The pair <code>c(1990, 1990)</code> treats
-the 1990 survey as if it were the first exposed survey and uses the
-surveys before 1990 as pre-shock surveys. All other arguments are passed
-to <code><a href="../reference/cdd.html">cdd()</a></code> and should equal those of the main estimate, so
-that the placebo estimates describe the same estimator.</p>
-<p>The placebo dates before 1992 have fewer pre-shock surveys behind
-them than the real shock has. With six surveys before 1992, the dates
-1989, 1990, and 1991 each have at least three earlier surveys. The
-placebo analysis therefore uses <code>H = 3</code>, and the main
-estimate is recomputed with <code>H = 3</code> for the comparison.</p>
+<code>c(onset, wave)</code>: the pair <code>c(2011, 2012)</code> treats
+the 2012 survey as the first exposed one and uses the five surveys
+before it as the window. All other arguments are passed to
+<code><a href="../reference/cdd.html">cdd()</a></code> and should equal those of the main estimate, so that
+the placebo estimates describe the same estimator.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">main</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">3</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">main</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>            ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1989</span>, <span class="fl">1989</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">1990</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1991</span>, <span class="fl">1991</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_placebo.html">cdd_placebo</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, dates <span class="op">=</span> <span class="va">dates</span>, H <span class="op">=</span> <span class="fl">3</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                  order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<span><span class="va">dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2005</span>, <span class="fl">2006</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2007</span>, <span class="fl">2008</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2009</span>, <span class="fl">2010</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2011</span>, <span class="fl">2012</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2013</span>, <span class="fl">2014</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_placebo.html">cdd_placebo</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, dates <span class="op">=</span> <span class="va">dates</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                  ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pl</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"onset"</span>, <span class="st">"wave"</span>, <span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   onset wave age cohort       ate     se</span></span>
-<span><span class="co">#&gt; 1  1989 1989  20   1969  0.023964 0.0662</span></span>
-<span><span class="co">#&gt; 2  1989 1989  21   1968  0.027737 0.0615</span></span>
-<span><span class="co">#&gt; 3  1989 1989  22   1967  0.027716 0.0588</span></span>
-<span><span class="co">#&gt; 4  1989 1989  23   1966  0.010421 0.0551</span></span>
-<span><span class="co">#&gt; 5  1989 1989  24   1965  0.001670 0.0511</span></span>
-<span><span class="co">#&gt; 6  1989 1989  25   1964 -0.000802 0.0523</span></span></code></pre></div>
+<span><span class="co">#&gt;   onset wave age cohort     ate     se</span></span>
+<span><span class="co">#&gt; 1  2005 2006  20   1986  0.0272 0.0723</span></span>
+<span><span class="co">#&gt; 2  2005 2006  21   1985  0.0350 0.0664</span></span>
+<span><span class="co">#&gt; 3  2005 2006  22   1984  0.0280 0.0613</span></span>
+<span><span class="co">#&gt; 4  2005 2006  23   1983  0.0127 0.0584</span></span>
+<span><span class="co">#&gt; 5  2005 2006  24   1982 -0.0252 0.0568</span></span>
+<span><span class="co">#&gt; 6  2005 2006  25   1981 -0.0215 0.0549</span></span></code></pre></div>
 <p>The result stacks the output of <code><a href="../reference/cdd.html">cdd()</a></code> for the placebo
 dates and adds the columns <code>onset</code> and <code>wave</code>. A
 date that does not have <code>H</code> earlier surveys is skipped with a
 warning.</p>
-<p><strong>How to read it.</strong> Plot the placebo profiles next to
-the real one. <code><a href="../reference/plot_profile.html">plot_profile()</a></code> accepts the placebo output and
-can facet by <code>wave</code>.</p>
+<p><strong>How to read it.</strong> The figure sets the placebo dates
+beside the real one in two ways. Panel A reduces each date to one
+number, the effect on everyone aged 20 to 70 from
+<code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code>, with open markers for the placebo dates.
+Panel B overlays the age profiles: the five placebo profiles as thin
+lines and the profile at the real date with its bands.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">pl</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">main</span><span class="op">)</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">both</span><span class="op">$</span><span class="va">wave</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">wave</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo 1989"</span>, <span class="st">"Placebo 1990"</span>, <span class="st">"Placebo 1991"</span>, <span class="st">"Real shock, 1993"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">both</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, facet <span class="op">=</span> <span class="st">"wave"</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Estimate (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tests_files/figure-html/placebo-plot-1.png" class="r-plt" alt="Age profiles of the estimated effect at three placebo dates and at the real exposed survey of 1993." width="672"></p>
-<p>At the placebo dates the profiles wander around zero and the
-confidence bands mostly include it. At the real date the profile lies
-below zero over most of the age range. The comparison is informative
-about size as well as sign: an estimate at the real date is credible
-when it lies outside the range of what the design produces at placebo
-dates.</p>
-<p><code><a href="../reference/cdd_placebo_summary.html">cdd_placebo_summary()</a></code> reduces the placebo estimates to a
-few numbers.</p>
+<code class="sourceCode R"><span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, waves <span class="op">=</span> <span class="va">p</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                              levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span><span class="va">pre</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">dates</span>, <span class="va">pop</span><span class="op">)</span><span class="op">)</span>; <span class="va">real</span> <span class="op">&lt;-</span> <span class="fu">pop</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2016</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>placebo <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">pre</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>placebo <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">real</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">both</span>, by <span class="op">=</span> <span class="st">"wave"</span>, open <span class="op">=</span> <span class="st">"placebo"</span>, scale <span class="op">=</span> <span class="fl">100</span>, vline <span class="op">=</span> <span class="fl">2014.6</span>,</span>
+<span>                    xlab <span class="op">=</span> <span class="st">"Survey treated as the first one after an event"</span>, ylab <span class="op">=</span> <span class="st">"Estimate (points)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2006</span>, <span class="fl">2016</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">main</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Estimate (points)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pl</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">age</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ate</span>, group <span class="op">=</span> <span class="va">wave</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"grey55"</span>, linewidth <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span></span>
+<span><span class="fu">titled</span><span class="op">(</span><span class="va">a</span>, <span class="st">"A. Everyone aged 20 to 70"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. By age: placebo dates (grey) and 2016"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="tests_files/figure-html/placebo-plot-1.png" class="r-plt" alt="Two panels. A: population estimates at five placebo dates and at the 2016 survey. B: age profiles at the placebo dates and at the real date." width="864"></p>
+<p>The placebo estimates are 2.6, 3.7, -7.4, 1.4, 2.1 points, against
+16.7 at the real date. One of them, at 2010, lies outside its own
+sampling interval: the share saying too little was lower in that survey
+than in those around it, and no choice of window removes it.
+Disturbances of this kind, shared by everyone interviewed in one year,
+are not captured by a sampling interval, so the spread of the placebo
+estimates is the more appropriate yardstick. Their standard deviation is
+4.5 points, and the estimate at the real date is 3.7 times that.</p>
+<p><code><a href="../reference/cdd_placebo_summary.html">cdd_placebo_summary()</a></code> reduces the age-by-age placebo
+estimates to a few numbers.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cdd_placebo_summary.html">cdd_placebo_summary</a></span><span class="op">(</span><span class="va">pl</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   level   n     sd mean_abs  q025  q975</span></span>
-<span><span class="co">#&gt; 1     1 153 0.0626   0.0508 -0.11 0.131</span></span>
+<span><span class="co">#&gt;   level   n     sd mean_abs   q025  q975</span></span>
+<span><span class="co">#&gt; 1     1 255 0.0614   0.0459 -0.149 0.109</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean_main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">main</span><span class="op">$</span><span class="va">ate</span><span class="op">)</span>, mean_abs_main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">main</span><span class="op">$</span><span class="va">ate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     mean_main mean_abs_main </span></span>
-<span><span class="co">#&gt;        -0.149         0.149</span></span></code></pre></div>
+<span><span class="co">#&gt;         0.166         0.166</span></span></code></pre></div>
 <p><code>n</code> is the number of placebo estimates (ages times dates),
 <code>sd</code> is their standard deviation, <code>mean_abs</code> is
 their mean absolute value, and <code>q025</code> and <code>q975</code>
-are their 2.5 and 97.5 percent quantiles. Two readings are useful. The
-standard deviation of the placebo estimates should be close to the
-typical standard error reported by <code><a href="../reference/cdd.html">cdd()</a></code>. If it is much
-larger, the standard errors understate the true variability of the
-design. The main estimates should lie outside the interval from
-<code>q025</code> to <code>q975</code> if the effect is to be
-distinguished from ordinary fluctuations.</p>
-</div>
-<div class="section level2">
-<h2 id="a-rank-based-p-value">A rank-based p-value<a class="anchor" aria-label="anchor" href="#a-rank-based-p-value"></a>
-</h2>
-<p><strong>What it tests.</strong> The null hypothesis is that the real
-date is no different from the placebo dates. Under this hypothesis the
-estimate at the real date is as likely as any placebo estimate to be the
-largest in absolute value. The p-value is the rank of the real estimate
-among all estimates: one plus the number of placebo dates whose estimate
-is at least as large in absolute value as the real one, divided by one
-plus the number of placebo dates. The test does not use the standard
-errors, so it remains valid when they are too small.</p>
-<p><strong>How to run it.</strong> A single number per date is needed,
-and the population-average effect from <code><a href="../reference/cdd_popavg.html">cdd_popavg()</a></code> is the
-natural choice. The smallest p-value the test can produce is one over
-the number of placebo dates plus one, for example 0.25 with three dates,
-so the test needs many dates. Three pre-shock dates are too few. The
-code below adds the surveys from 2000 onward as placebo dates. This
-treats those years as ordinary times for this outcome, which is an
-assumption the analyst has to defend, because a shock with lasting or
-growing effects can leave a trend in later surveys.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">onset</span>, <span class="va">wave</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="va">onset</span>, wave <span class="op">=</span> <span class="va">wave</span>, lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>,</span>
-<span>             H <span class="op">=</span> <span class="fl">3</span>, order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"onset"</span>, <span class="st">"wave"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu">pop</span><span class="op">(</span><span class="fl">1992</span>, <span class="fl">1993</span><span class="op">)</span></span>
-<span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1989</span>, <span class="fl">1990</span>, <span class="fl">1991</span>, <span class="fl">2000</span>, <span class="fl">2002</span>, <span class="fl">2004</span>, <span class="fl">2006</span>, <span class="fl">2008</span>, <span class="fl">2010</span><span class="op">)</span></span>
-<span><span class="va">plac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">years</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="fu">pop</span><span class="op">(</span><span class="va">y</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">real</span>, <span class="va">plac</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    onset wave      ate     se</span></span>
-<span><span class="co">#&gt; 1   1992 1993 -0.16454 0.0394</span></span>
-<span><span class="co">#&gt; 2   1989 1989 -0.04011 0.0259</span></span>
-<span><span class="co">#&gt; 3   1990 1990  0.03791 0.0306</span></span>
-<span><span class="co">#&gt; 4   1991 1991  0.02520 0.0309</span></span>
-<span><span class="co">#&gt; 5   2000 2000  0.02949 0.0261</span></span>
-<span><span class="co">#&gt; 6   2002 2002 -0.00381 0.0299</span></span>
-<span><span class="co">#&gt; 7   2004 2004  0.05178 0.0349</span></span>
-<span><span class="co">#&gt; 8   2006 2006 -0.05375 0.0323</span></span>
-<span><span class="co">#&gt; 9   2008 2008 -0.02604 0.0297</span></span>
-<span><span class="co">#&gt; 10  2010 2010 -0.01049 0.0328</span></span>
-<span></span>
-<span><span class="va">p_rank</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">plac</span><span class="op">$</span><span class="va">ate</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">real</span><span class="op">$</span><span class="va">ate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">plac</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p_rank</span></span>
-<span><span class="co">#&gt; [1] 0.1</span></span></code></pre></div>
-<p><strong>How to read it.</strong> The p-value is the share of dates,
-counting the real one, at which the estimate is at least as large in
-absolute value as at the real date. With nine placebo dates the smallest
-possible value is 0.1, and the real date attains it when its estimate is
-the largest of all. The placebo estimates are not independent, because
-neighbouring dates share pre-shock surveys, so the p-value is
-approximate.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">allp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">real</span>, kind <span class="op">=</span> <span class="st">"Real shock"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">plac</span>, kind <span class="op">=</span> <span class="st">"Placebo"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">allp</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wave</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">ate</span>, shape <span class="op">=</span> <span class="va">kind</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_errorbar</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ate</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span>, ymax <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ate</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">se</span><span class="op">)</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2.2</span>, fill <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_shape_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo"</span> <span class="op">=</span> <span class="fl">21</span>, <span class="st">"Real shock"</span> <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Exposed survey (real or placebo)"</span>, y <span class="op">=</span> <span class="st">"Estimate (percentage points)"</span>, shape <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/theme_cdd.html">theme_cdd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tests_files/figure-html/rank-plot-1.png" class="r-plt" alt="Population-average estimates at the placebo dates and at the real date, with confidence intervals." width="672"></p>
+are their 2.5 and 97.5 percent quantiles. If <code>sd</code> is much
+larger than the typical standard error reported by <code><a href="../reference/cdd.html">cdd()</a></code>,
+the standard errors understate the variability of the design, and the
+main estimates should lie outside the interval from <code>q025</code> to
+<code>q975</code> if the effect is to be distinguished from ordinary
+fluctuations.</p>
+<p>One caution applies to choosing the dates. A survey that was itself
+affected by an earlier event should not sit in the window of a later
+placebo date, because it raises or lowers the fitted trend and produces
+a spurious estimate at the dates that follow it.</p>
 </div>
 <div class="section level2">
 <h2 id="placebo-adjustment">Placebo adjustment<a class="anchor" aria-label="anchor" href="#placebo-adjustment"></a>
 </h2>
 <p><strong>What it tests.</strong> Some cohorts may sit persistently
 above or below the trend of their neighbours for reasons unrelated to
-the shock. Such a deviation travels with the cohort from survey to
+the event. Such a deviation travels with the cohort from survey to
 survey, so it appears in the placebo estimates for that cohort as well
-as in the main estimate. The placebo adjustment subtracts it. The check
-asks whether the conclusion survives this correction.</p>
+as in the main estimate. The placebo adjustment subtracts it, and the
+check asks whether the conclusion survives the correction.</p>
 <p><strong>How to run it.</strong> <code><a href="../reference/cdd_adjust.html">cdd_adjust()</a></code> takes the
 main fit and the placebo output. For each cohort it computes the mean
 placebo estimate across the placebo dates at which that cohort was
 estimated, subtracts it from the main estimate, and adds the variance of
 that mean to the variance of the main estimate.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">adj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_adjust.html">cdd_adjust</a></span><span class="op">(</span><span class="va">main</span>, <span class="va">pl</span><span class="op">)</span></span>
 <span><span class="va">adj</span><span class="op">[</span><span class="va">adj</span><span class="op">$</span><span class="va">age</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">35</span>, <span class="fl">45</span>, <span class="fl">55</span>, <span class="fl">65</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"delta"</span>, <span class="st">"n_p"</span>, <span class="st">"ate_adj"</span>, <span class="st">"se_adj"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;    age cohort     ate     se    delta n_p ate_adj se_adj</span></span>
-<span><span class="co">#&gt; 6   25   1968 -0.2095 0.0821  0.01966   3  -0.229 0.0910</span></span>
-<span><span class="co">#&gt; 16  35   1958 -0.0784 0.0758  0.00761   3  -0.086 0.0822</span></span>
-<span><span class="co">#&gt; 26  45   1948 -0.1930 0.0795 -0.00653   3  -0.186 0.0865</span></span>
-<span><span class="co">#&gt; 36  55   1938 -0.1993 0.0822 -0.00820   3  -0.191 0.0893</span></span>
-<span><span class="co">#&gt; 46  65   1928 -0.1442 0.0896  0.01529   3  -0.159 0.0966</span></span></code></pre></div>
+<span><span class="co">#&gt;    age cohort   ate     se   delta n_p ate_adj se_adj</span></span>
+<span><span class="co">#&gt; 6   25   1991 0.220 0.0575 -0.0037   2   0.224 0.0782</span></span>
+<span><span class="co">#&gt; 16  35   1981 0.187 0.0594 -0.0162   5   0.203 0.0646</span></span>
+<span><span class="co">#&gt; 26  45   1971 0.130 0.0582  0.0212   5   0.109 0.0633</span></span>
+<span><span class="co">#&gt; 36  55   1961 0.211 0.0519  0.0164   5   0.194 0.0568</span></span>
+<span><span class="co">#&gt; 46  65   1951 0.109 0.0628 -0.0031   5   0.112 0.0678</span></span></code></pre></div>
 <p><code>delta</code> is the mean placebo estimate for the cohort,
 <code>n_p</code> is the number of placebo dates that contribute to it,
 <code>ate_adj</code> is <code>ate - delta</code>, and
 <code>se_adj</code> is the adjusted standard error, which is never
-smaller than <code>se</code>. <code>lower_adj</code> and
-<code>higher_adj</code> give the adjusted confidence interval. Matching
-is by birth cohort and not by age. A cohort that falls outside the age
-range at every placebo date has no adjustment and gets <code>NA</code>.
-Here these are the youngest cohorts, who were under 20 at the placebo
-dates.</p>
+smaller than <code>se</code>. Matching is by birth cohort and not by
+age, and a cohort that falls outside the age range at every placebo date
+has no adjustment and gets <code>NA</code>.</p>
 <p><strong>How to read it.</strong></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>age <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">age</span>, level <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">level</span>, ate <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">ate</span>, lower <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">lower</span>,</span>
-<span>             higher <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">higher</span>, version <span class="op">=</span> <span class="st">"Unadjusted"</span><span class="op">)</span>,</span>
+<span>             higher <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">higher</span>, version <span class="op">=</span> <span class="st">"A. Unadjusted"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>age <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">age</span>, level <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">level</span>, ate <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">ate_adj</span>, lower <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">lower_adj</span>,</span>
-<span>             higher <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">higher_adj</span>, version <span class="op">=</span> <span class="st">"Placebo-adjusted"</span><span class="op">)</span></span>
+<span>             higher <span class="op">=</span> <span class="va">adj</span><span class="op">$</span><span class="va">higher_adj</span>, version <span class="op">=</span> <span class="st">"B. Placebo-adjusted"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">prof</span><span class="op">$</span><span class="va">version</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">prof</span><span class="op">$</span><span class="va">version</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Unadjusted"</span>, <span class="st">"Placebo-adjusted"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">prof</span>, level <span class="op">=</span> <span class="st">"1"</span>, scale <span class="op">=</span> <span class="fl">100</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, facet <span class="op">=</span> <span class="st">"version"</span>,</span>
-<span>             ylab <span class="op">=</span> <span class="st">"Effect (percentage points)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tests_files/figure-html/adjust-plot-1.png" class="r-plt" alt="Unadjusted and placebo-adjusted age profiles." width="672"></p>
+<span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">prof</span>, scale <span class="op">=</span> <span class="fl">100</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, facet <span class="op">=</span> <span class="st">"version"</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="tests_files/figure-html/adjust-plot-1.png" class="r-plt" alt="Unadjusted and placebo-adjusted age profiles, side by side." width="864"></p>
 <p>If the adjusted profile is close to the unadjusted one, persistent
 cohort deviations do not explain the estimate. A large change at
 particular ages points to cohorts that were already unusual before the
-shock. The adjusted intervals are wider because the correction is itself
+event. The adjusted intervals are wider because the correction is itself
 estimated.</p>
 </div>
 <div class="section level2">
 <h2 id="permutation-test">Permutation test<a class="anchor" aria-label="anchor" href="#permutation-test"></a>
 </h2>
 <p><strong>What it tests.</strong> The sharp null hypothesis says that
-the shock changed no respondent’s outcome. If it holds, and the fitted
+the event changed no respondent’s outcome. If it holds, and the fitted
 cohort trend is correct, the deviations of the exposed respondents from
 the extrapolated trend come from the same distribution as the residuals
-of the pre-shock respondents. The permutation test compares the two sets
+of the pre-event respondents. The permutation test compares the two sets
 of deviations without relying on a normal approximation, which matters
 when the number of exposed respondents in an age band is small or the
 outcome is rare.</p>
 <p><strong>How to run it.</strong> Set <code>permutation = TRUE</code>
-in <code><a href="../reference/cdd.html">cdd()</a></code>. <code>R</code> is the number of random
+in <code><a href="../reference/cdd.html">cdd()</a></code>; <code>R</code> is the number of random
 relabellings.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">fit_perm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>                permutation <span class="op">=</span> <span class="cn">TRUE</span>, R <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
+<span><span class="va">fit_perm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span>, permutation <span class="op">=</span> <span class="cn">TRUE</span>, R <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit_perm</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>,</span>
 <span>                            <span class="st">"p_perm"</span>, <span class="st">"lower_perm"</span>, <span class="st">"higher_perm"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age     ate     se  lower  higher p_perm lower_perm higher_perm</span></span>
-<span><span class="co">#&gt; 1  25 -0.1692 0.0595 -0.286 -0.0525 0.0005     -0.254     -0.0803</span></span>
-<span><span class="co">#&gt; 2  45 -0.1481 0.0574 -0.261 -0.0356 0.0005     -0.218     -0.0703</span></span>
-<span><span class="co">#&gt; 3  65 -0.0353 0.0693 -0.171  0.1005 0.4828     -0.123      0.0654</span></span></code></pre></div>
+<span><span class="co">#&gt;   age   ate     se   lower higher p_perm lower_perm higher_perm</span></span>
+<span><span class="co">#&gt; 1  25 0.193 0.0605  0.0744  0.311  0.001     0.1085       0.278</span></span>
+<span><span class="co">#&gt; 2  45 0.137 0.0600  0.0197  0.255  0.005     0.0421       0.226</span></span>
+<span><span class="co">#&gt; 3  65 0.102 0.0640 -0.0236  0.227  0.026     0.0117       0.190</span></span></code></pre></div>
 <p><strong>How to read it.</strong> <code>p_perm</code> is the two-sided
-permutation p-value: the share of relabellings in which the weighted
+permutation p-value, the share of relabellings in which the weighted
 mean difference is at least as large in absolute value as the observed
-one. With <code>R</code> relabellings it cannot be smaller than one over
-<code>R</code> plus one. <code>lower_perm</code> and
-<code>higher_perm</code> bound an interval obtained from the permutation
-distribution.</p>
-<p>The test conditions on the fitted trend. It treats the extrapolated
-counterfactual as known and does not include the uncertainty in
-estimating it, which is the second term of the standard error. For this
-reason the permutation interval is narrower than the confidence interval
-from <code>lower</code> and <code>higher</code>, and the permutation
-p-value is smaller than a p-value based on <code>se</code>. Use it as a
-check on the distributional approximation for the exposed sample, and
-base conclusions on the confidence interval and the bias-aware
-interval.</p>
+one; with <code>R</code> relabellings it cannot be smaller than one over
+<code>R</code> plus one. The test treats the extrapolated counterfactual
+as known and leaves out the uncertainty in estimating it. For this
+reason the permutation interval is narrower than the sampling interval,
+and the test is best used as a check on the distributional approximation
+for the exposed sample, with conclusions based on the sampling and
+bias-aware intervals.</p>
 </div>
 <div class="section level2">
 <h2 id="negative-control-outcomes">Negative-control outcomes<a class="anchor" aria-label="anchor" href="#negative-control-outcomes"></a>
 </h2>
 <p><strong>What it tests.</strong> A negative-control outcome is an item
-that the shock should not have moved. If the design finds an effect on
-it at the date of the shock, something other than the shock changed
-between the pre-shock surveys and the exposed survey, for example the
+that the event should not have moved. If the design finds an effect on
+it at the date of the event, something other than the event changed
+between the pre-event surveys and the exposed survey, for example the
 survey procedures, the composition of the sample, or the general
 political climate.</p>
 <p><strong>How to run it.</strong> Run the same specification on the
-control outcomes. The example uses four items that have no direct link
-to the gay-rights controversy and were asked in the same surveys:
-whether women are suited for politics (<code>fepol</code>), whether
-abortion should be available for any reason (<code>abany</code>),
-whether racial differences are due to discrimination
-(<code>racdif1</code>), and whether it is better for the man to work and
-the woman to tend the home (<code>fefam</code>). The choice of controls
-is a substantive judgment and should be made before looking at the
-results.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">neg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"homosex"</span>, <span class="st">"fepol"</span>, <span class="st">"abany"</span>, <span class="st">"racdif1"</span>, <span class="st">"fefam"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="va">v</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>,</span>
-<span>                  H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>outcome <span class="op">=</span> <span class="va">v</span>, ate <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">ate</span>, se <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">se</span>, z <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">ate</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">se</span>, n1 <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">n1</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">neg</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   outcome      ate     se      z  n1</span></span>
-<span><span class="co">#&gt; 1 homosex -0.11911 0.0278 -4.286 859</span></span>
-<span><span class="co">#&gt; 2   fepol -0.00565 0.0261 -0.216 878</span></span>
-<span><span class="co">#&gt; 3   abany  0.01869 0.0316  0.591 861</span></span>
-<span><span class="co">#&gt; 4 racdif1  0.02681 0.0289  0.929 879</span></span>
-<span><span class="co">#&gt; 5   fefam -0.02343 0.0157 -1.497 904</span></span></code></pre></div>
-<p><strong>How to read it.</strong> The first row is the outcome of
-interest and the remaining rows are the controls. For each control,
-<code>ate</code> should be small relative to <code>se</code>. One
-control with a ratio near 2 in absolute value is not alarming when
-several are examined. A pattern of nonzero estimates across controls is
-a warning that the exposed survey differs from its predecessors for
-reasons other than the shock.</p>
-</div>
-<div class="section level2">
-<h2 id="predetermined-covariates-as-outcomes">Predetermined covariates as outcomes<a class="anchor" aria-label="anchor" href="#predetermined-covariates-as-outcomes"></a>
-</h2>
-<p><strong>What it tests.</strong> Characteristics fixed before the
-shock, such as sex, race, and for most adults years of schooling, cannot
-be affected by it. If the design finds a jump in one of them, the
-respondents of the exposed survey differ in composition from what the
-cohort trend predicts, and the outcome estimate may reflect that
-difference. This is the analogue of the covariate continuity check in a
-regression discontinuity design.</p>
-<p><strong>How to run it.</strong> Use the covariate as the outcome,
-with <code>continuous = TRUE</code> for numeric or 0/1 variables, and
-leave <code>controls</code> and <code>reweight</code> empty so that
-nothing is adjusted away.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">gss_culture</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">female</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">sex</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">white</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">race</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"female"</span>, <span class="st">"white"</span>, <span class="st">"educ"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">v</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>,</span>
-<span>                  H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, continuous <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>covariate <span class="op">=</span> <span class="va">v</span>, ate <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">ate</span>, se <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">se</span>, z <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">ate</span> <span class="op">/</span> <span class="va">x</span><span class="op">$</span><span class="va">se</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">cov</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   covariate      ate     se      z</span></span>
-<span><span class="co">#&gt; 1    female  0.00651 0.0273  0.238</span></span>
-<span><span class="co">#&gt; 2     white -0.00900 0.0189 -0.475</span></span>
-<span><span class="co">#&gt; 3      educ  0.21765 0.1728  1.260</span></span></code></pre></div>
-<p><strong>How to read it.</strong> Each estimate should be small
-relative to its standard error. The estimates for <code>female</code>
-and <code>white</code> are differences in proportions and the estimate
-for <code>educ</code> is in years of schooling. A clear jump in a
-covariate is a reason to add it to <code>controls</code>, to
-<code>reweight</code> if it is fixed over the life course, or to both,
-and to report the outcome estimate with and without the adjustment. The
-same check can be run by age with <code><a href="../reference/cdd.html">cdd()</a></code> to see whether
-composition shifts in a particular part of the age range.</p>
+control outcomes. <code>gss_ferguson</code> carries four: spending on
+the environment (<code>natenvir</code>, from the same battery of
+spending questions as the outcome), whether most people can be trusted
+(<code>trust</code>), general happiness (<code>happy</code>), and
+whether premarital sex is wrong (<code>premarsx</code>). The choice of
+controls is a substantive judgment and should be made before looking at
+the results.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"natrace"</span>, <span class="st">"natenvir"</span>, <span class="st">"trust"</span>, <span class="st">"happy"</span>, <span class="st">"premarsx"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">dv</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">d</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">dv</span>, <span class="va">v</span>, onset <span class="op">=</span> <span class="fl">2015</span>, waves <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                  controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
+<span>  <span class="va">sd0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">dv</span><span class="op">[[</span><span class="va">v</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">dv</span><span class="op">$</span><span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2006</span><span class="op">:</span><span class="fl">2014</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>          <span class="co"># pre-event SD of the plotted response</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">)</span> <span class="va">x</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">sd0</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>outcome <span class="op">=</span> <span class="va">v</span>, control <span class="op">=</span> <span class="va">v</span> <span class="op">!=</span> <span class="st">"natrace"</span>, <span class="va">x</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nc</span><span class="op">$</span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">nc</span><span class="op">$</span><span class="va">outcome</span>, levels <span class="op">=</span> <span class="va">nc</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">nc</span>, by <span class="op">=</span> <span class="st">"outcome"</span>, open <span class="op">=</span> <span class="st">"control"</span>, xlab <span class="op">=</span> <span class="st">"Outcome (open markers: negative controls)"</span>,</span>
+<span>               ylab <span class="op">=</span> <span class="st">"Estimate in 2016 (pre-event SDs)"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="tests_files/figure-html/negative-1.png" class="r-plt" alt="Estimates for the outcome and four negative-control items at the 2016 survey, in standard deviations." width="672"></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nc</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"outcome"</span>, <span class="st">"ate"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"n1"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    outcome       ate   lower higher   n1</span></span>
+<span><span class="co">#&gt; 1  natrace  0.345551  0.2348 0.4563 1124</span></span>
+<span><span class="co">#&gt; 2 natenvir  0.132908  0.0218 0.2440 1220</span></span>
+<span><span class="co">#&gt; 3    trust  0.034153 -0.0535 0.1218 1680</span></span>
+<span><span class="co">#&gt; 4    happy -0.048157 -0.1252 0.0289 2444</span></span>
+<span><span class="co">#&gt; 5 premarsx -0.000927 -0.0897 0.0879 1573</span></span></code></pre></div>
+<p><strong>How to read it.</strong> Each item is coded as the share
+giving its first response and scaled by that share’s standard deviation
+before the event, so that the items are comparable. The first row is the
+outcome of interest and the open markers are the controls. For each
+control the interval should include zero, and one control that misses it
+narrowly is not alarming when several are examined. A pattern of nonzero
+estimates across controls would be a warning that the exposed survey
+differs from its predecessors for reasons other than the event. Here
+spending on the environment, the control closest in format to the
+outcome, is 0.13 standard deviations with an interval that just excludes
+zero, against 0.35 for the outcome, and the other three controls are
+close to zero.</p>
 </div>
 <div class="section level2">
 <h2 id="breakdown-curvature">Breakdown curvature<a class="anchor" aria-label="anchor" href="#breakdown-curvature"></a>
@@ -475,31 +370,27 @@ zero. It is described in <a href="estimator.html">The estimator and its
 inference</a> and is listed here because it answers a falsification
 question: how far from linear would the cohort trend have to be for the
 estimate to be explained by extrapolation bias alone?</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age     ate     se   bb     curv      M0</span></span>
-<span><span class="co">#&gt; 1  25 -0.1375 0.0588 15.6 0.001133 0.00141</span></span>
-<span><span class="co">#&gt; 2  45 -0.1665 0.0533 15.5 0.000114 0.00399</span></span>
-<span><span class="co">#&gt; 3  65 -0.0325 0.0680 16.5 0.000533 0.00000</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">brk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">real</span><span class="op">)</span></span>
+<span><span class="va">brk</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     ate     se   bb     curv      M0</span></span>
+<span><span class="co">#&gt; 1 0.167 0.0274 24.7 0.000172 0.00461</span></span></code></pre></div>
 <p>Compare <code>M0</code> with <code>curv</code>, the curvature
-estimated from the pre-shock surveys. An <code>M0</code> well above
-<code>curv</code> means that the conclusion tolerates more curvature
-than the pre-shock period shows. An <code>M0</code> of zero means that
-the confidence interval already includes zero.</p>
+calibrated from the pre-event surveys. Here <code>M0</code> is 27 times
+<code>curv</code>, so the conclusion tolerates far more curvature than
+the pre-event period shows. An <code>M0</code> of zero would mean that
+the sampling interval already includes zero.</p>
 </div>
 <div class="section level2">
 <h2 id="putting-the-checks-together">Putting the checks together<a class="anchor" aria-label="anchor" href="#putting-the-checks-together"></a>
 </h2>
 <p>No single check establishes the assumption. Each one rules out a
-different alternative explanation: placebo shocks and the rank-based
-p-value address ordinary fluctuations of the design, the placebo
-adjustment addresses persistent cohort deviations, negative controls
-address events that coincide with the shock, covariate checks address
-composition, and the breakdown curvature addresses nonlinearity of the
+different alternative explanation: placebo dates address ordinary
+fluctuations of the design, the placebo adjustment addresses persistent
+cohort deviations, negative controls address changes that coincide with
+the event, and the breakdown curvature addresses nonlinearity of the
 cohort trend. An estimate that passes all of them is harder to attribute
-to anything other than the shock.</p>
+to anything other than the event.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

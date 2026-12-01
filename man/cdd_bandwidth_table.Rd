@@ -39,14 +39,15 @@ A data frame of character cells with columns \code{Estimator},
 }
 \description{
 Lays out the output of \code{\link[=cdd_bandwidth]{cdd_bandwidth()}} as a table with one column per
-number of pre-shock surveys \code{H} and one block of rows per extrapolant: the
+number of pre-event surveys \code{H} and one block of rows per extrapolant: the
 worst-case bias, the standard error, and the root mean squared error (the
 smallest in each block marked in bold). Estimates and cross-validation
 errors can be added as further rows.
 }
 \examples{
-data(gss_culture)
-bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993, grid = 3:5,
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016, grid = 3:5,
                     ages = c(30, 50), b = 5, levels = 1)
 cdd_bandwidth_table(bw, scale = 100)
 }

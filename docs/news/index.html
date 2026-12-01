@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,11 @@
       <small>Source: <a href="https://github.com/wenhaojiangsoc/cohortDD/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="cohortdd-022">cohortDD 0.2.2<a class="anchor" aria-label="anchor" href="#cohortdd-022"></a></h2>
+<ul><li>The bundled General Social Survey extract is renamed <code>gss_ferguson</code> and reduced to the Ferguson case: surveys 1972 to 2018, the two outcome items, and four items for negative-control checks. <code>gss_culture</code> no longer exists.</li>
+<li>The documentation now runs on one example, Ferguson in the GSS, plus the separate George Floyd replication with <code>ces_police</code>. <code><a href="../reference/plot_dynamics.html">plot_dynamics()</a></code> is redrawn in the style of the other figures.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="cohortdd-021">cohortDD 0.2.1<a class="anchor" aria-label="anchor" href="#cohortdd-021"></a></h2>
 <ul><li>Composition weights (<code>reweight</code>) now use only the surveys up to the exposed one. Before this fix, surveys fielded after the exposed survey entered the weighting model, so estimates that used <code>reweight</code> with later surveys in the data change slightly (the Ferguson example moves from 17.2 to 16.7 points) and no longer depend on which later surveys are present.</li>

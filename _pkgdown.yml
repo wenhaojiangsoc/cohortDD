@@ -20,7 +20,7 @@ template:
 home:
   title: Cohort Discontinuity Design
   description: >
-    Estimate the effect of a dated period shock on each birth cohort from
+    Estimate the effect of a dated public event on each birth cohort from
     repeated cross-sectional surveys.
 
 navbar:
@@ -57,7 +57,7 @@ reference:
 - title: Choosing the extrapolant and window
   desc: >
     Estimated mean squared error of the kernel mean and the local-linear fit
-    for each number of pre-shock surveys, forward cross-validation, and the
+    for each number of pre-event surveys, forward cross-validation, and the
     closed-form comparison in an idealized design.
   contents:
   - cdd_bandwidth
@@ -65,7 +65,7 @@ reference:
   - cdd_cv
   - cdd_risk_ideal
 - title: Placebo and falsification tests
-  desc: Placebo shocks, placebo adjustment, and the breakdown curvature.
+  desc: Placebo dates, placebo adjustment, and the breakdown curvature.
   contents:
   - cdd_placebo
   - cdd_placebo_summary
@@ -83,7 +83,7 @@ reference:
   - theme_cdd
 - title: Data
   contents:
-  - gss_culture
+  - gss_ferguson
   - ces_police
 - title: Utilities
   desc: Kernels, survey weights of the kernel, and anything not listed above.
@@ -105,5 +105,5 @@ reference:
   - -cdd_design
   - -starts_with("plot_")
   - -theme_cdd
-  - -gss_culture
+  - -gss_ferguson
   - -ces_police

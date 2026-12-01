@@ -86,7 +86,7 @@ test_that("idealized risk has the stated optimal-bandwidth behaviour", {
 
 
 test_that("exact bias factor is bounded by the conservative one and matches its closed form", {
-  f <- as.data.frame(cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5, ages = c(30, 50), order = 1, levels = 1))
+  f <- as.data.frame(cdd(gss_ferguson, "natrace", onset = 2015, wave = 2016, H = 5, b = 5, ages = c(30, 50), order = 1, levels = 1))
   expect_true(all(f$bb_star > 0 & f$bb_star <= f$bb + 1e-12))
   # five equally weighted annual surveys ending two years before the exposed one: B* = (ubar^2 - s_u^2)/2
   u <- -(2:6); ubar <- mean(u); s2 <- mean((u - ubar)^2); ell <- (1 - ubar * (u - ubar) / s2) / 5

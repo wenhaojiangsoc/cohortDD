@@ -120,7 +120,8 @@ A ggplot object.
 ## Examples
 
 ``` r
-data(gss_culture)
-g <- cdd_groups(gss_culture, "homosex", onset = 1992, waves = 1993, H = 5, levels = 1)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+g <- cdd_groups(d, "natrace", onset = 2015, waves = 2016, H = 5, levels = 1)
 plot_estimates(g, by = "group", scale = 100, ylab = "Effect (points)")
 ```

@@ -15,7 +15,7 @@ cdd_kernel(kernel = c("triangular", "rectangular", "epanechnikov", "gaussian"))
 A function of \code{x} returning kernel values on \verb{|x| <= 1}.
 }
 \description{
-The design applies the kernel to the rank of a pre-shock wave rather than
+The design applies the kernel to the rank of a pre-event wave rather than
 to its calendar distance, because survey waves are unequally spaced. The
 \code{r}-th most recent of \code{H} waves is evaluated at \code{x = (r - 1)/H} (offset by
 0.001 so that the most recent wave is strictly inside the support), so the

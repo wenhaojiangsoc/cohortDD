@@ -22,7 +22,7 @@ cdd_bandwidth(
 \item{outcome}{Name of the outcome column. Categorical outcomes are expanded
 into one linear probability equation per level unless \code{continuous = TRUE}.}
 
-\item{onset}{Onset year of the shock. Pre-shock waves are those strictly before it.}
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
 
 \item{wave}{The treated survey wave (year) whose respondents are the treated sample.}
 
@@ -31,7 +31,7 @@ into one linear probability equation per level unless \code{continuous = TRUE}.}
 \item{orders}{Which extrapolants to evaluate, a subset of \code{c(0, 1)}.}
 
 \item{M}{Curvature bound. \code{NULL} uses the rule-of-thumb curvature estimated
-at each age (a global quadratic over all pre-shock waves), which does not
+at each age (a global quadratic over all pre-event waves), which does not
 depend on \code{H}.}
 
 \item{pilot_H}{The window of the pilot local-linear fit whose curvature
@@ -49,7 +49,7 @@ and level, the \code{H} minimizing average risk, and the order with the smaller
 minimized risk flagged by \code{best}).
 }
 \description{
-For each number of pre-shock waves \code{H} in \code{grid} and each polynomial order,
+For each number of pre-event waves \code{H} in \code{grid} and each polynomial order,
 runs \code{\link[=cdd]{cdd()}} and evaluates the estimated mean squared error of the effect at
 each target age. For the local-linear extrapolant (order 1) the bias term is
 the squared worst-case bias over the curvature class, the square of \code{M} times the bias factor, so the
@@ -57,15 +57,16 @@ minimizer is the minimax-MSE window. For the kernel-weighted mean (order 0)
 the leading bias is the slope of the cohort trend times the weighted mean distance of the window from the target,
 which the smoothness class does not bound; it is therefore estimated
 by plugging in a pilot slope, the slope at the target wave of the global
-quadratic fitted to all pre-shock waves (the same fit that supplies \code{M}), and
+quadratic fitted to all pre-event waves (the same fit that supplies \code{M}), and
 the worst-case curvature remainder, \code{M} times the bias factor, is added. Taking the slope at the target
 rather than over the window matters when the trend is curved, since the
 window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
 variance of the effect in both cases.
 }
 \examples{
-data(gss_culture)
-bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+bw <- cdd_bandwidth(d, "natrace", onset = 2015, wave = 2016,
                     grid = 3:6, ages = c(30, 50), b = 5, levels = 1)
 bw$selected
 }

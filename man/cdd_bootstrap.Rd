@@ -23,7 +23,7 @@ cdd_bootstrap(
 \item{outcome}{Name of the outcome column. Categorical outcomes are expanded
 into one linear probability equation per level unless \code{continuous = TRUE}.}
 
-\item{onset}{Onset year of the shock. Pre-shock waves are those strictly before it.}
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
 
 \item{wave}{The treated survey wave (year) whose respondents are the treated sample.}
 

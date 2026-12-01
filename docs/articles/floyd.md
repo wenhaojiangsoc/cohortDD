@@ -27,7 +27,10 @@ accept other names.
 ``` r
 
 library(cohortDD)
+library(patchwork)
 data(ces_police)
+titled <- function(p, title) p + ggplot2::labs(title = title) +
+  ggplot2::theme(plot.title = ggplot2::element_text(face = "bold", size = 10))
 
 ces_police[1:5, c("year", "age", "cohort", "sex", "educ", "party", "weight", "unsafe")]
 #>   year age cohort sex educ       party weight unsafe
@@ -53,11 +56,11 @@ with(subset(ces_police, !is.na(unsafe)), table(year))
 #> 44284 42627 39425
 ```
 
-The shock onset is 2020. The first exposed survey is the 2020 survey,
-fielded four to five months after the killing, so `k = 0`. The 2022
-survey observes the same cohorts at `k = 2`.
+The onset is 2020. The first exposed survey is the 2020 survey, fielded
+four to five months after the killing, so `k = 0`. The 2022 survey
+observes the same cohorts at `k = 2`.
 
-There is one pre-shock survey, 2016. One survey gives one point of the
+There is one pre-event survey, 2016. One survey gives one point of the
 cohort trend and no slope, so the local-linear fit is not available. The
 only extrapolant is the kernel mean with `H = 1`: the counterfactual for
 a cohort in 2020 is the mean of respondents who were the same age in
@@ -92,22 +95,25 @@ draws the same comparison for all ages pooled.
 
 ``` r
 
-plot_design(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1,
-            lo = 20, hi = 70, digits = 3) +
+des <- function(w) plot_design(ces_police, "unsafe", onset = 2020, wave = w, H = 1, order = 0,
+                               lo = 20, hi = 70, digits = 3) +
   ggplot2::labs(y = "Police make me feel unsafe (0-1)")
-#> `geom_line()`: Each group consists of only one observation.
-#> ℹ Do you need to adjust the group aesthetic?
+titled(des(2020), "A. Carried forward to 2020") | titled(des(2022), "B. Carried forward to 2022")
 ```
 
-![Mean of the unsafe item by survey year, with the 2016 mean carried
-forward to 2020 as the
+![Two panels: mean of the unsafe item by survey year, with the 2016 mean
+carried forward to 2020 and to 2022 as the
 counterfactual.](floyd_files/figure-html/design-1.png)
 
-The filled point is the 2016 mean among respondents aged 20 to 70, and
-the shaded region marks the pre-shock survey. The dotted segment carries
-that mean forward to 2020, the grey point is the counterfactual, and the
-arrow is the gap between the observed 2020 mean and the counterfactual.
-The open points are the observed means after the shock.
+The filled point is the 2016 mean among respondents aged 20 to 70, with
+its 95 percent interval, and the shaded region marks the one pre-event
+survey. The dashed segment carries that mean forward, the blue point is
+the counterfactual, and the arrow is the gap between the observed mean
+and the counterfactual. With one pre-event survey neither the slope nor
+the curvature of the cohort trend can be estimated, so the narrow band
+around the dashed segment shows sampling error only and understates how
+uncertain the carried-forward mean is. The white-filled points are the
+observed means after the event.
 
 ## Estimate the effect by age
 
@@ -117,9 +123,9 @@ repeats this comparison at each target age.
 ``` r
 
 fit <- cdd(ces_police, outcome = "unsafe",
-           onset = 2020,       # shock onset t0
+           onset = 2020,       # onset of the event
            wave  = 2020,       # exposed survey
-           H     = 1,          # number of pre-shock surveys (only 2016 exists)
+           H     = 1,          # number of pre-event surveys (only 2016 exists)
            b     = 2,          # age half-width: pool ages a - 2 to a + 2
            order = 0,          # 0 = kernel mean, 1 = local-linear fit
            ages  = 20:70,      # target ages in the exposed survey
@@ -131,8 +137,8 @@ fit <- cdd(ces_police, outcome = "unsafe",
 The arguments have the following roles.
 
 - `onset` and `wave` give the onset year and the year of the exposed
-  survey. Surveys taken before `onset` are pre-shock surveys.
-- `H` is the number of pre-shock surveys used, counted back from the
+  survey. Surveys taken before `onset` are pre-event surveys.
+- `H` is the number of pre-event surveys used, counted back from the
   most recent one. Here there is one, 2016.
 - `b` is the age half-width. For target age 30 and `b = 2` the estimate
   uses respondents aged 28 to 32 in every survey. A wider band lowers
@@ -141,10 +147,10 @@ The arguments have the following roles.
   is enough. A survey the size of the General Social Survey needs
   `b = 5`.
 - `order` selects the extrapolant. `order = 0` is the kernel mean, a
-  weighted average of the pre-shock surveys. `order = 1` is the
-  local-linear fit, a weighted regression line through the pre-shock
+  weighted average of the pre-event surveys. `order = 1` is the
+  local-linear fit, a weighted regression line through the pre-event
   surveys evaluated at the exposed survey. It needs at least two
-  pre-shock surveys.
+  pre-event surveys.
 - `continuous = TRUE` analyses the outcome as a number. Without it the
   outcome is treated as categorical, each level is analysed as a 0/1
   indicator, and `levels` selects which ones.
@@ -162,7 +168,7 @@ The result is a data frame with one row per target age.
 ``` r
 
 fit
-#> Cohort Discontinuity estimates: unsafe, onset 2020, exposed survey 2020 (k = 0), H = 1 pre-shock surveys (2016), b = 2, kernel mean, triangular kernel
+#> Cohort Discontinuity estimates: unsafe, onset 2020, exposed survey 2020 (k = 0), H = 1 pre-event surveys (2016), b = 2, kernel mean, triangular kernel
 #>  age cohort level        ate       se     lower     higher bb curv   n1
 #>   20   2000     y  0.1073276 0.016962  0.074082  0.1405729  8   NA 2186
 #>   21   1999     y  0.1078241 0.016069  0.076330  0.1393183  8   NA 2432
@@ -225,8 +231,8 @@ The header repeats the settings. The columns are these.
 | `ate` | Estimated effect, in units of the outcome. Here `0.10` is a rise of 0.10 on the 0-1 scale. |
 | `se` | Standard error. It combines the sampling variance of the exposed mean and the variance of the counterfactual. |
 | `lower`, `higher` | 95 percent confidence interval, `ate` plus or minus 1.96 `se`. |
-| `bb` | Bias factor. Multiplying it by a bound `M` on the curvature of the cohort trend gives the largest possible bias of a local-linear fit. With one pre-shock survey four years back it is 8, half the squared distance. |
-| `curv` | A rule-of-thumb value of `M` estimated from the pre-shock surveys. It cannot be estimated from one survey and is missing here, so the bias-aware interval is missing too. |
+| `bb` | Bias factor. Multiplying it by a bound `M` on the curvature of the cohort trend gives the largest possible bias of a local-linear fit. With one pre-event survey four years back it is 8, half the squared distance. |
+| `curv` | A rule-of-thumb value of `M` estimated from the pre-event surveys. It cannot be estimated from one survey and is missing here, so the bias-aware interval is missing too. |
 | `n1` | Number of exposed respondents in the age band. |
 
 Further columns are stored and can be reached after converting to a
@@ -253,21 +259,29 @@ zero.
 
 ``` r
 
-plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
+grp <- cdd_groups(ces_police, "unsafe", onset = 2020, waves = c(2020, 2022), H = 1, order = 0,
+                  continuous = TRUE, controls = c("factor(sex)", "factor(educ)"), reweight = "factor(sex)")
+a <- plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
+b <- plot_estimates(grp, by = "group", series = "wave", honest = FALSE,
+                    xlab = "Cohort group (age in 2020)", ylab = "Effect on feeling unsafe (0-1 scale)")
+titled(a, "A. By age in 2020") | titled(b, "B. Cohort groups, 2020 and 2022")
 ```
 
-![Estimated effect by age in 2020 with the confidence
-interval.](floyd_files/figure-html/profile-1.png)
+![Two panels. A: estimated effect by age in 2020 with the confidence
+interval. B: estimates for four age groups in 2020 and
+2022.](floyd_files/figure-html/profile-1.png)
 
-The line is the estimated effect at each age in 2020 and the band is the
-95 percent confidence interval. Cohorts in their twenties moved by about
-0.10, which is 0.4 of the pre-shock standard deviation of the item
-(0.25). The effect is largest in the early thirties, declines steeply
-after 35, and is close to zero by the late forties. Cohorts older than
-that did not move, and those in their late fifties and early sixties
-moved slightly toward feeling safe. Neighbouring ages share most of
-their respondents because the age bands overlap, so the profile should
-be read as a smooth curve and not as 51 independent estimates.
+In panel A the line is the estimated effect at each age in 2020 and the
+band is the 95 percent confidence interval. Panel B gives the same
+estimate for four groups of cohorts, in 2020 and again in 2022. Cohorts
+in their twenties moved by about 0.10, which is 0.4 of the pre-event
+standard deviation of the item (0.25). The effect is largest in the
+early thirties, declines steeply after 35, and is close to zero by the
+late forties. Cohorts older than that did not move, and those in their
+late fifties and early sixties moved slightly toward feeling safe.
+Neighbouring ages share most of their respondents because the age bands
+overlap, so the profile should be read as a smooth curve and not as 51
+independent estimates.
 
 ## Compare with the difference-in-differences
 
@@ -296,18 +310,19 @@ difference-in-differences on these data. The profile adds what the
 contrast leaves out. The older group did not move in 2020, so the
 contrast is almost entirely the response of the young, and the response
 stops near age 45 and not at 29. Moving the cut for “young” from 29
-toward 44 makes the difference-in-differences larger. The article on
-[groups, trajectories and population
+toward 44 makes the difference-in-differences larger. The same call with
+`waves = c(2020, 2022)` and `align = "onset"` follows these cohorts to
+2022; the article on [groups, trajectories and population
 averages](https://wenhaojiangsoc.github.io/cohortDD/articles/groups.md)
-follows the same cohorts to 2022.
+explains the two alignments.
 
 ## How much could the item have drifted?
 
-With one pre-shock survey the estimate attributes to the shock every
+With one pre-event survey the estimate attributes to the event every
 change at fixed age between 2016 and 2020. The `unsafe` item cannot show
-how large that change would have been without a shock. A related item
+how large that change would have been without an event. A related item
 can: `grade_police`, a grade given to the local police, was asked in
-2016 and 2018, before the shock. Applying the same estimator to a
+2016 and 2018, before the event. Applying the same estimator to a
 pretend onset in 2018 measures two years of drift.
 
 ``` r
@@ -319,7 +334,7 @@ drift[, c("group", "wave", "ate", "se")]
 #> 1 20-70 2018 0.0258 0.00245
 ```
 
-The grade moved by about 0.026 in two years with no shock, which is 0.11
+The grade moved by about 0.026 in two years with no event, which is 0.11
 of its standard deviation. Over four years that would be about 0.2
 standard deviations, more than the population-average effect on `unsafe`
 in 2020 (0.14 standard deviations). The level of the estimates is
@@ -339,10 +354,10 @@ describes these checks in general.
 - [Choosing the extrapolant and the
   window](https://wenhaojiangsoc.github.io/cohortDD/articles/bandwidth.md)
   shows how to choose between the kernel mean and the local-linear fit
-  and how many pre-shock surveys to use.
+  and how many pre-event surveys to use.
 - [Tests and
   falsification](https://wenhaojiangsoc.github.io/cohortDD/articles/tests.md)
-  covers placebo shocks, the permutation test, negative-control
+  covers placebo events, the permutation test, negative-control
   outcomes, and covariate checks.
 - [Visualization](https://wenhaojiangsoc.github.io/cohortDD/articles/visualization.md)
   shows every plotting function.

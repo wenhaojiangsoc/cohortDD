@@ -4,7 +4,7 @@ Each group is estimated once with
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md) at
 the group's midpoint age with the group's half-width as the age band, so
 the estimate is the group- averaged effect. With `align = "onset"`
-groups are defined by age at the onset of the shock and the target age
+groups are defined by age at the onset of the event and the target age
 advances with the wave, so that the same cohorts are followed across
 waves (the dynamic profile); with `align = "interview"` groups are
 defined by age at interview (the age profile).
@@ -38,7 +38,7 @@ cdd_groups(
 
 - onset:
 
-  Onset year of the shock. Pre-shock waves are those strictly before it.
+  Onset year of the event. Pre-event waves are those strictly before it.
 
 - wave:
 
@@ -71,16 +71,17 @@ of a `cdd` object plus `group`, `wave`, `onset`, `align`.
 ## Examples
 
 ``` r
-data(gss_culture)
-g <- cdd_groups(gss_culture, "homosex", onset = 1992, waves = c(1993, 1994), H = 5, levels = 1)
+data(gss_ferguson)
+d <- subset(gss_ferguson, age <= 84 & post_ferguson14 == 0)
+g <- cdd_groups(d, "natrace", onset = 2015, waves = c(2016, 2018), H = 5, levels = 1)
 g[, c("group", "wave", "age", "ate", "se")]
-#>   group wave age         ate         se
-#> 1 20-30 1993  26 -0.16830389 0.05876437
-#> 2 30-44 1993  38 -0.09890071 0.04790715
-#> 3 45-59 1993  53 -0.17410130 0.05150421
-#> 4 60-74 1993  68  0.01845515 0.05488516
-#> 5 20-30 1994  27 -0.15057133 0.05986370
-#> 6 30-44 1994  39 -0.03406687 0.05153868
-#> 7 45-59 1994  54 -0.12388297 0.05271578
-#> 8 60-74 1994  69 -0.01828051 0.05742931
+#>   group wave age        ate         se
+#> 1 20-30 2016  26 0.16656352 0.06064767
+#> 2 30-44 2016  38 0.12157380 0.05104812
+#> 3 45-59 2016  53 0.19593820 0.04990343
+#> 4 60-74 2016  68 0.16221783 0.05852641
+#> 5 20-30 2018  28 0.24061134 0.07131396
+#> 6 30-44 2018  40 0.26244710 0.06200617
+#> 7 45-59 2018  55 0.18273333 0.06110805
+#> 8 60-74 2018  70 0.07298391 0.07469400
 ```

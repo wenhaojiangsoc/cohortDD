@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,10 @@ survey weight. Their default names are <code>year</code>,
 <code><a href="../reference/cdd.html">cdd()</a></code> accept other names.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ces_police</span><span class="op">)</span></span>
+<span><span class="va">titled</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">title</span><span class="op">)</span> <span class="va">p</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ces_police</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"sex"</span>, <span class="st">"educ"</span>, <span class="st">"party"</span>, <span class="st">"weight"</span>, <span class="st">"unsafe"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   year age cohort sex educ       party weight unsafe</span></span>
@@ -117,10 +120,10 @@ respondents with a missing outcome before it counts surveys.</p>
 <span><span class="co">#&gt; year</span></span>
 <span><span class="co">#&gt;  2016  2020  2022 </span></span>
 <span><span class="co">#&gt; 44284 42627 39425</span></span></code></pre></div>
-<p>The shock onset is 2020. The first exposed survey is the 2020 survey,
+<p>The onset is 2020. The first exposed survey is the 2020 survey,
 fielded four to five months after the killing, so <code>k = 0</code>.
 The 2022 survey observes the same cohorts at <code>k = 2</code>.</p>
-<p>There is one pre-shock survey, 2016. One survey gives one point of
+<p>There is one pre-event survey, 2016. One survey gives one point of
 the cohort trend and no slope, so the local-linear fit is not available.
 The only extrapolant is the kernel mean with <code>H = 1</code>: the
 counterfactual for a cohort in 2020 is the mean of respondents who were
@@ -150,18 +153,20 @@ about the same. By 2022 every age group is above its 2016 level.</p>
 <p><code><a href="../reference/plot_design.html">plot_design()</a></code> draws the same comparison for all ages
 pooled.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, wave <span class="op">=</span> <span class="fl">2020</span>, H <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>            lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="va">des</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="fu"><a href="../reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, wave <span class="op">=</span> <span class="va">w</span>, H <span class="op">=</span> <span class="fl">1</span>, order <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                               lo <span class="op">=</span> <span class="fl">20</span>, hi <span class="op">=</span> <span class="fl">70</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Police make me feel unsafe (0-1)"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; `geom_line()`: Each group consists of only one observation.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Do you need to adjust the <span style="color: #00BB00;">group</span> aesthetic?</span></span></code></pre></div>
-<p><img src="floyd_files/figure-html/design-1.png" class="r-plt" alt="Mean of the unsafe item by survey year, with the 2016 mean carried forward to 2020 as the counterfactual." width="672"></p>
+<span><span class="fu">titled</span><span class="op">(</span><span class="fu">des</span><span class="op">(</span><span class="fl">2020</span><span class="op">)</span>, <span class="st">"A. Carried forward to 2020"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="fu">des</span><span class="op">(</span><span class="fl">2022</span><span class="op">)</span>, <span class="st">"B. Carried forward to 2022"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="floyd_files/figure-html/design-1.png" class="r-plt" alt="Two panels: mean of the unsafe item by survey year, with the 2016 mean carried forward to 2020 and to 2022 as the counterfactual." width="864"></p>
 <p>The filled point is the 2016 mean among respondents aged 20 to 70,
-and the shaded region marks the pre-shock survey. The dotted segment
-carries that mean forward to 2020, the grey point is the counterfactual,
-and the arrow is the gap between the observed 2020 mean and the
-counterfactual. The open points are the observed means after the
-shock.</p>
+with its 95 percent interval, and the shaded region marks the one
+pre-event survey. The dashed segment carries that mean forward, the blue
+point is the counterfactual, and the arrow is the gap between the
+observed mean and the counterfactual. With one pre-event survey neither
+the slope nor the curvature of the cohort trend can be estimated, so the
+narrow band around the dashed segment shows sampling error only and
+understates how uncertain the carried-forward mean is. The white-filled
+points are the observed means after the event.</p>
 </div>
 <div class="section level2">
 <h2 id="estimate-the-effect-by-age">Estimate the effect by age<a class="anchor" aria-label="anchor" href="#estimate-the-effect-by-age"></a>
@@ -169,9 +174,9 @@ shock.</p>
 <p><code><a href="../reference/cdd.html">cdd()</a></code> repeats this comparison at each target age.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">ces_police</span>, outcome <span class="op">=</span> <span class="st">"unsafe"</span>,</span>
-<span>           onset <span class="op">=</span> <span class="fl">2020</span>,       <span class="co"># shock onset t0</span></span>
+<span>           onset <span class="op">=</span> <span class="fl">2020</span>,       <span class="co"># onset of the event</span></span>
 <span>           wave  <span class="op">=</span> <span class="fl">2020</span>,       <span class="co"># exposed survey</span></span>
-<span>           H     <span class="op">=</span> <span class="fl">1</span>,          <span class="co"># number of pre-shock surveys (only 2016 exists)</span></span>
+<span>           H     <span class="op">=</span> <span class="fl">1</span>,          <span class="co"># number of pre-event surveys (only 2016 exists)</span></span>
 <span>           b     <span class="op">=</span> <span class="fl">2</span>,          <span class="co"># age half-width: pool ages a - 2 to a + 2</span></span>
 <span>           order <span class="op">=</span> <span class="fl">0</span>,          <span class="co"># 0 = kernel mean, 1 = local-linear fit</span></span>
 <span>           ages  <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>,      <span class="co"># target ages in the exposed survey</span></span>
@@ -183,9 +188,9 @@ shock.</p>
 <li>
 <code>onset</code> and <code>wave</code> give the onset year and the
 year of the exposed survey. Surveys taken before <code>onset</code> are
-pre-shock surveys.</li>
+pre-event surveys.</li>
 <li>
-<code>H</code> is the number of pre-shock surveys used, counted back
+<code>H</code> is the number of pre-event surveys used, counted back
 from the most recent one. Here there is one, 2016.</li>
 <li>
 <code>b</code> is the age half-width. For target age 30 and
@@ -196,10 +201,10 @@ of age, so a narrow band is enough. A survey the size of the General
 Social Survey needs <code>b = 5</code>.</li>
 <li>
 <code>order</code> selects the extrapolant. <code>order = 0</code>
-is the kernel mean, a weighted average of the pre-shock surveys.
+is the kernel mean, a weighted average of the pre-event surveys.
 <code>order = 1</code> is the local-linear fit, a weighted regression
-line through the pre-shock surveys evaluated at the exposed survey. It
-needs at least two pre-shock surveys.</li>
+line through the pre-event surveys evaluated at the exposed survey. It
+needs at least two pre-event surveys.</li>
 <li>
 <code>continuous = TRUE</code> analyses the outcome as a number.
 Without it the outcome is treated as categorical, each level is analysed
@@ -220,7 +225,7 @@ inverse-probability weighting.</li>
 <p>The result is a data frame with one row per target age.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span></span>
-<span><span class="co">#&gt; Cohort Discontinuity estimates: unsafe, onset 2020, exposed survey 2020 (k = 0), H = 1 pre-shock surveys (2016), b = 2, kernel mean, triangular kernel</span></span>
+<span><span class="co">#&gt; Cohort Discontinuity estimates: unsafe, onset 2020, exposed survey 2020 (k = 0), H = 1 pre-event surveys (2016), b = 2, kernel mean, triangular kernel</span></span>
 <span><span class="co">#&gt;  age cohort level        ate       se     lower     higher bb curv   n1</span></span>
 <span><span class="co">#&gt;   20   2000     y  0.1073276 0.016962  0.074082  0.1405729  8   NA 2186</span></span>
 <span><span class="co">#&gt;   21   1999     y  0.1078241 0.016069  0.076330  0.1393183  8   NA 2432</span></span>
@@ -312,12 +317,12 @@ mean and the variance of the counterfactual.</td>
 <td><code>bb</code></td>
 <td>Bias factor. Multiplying it by a bound <code>M</code> on the
 curvature of the cohort trend gives the largest possible bias of a
-local-linear fit. With one pre-shock survey four years back it is 8,
+local-linear fit. With one pre-event survey four years back it is 8,
 half the squared distance.</td>
 </tr>
 <tr class="even">
 <td><code>curv</code></td>
-<td>A rule-of-thumb value of <code>M</code> estimated from the pre-shock
+<td>A rule-of-thumb value of <code>M</code> estimated from the pre-event
 surveys. It cannot be estimated from one survey and is missing here, so
 the bias-aware interval is missing too.</td>
 </tr>
@@ -344,17 +349,24 @@ interval excludes zero.</p>
 <h2 id="plot-the-age-profile">Plot the age profile<a class="anchor" aria-label="anchor" href="#plot-the-age-profile"></a>
 </h2>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, ylab <span class="op">=</span> <span class="st">"Effect on feeling unsafe (0-1 scale)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="floyd_files/figure-html/profile-1.png" class="r-plt" alt="Estimated effect by age in 2020 with the confidence interval." width="672"></p>
-<p>The line is the estimated effect at each age in 2020 and the band is
-the 95 percent confidence interval. Cohorts in their twenties moved by
-about 0.10, which is 0.4 of the pre-shock standard deviation of the item
-(0.25). The effect is largest in the early thirties, declines steeply
-after 35, and is close to zero by the late forties. Cohorts older than
-that did not move, and those in their late fifties and early sixties
-moved slightly toward feeling safe. Neighbouring ages share most of
-their respondents because the age bands overlap, so the profile should
-be read as a smooth curve and not as 51 independent estimates.</p>
+<code class="sourceCode R"><span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, waves <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2022</span><span class="op">)</span>, H <span class="op">=</span> <span class="fl">1</span>, order <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                  continuous <span class="op">=</span> <span class="cn">TRUE</span>, controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(sex)"</span>, <span class="st">"factor(educ)"</span><span class="op">)</span>, reweight <span class="op">=</span> <span class="st">"factor(sex)"</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, ylab <span class="op">=</span> <span class="st">"Effect on feeling unsafe (0-1 scale)"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_estimates.html">plot_estimates</a></span><span class="op">(</span><span class="va">grp</span>, by <span class="op">=</span> <span class="st">"group"</span>, series <span class="op">=</span> <span class="st">"wave"</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                    xlab <span class="op">=</span> <span class="st">"Cohort group (age in 2020)"</span>, ylab <span class="op">=</span> <span class="st">"Effect on feeling unsafe (0-1 scale)"</span><span class="op">)</span></span>
+<span><span class="fu">titled</span><span class="op">(</span><span class="va">a</span>, <span class="st">"A. By age in 2020"</span><span class="op">)</span> <span class="op">|</span> <span class="fu">titled</span><span class="op">(</span><span class="va">b</span>, <span class="st">"B. Cohort groups, 2020 and 2022"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="floyd_files/figure-html/profile-1.png" class="r-plt" alt="Two panels. A: estimated effect by age in 2020 with the confidence interval. B: estimates for four age groups in 2020 and 2022." width="864"></p>
+<p>In panel A the line is the estimated effect at each age in 2020 and
+the band is the 95 percent confidence interval. Panel B gives the same
+estimate for four groups of cohorts, in 2020 and again in 2022. Cohorts
+in their twenties moved by about 0.10, which is 0.4 of the pre-event
+standard deviation of the item (0.25). The effect is largest in the
+early thirties, declines steeply after 35, and is close to zero by the
+late forties. Cohorts older than that did not move, and those in their
+late fifties and early sixties moved slightly toward feeling safe.
+Neighbouring ages share most of their respondents because the age bands
+overlap, so the profile should be read as a smooth curve and not as 51
+independent estimates.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-with-the-difference-in-differences">Compare with the difference-in-differences<a class="anchor" aria-label="anchor" href="#compare-with-the-difference-in-differences"></a>
@@ -379,17 +391,19 @@ difference-in-differences on these data. The profile adds what the
 contrast leaves out. The older group did not move in 2020, so the
 contrast is almost entirely the response of the young, and the response
 stops near age 45 and not at 29. Moving the cut for “young” from 29
-toward 44 makes the difference-in-differences larger. The article on <a href="groups.html">groups, trajectories and population averages</a>
-follows the same cohorts to 2022.</p>
+toward 44 makes the difference-in-differences larger. The same call with
+<code>waves = c(2020, 2022)</code> and <code>align = "onset"</code>
+follows these cohorts to 2022; the article on <a href="groups.html">groups, trajectories and population averages</a>
+explains the two alignments.</p>
 </div>
 <div class="section level2">
 <h2 id="how-much-could-the-item-have-drifted">How much could the item have drifted?<a class="anchor" aria-label="anchor" href="#how-much-could-the-item-have-drifted"></a>
 </h2>
-<p>With one pre-shock survey the estimate attributes to the shock every
+<p>With one pre-event survey the estimate attributes to the event every
 change at fixed age between 2016 and 2020. The <code>unsafe</code> item
-cannot show how large that change would have been without a shock. A
+cannot show how large that change would have been without an event. A
 related item can: <code>grade_police</code>, a grade given to the local
-police, was asked in 2016 and 2018, before the shock. Applying the same
+police, was asked in 2016 and 2018, before the event. Applying the same
 estimator to a pretend onset in 2018 measures two years of drift.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_popavg.html">cdd_popavg</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"grade_police"</span>, onset <span class="op">=</span> <span class="fl">2018</span>, wave <span class="op">=</span> <span class="fl">2018</span>, H <span class="op">=</span> <span class="fl">1</span>, order <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -397,7 +411,7 @@ estimator to a pretend onset in 2018 measures two years of drift.</p>
 <span><span class="va">drift</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"wave"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   group wave    ate      se</span></span>
 <span><span class="co">#&gt; 1 20-70 2018 0.0258 0.00245</span></span></code></pre></div>
-<p>The grade moved by about 0.026 in two years with no shock, which is
+<p>The grade moved by about 0.026 in two years with no event, which is
 0.11 of its standard deviation. Over four years that would be about 0.2
 standard deviations, more than the population-average effect on
 <code>unsafe</code> in 2020 (0.14 standard deviations). The level of the
@@ -418,10 +432,10 @@ intervals.</li>
 <li>
 <a href="bandwidth.html">Choosing the extrapolant and the window</a>
 shows how to choose between the kernel mean and the local-linear fit and
-how many pre-shock surveys to use.</li>
+how many pre-event surveys to use.</li>
 <li>
 <a href="tests.html">Tests and falsification</a> covers placebo
-shocks, the permutation test, negative-control outcomes, and covariate
+events, the permutation test, negative-control outcomes, and covariate
 checks.</li>
 <li>
 <a href="visualization.html">Visualization</a> shows every plotting

@@ -1,8 +1,8 @@
 # Plot an age profile of effects
 
-Black line: point estimates by age; grey ribbon: sampling interval;
-light ribbon: bias-aware (honest) interval. Optionally overlays
-age-group estimates as open circles with bars.
+Line: point estimates by age; darker band: sampling interval; lighter
+band: bias-aware (honest) interval. Optionally overlays age-group
+estimates as open circles with plain bars.
 
 ## Usage
 
