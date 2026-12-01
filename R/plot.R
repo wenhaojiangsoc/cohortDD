@@ -12,16 +12,19 @@
 #' @param honest Logical; draw the bias-aware ribbon.
 #' @param ylab Y-axis label.
 #' @param facet Optional column name to facet by (e.g. `"wave"`).
+#' @param col_band Colour of the interval bands. The confidence interval is drawn at
+#'   32 percent opacity and the bias-aware interval at 12 percent.
 #' @return A ggplot object.
 #' @export
-plot_profile <- function(x, level = NULL, groups = NULL, scale = 1, honest = TRUE, ylab = "Effect", facet = NULL) {
+plot_profile <- function(x, level = NULL, groups = NULL, scale = 1, honest = TRUE, ylab = "Effect", facet = NULL,
+                         col_band = "#00539B") {
   d <- as.data.frame(x)
   if (is.null(level)) level <- d$level[1]
   d <- d[d$level == level & !is.na(d$ate), ]
   p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$age))
   if (honest && all(c("honest_lower", "honest_higher") %in% names(d)))
-    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher), fill = "grey88")
-  p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), fill = "grey65") +
+    p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher), fill = col_band, alpha = 0.12)
+  p <- p + ggplot2::geom_ribbon(ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher), fill = col_band, alpha = 0.32) +
     ggplot2::geom_hline(yintercept = 0, linetype = "dotted") +
     ggplot2::geom_line(ggplot2::aes(y = scale * .data$ate), colour = "black")
   if (!is.null(groups)) {

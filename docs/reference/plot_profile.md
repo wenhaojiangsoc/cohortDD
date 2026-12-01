@@ -14,7 +14,8 @@ plot_profile(
   scale = 1,
   honest = TRUE,
   ylab = "Effect",
-  facet = NULL
+  facet = NULL,
+  col_band = "#00539B"
 )
 ```
 
@@ -51,6 +52,11 @@ plot_profile(
 - facet:
 
   Optional column name to facet by (e.g. `"wave"`).
+
+- col_band:
+
+  Colour of the interval bands. The confidence interval is drawn at 32
+  percent opacity and the bias-aware interval at 12 percent.
 
 ## Value
 

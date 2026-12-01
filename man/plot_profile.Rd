@@ -11,7 +11,8 @@ plot_profile(
   scale = 1,
   honest = TRUE,
   ylab = "Effect",
-  facet = NULL
+  facet = NULL,
+  col_band = "#00539B"
 )
 }
 \arguments{
@@ -28,6 +29,9 @@ plot_profile(
 \item{ylab}{Y-axis label.}
 
 \item{facet}{Optional column name to facet by (e.g. \code{"wave"}).}
+
+\item{col_band}{Colour of the interval bands. The confidence interval is drawn at
+32 percent opacity and the bias-aware interval at 12 percent.}
 }
 \value{
 A ggplot object.
