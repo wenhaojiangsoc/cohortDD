@@ -3,13 +3,13 @@
 #' For each number of pre-shock waves `H` in `grid` and each polynomial order,
 #' runs [cdd()] and evaluates the estimated mean squared error of the effect at
 #' each target age. For the local-linear extrapolant (order 1) the bias term is
-#' the exact worst-case bias over the curvature class, `(M * B_ell)^2`, so the
+#' the exact worst-case bias over the curvature class, \eqn{(M B_\ell)^2}{(M * B_ell)^2}, so the
 #' minimizer is the minimax-MSE window. For the kernel-weighted mean (order 0)
-#' the leading bias is `beta * ubar_ell`, proportional to the slope of the cohort
+#' the leading bias is \eqn{\beta\,\bar u_\ell}{beta * ubar_ell}, proportional to the slope of the cohort
 #' trend, which the smoothness class does not bound; it is therefore estimated
 #' by plugging in a pilot slope, the slope at the target wave of the global
 #' quadratic fitted to all pre-shock waves (the same fit that supplies `M`), and
-#' the worst-case remainder `M * B_ell` is added. Taking the slope at the target
+#' the worst-case remainder \eqn{M B_\ell}{M * B_ell} is added. Taking the slope at the target
 #' rather than over the window matters when the trend is curved, since the
 #' window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
 #' variance of the effect in both cases.
@@ -87,17 +87,17 @@ print.cdd_bandwidth <- function(x, ...) {
 #' spread design of the paper: errors with common variance `sigma2`, equal
 #' weights, and `rho` comparison respondents per year spread evenly over a
 #' window of `h` years that ends `k` years before the exposed survey. For the
-#' kernel mean the bias is `beta (k + h/2)` plus a curvature term of at most
-#' `M ((k + h/2)^2 + h^2/12)/2`, and the variance is `sigma2/(rho h)`. For the
-#' local-linear fit the worst-case bias is `M (k^2/2 + k h/2 + h^2/12)` and the
-#' variance is `sigma2 (4/h + 12 k/h^2 + 12 k^2/h^3)/rho`. The variance of the
+#' kernel mean the bias is \eqn{\beta (k + h/2)}{beta (k + h/2)} plus a curvature term of at most
+#' \eqn{M \{(k + h/2)^2 + h^2/12\}/2}{M ((k + h/2)^2 + h^2/12)/2}, and the variance is \eqn{\sigma^2/(\rho h)}{sigma2/(rho h)}. For the
+#' local-linear fit the worst-case bias is \eqn{M (k^2/2 + kh/2 + h^2/12)}{M (k^2/2 + k h/2 + h^2/12)} and the
+#' variance is \eqn{(\sigma^2/\rho)(4/h + 12k/h^2 + 12k^2/h^3)}{sigma2 (4/h + 12 k/h^2 + 12 k^2/h^3)/rho}. The variance of the
 #' exposed mean is the same for both and is left out.
 #'
 #' The optimal windows solve the first-order conditions
-#' `h^4 (h^2 + 6 k h + 6 k^2) = 144 sigma2 (h + 3k)/(rho M^2)` (local-linear
-#' fit, worst case) and `h^2 (h + 2k) = 2 sigma2/(rho beta^2)` (kernel mean,
-#' linear trend). At `k = 0` these give `(144 sigma2/(rho M^2))^(1/5)` and
-#' `(2 sigma2/(rho beta^2))^(1/3)`.
+#' \eqn{h^4 (h^2 + 6kh + 6k^2) = 144\,\sigma^2 (h + 3k)/(\rho M^2)}{h^4 (h^2 + 6 k h + 6 k^2) = 144 sigma2 (h + 3k)/(rho M^2)} (local-linear
+#' fit, worst case) and \eqn{h^2 (h + 2k) = 2\sigma^2/(\rho \beta^2)}{h^2 (h + 2k) = 2 sigma2/(rho beta^2)} (kernel mean,
+#' linear trend). At \eqn{k = 0}{k = 0} these give \eqn{\{144\,\sigma^2/(\rho M^2)\}^{1/5}}{(144 sigma2/(rho M^2))^(1/5)} and
+#' \eqn{\{2\sigma^2/(\rho \beta^2)\}^{1/3}}{(2 sigma2/(rho beta^2))^(1/3)}.
 #'
 #' @param h Vector of window lengths (years).
 #' @param k Extrapolation distance (years).

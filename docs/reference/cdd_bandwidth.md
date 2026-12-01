@@ -5,17 +5,17 @@ order, runs
 [`cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd.md)
 and evaluates the estimated mean squared error of the effect at each
 target age. For the local-linear extrapolant (order 1) the bias term is
-the exact worst-case bias over the curvature class, `(M * B_ell)^2`, so
-the minimizer is the minimax-MSE window. For the kernel-weighted mean
-(order 0) the leading bias is `beta * ubar_ell`, proportional to the
-slope of the cohort trend, which the smoothness class does not bound; it
-is therefore estimated by plugging in a pilot slope, the slope at the
-target wave of the global quadratic fitted to all pre-shock waves (the
-same fit that supplies `M`), and the worst-case remainder `M * B_ell` is
-added. Taking the slope at the target rather than over the window
-matters when the trend is curved, since the window's average slope then
-understates the slope the kernel mean confronts. The variance is the
-plug-in variance of the effect in both cases.
+the exact worst-case bias over the curvature class, \\(M B\_\ell)^2\\,
+so the minimizer is the minimax-MSE window. For the kernel-weighted mean
+(order 0) the leading bias is \\\beta\\\bar u\_\ell\\, proportional to
+the slope of the cohort trend, which the smoothness class does not
+bound; it is therefore estimated by plugging in a pilot slope, the slope
+at the target wave of the global quadratic fitted to all pre-shock waves
+(the same fit that supplies `M`), and the worst-case remainder \\M
+B\_\ell\\ is added. Taking the slope at the target rather than over the
+window matters when the trend is curved, since the window's average
+slope then understates the slope the kernel mean confronts. The variance
+is the plug-in variance of the effect in both cases.
 
 ## Usage
 

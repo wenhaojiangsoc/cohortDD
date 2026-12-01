@@ -1,6 +1,6 @@
 /* Palette taken from the logo: fill #F4F1EA, ink #22272D */
 .navbar { border-bottom: 1px solid #b4c9dc; }
-.navbar .navbar-brand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.35rem; color: #1B2A41; }
+.navbar .navbar-brand { font-size: 1.3rem; font-weight: 500; color: #1B2A41; }
 .navbar .nav-link { color: #1B2A41; }
 .navbar .nav-link:hover, .navbar .nav-link.active { color: #000; background: rgba(27, 42, 65, 0.08); border-radius: 4px; }
 h1, h2, h3 { font-weight: 500; }
@@ -13,3 +13,8 @@ pre { background-color: #f5f8fb; border: 1px solid #e3eaf1; }
 aside h2, aside h3 { border-bottom: none; }
 blockquote { border-left: 3px solid #F4F1EA; color: #33415a; }
 footer { border-top: 1px solid #dfe7ef; }
+/* One text family everywhere (Roboto, as on the homepage); formulas in KaTeX's Computer Modern */
+body { font-weight: 300; }
+strong, b, th { font-weight: 500; }
+.katex { font-size: 1.08em; }
+.katex-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }

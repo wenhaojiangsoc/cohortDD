@@ -95,9 +95,9 @@ weighted local-linear fit (the default); with \code{order = 0} it is the
 kernel-weighted mean of the pre-shock outcomes. Both are linear smoothers,
 and the function returns the quantities the theory needs: the effect, its
 plug-in standard error (treated-mean variance plus the variance of the
-extrapolated counterfactual), the bias factor \verb{bb = 1/2 sum |ell_j| u_j^2}
+extrapolated counterfactual), the bias factor \code{bb}, \eqn{B_\ell = \tfrac12 \sum_j |\ell_j| u_j^2}{1/2 sum |ell_j| u_j^2}
 (a bound valid for any weights, used for the bias-aware interval), the exact
-worst-case factor of the local-linear fit \verb{bb_star = 1/2 |sum ell_j u_j^2|}
+worst-case factor of the local-linear fit \code{bb_star}, \eqn{B^*_\ell = \tfrac12 |\sum_j \ell_j u_j^2|}{1/2 |sum ell_j u_j^2|}
 (attained by a trend of constant curvature; \code{bb_star <= bb}),
 a rule-of-thumb curvature \code{M} from a global quadratic, the weighted mean
 cohort distance of the smoother weights (zero for order 1), and the
