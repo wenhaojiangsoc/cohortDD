@@ -274,18 +274,18 @@ noise. The criterion is the average of the squared differences.
 ``` r
 
 cv1 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
-              order = 1, ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
+              order = 1, ages = seq(20, 70, by = 5), b = 5, levels = 1, controls = ctl)
 cv0 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "forward",
-              order = 0, ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
+              order = 0, ages = seq(20, 70, by = 5), b = 5, levels = 1, controls = ctl)
 
 head(cv1)
-#>   H    type level age holdout k     mse
-#> 1 3 forward     1  25    1991 1 0.00140
-#> 2 3 forward     1  30    1991 1 0.00863
-#> 3 3 forward     1  35    1991 1 0.00684
-#> 4 3 forward     1  40    1991 1 0.01314
-#> 5 3 forward     1  45    1991 1 0.00678
-#> 6 3 forward     1  50    1991 1 0.01945
+#>   H    type order level age holdout k     mse
+#> 1 3 forward     1     1  20    1991 1 0.04155
+#> 2 3 forward     1     1  25    1991 1 0.00140
+#> 3 3 forward     1     1  30    1991 1 0.00863
+#> 4 3 forward     1     1  35    1991 1 0.00684
+#> 5 3 forward     1     1  40    1991 1 0.01314
+#> 6 3 forward     1     1  45    1991 1 0.00678
 ```
 
 Each row is one held-out survey (`holdout`), target age, and window, and
@@ -298,18 +298,18 @@ cv <- rbind(cbind(extrapolant = "Local-linear fit", attr(cv1, "summary")),
             cbind(extrapolant = "Kernel mean", attr(cv0, "summary")))
 cv
 #>         extrapolant H    type level     mse
-#> 1  Local-linear fit 3 forward     1 0.00611
-#> 2  Local-linear fit 4 forward     1 0.00450
-#> 3  Local-linear fit 5 forward     1 0.00331
-#> 4  Local-linear fit 6 forward     1 0.00254
-#> 5  Local-linear fit 7 forward     1 0.00252
-#> 6  Local-linear fit 8 forward     1 0.00222
-#> 7       Kernel mean 3 forward     1 0.00235
-#> 8       Kernel mean 4 forward     1 0.00200
-#> 9       Kernel mean 5 forward     1 0.00202
-#> 10      Kernel mean 6 forward     1 0.00176
-#> 11      Kernel mean 7 forward     1 0.00173
-#> 12      Kernel mean 8 forward     1 0.00194
+#> 1  Local-linear fit 3 forward     1 0.00685
+#> 2  Local-linear fit 4 forward     1 0.00509
+#> 3  Local-linear fit 5 forward     1 0.00359
+#> 4  Local-linear fit 6 forward     1 0.00283
+#> 5  Local-linear fit 7 forward     1 0.00277
+#> 6  Local-linear fit 8 forward     1 0.00254
+#> 7       Kernel mean 3 forward     1 0.00258
+#> 8       Kernel mean 4 forward     1 0.00226
+#> 9       Kernel mean 5 forward     1 0.00213
+#> 10      Kernel mean 6 forward     1 0.00195
+#> 11      Kernel mean 7 forward     1 0.00197
+#> 12      Kernel mean 8 forward     1 0.00217
 ```
 
 ``` r
@@ -345,12 +345,12 @@ better. Three features of the criterion matter when reading it.
 with(cv1, table(H, holdout))
 #>    holdout
 #> H   1991 1993 1994 1996 1998 2000 2002 2004 2006 2008 2010 2012 2014
-#>   3    9    9    9    9    9    9    9    9    9    9    9    9    9
-#>   4    0    9    9    9    9    9    9    9    9    9    9    9    9
-#>   5    0    0    9    9    9    9    9    9    9    9    9    9    9
-#>   6    0    0    0    9    9    9    9    9    9    9    9    9    9
-#>   7    0    0    0    0    9    9    9    9    9    9    9    9    9
-#>   8    0    0    0    0    0    9    9    9    9    9    9    9    9
+#>   3   11   11   11   11   11   11   11   11   11   11   11   11   11
+#>   4    0   11   11   11   11   11   11   11   11   11   11   11   11
+#>   5    0    0   11   11   11   11   11   11   11   11   11   11   11
+#>   6    0    0    0   11   11   11   11   11   11   11   11   11   11
+#>   7    0    0    0    0   11   11   11   11   11   11   11   11   11
+#>   8    0    0    0    0    0   11   11   11   11   11   11   11   11
 ```
 
 - The argument `gap` sets how far ahead the prediction is made, counted
@@ -359,10 +359,41 @@ with(cv1, table(H, holdout))
   argument `max_pre` limits the exercise to the most recent pre-event
   surveys so that the criterion describes the period near the event.
 
-`cdd_cv(type = "loo")` is a different criterion. It leaves out one
-survey inside the window and predicts it from the others, which is
-interpolation. It is provided for comparison, and the forward criterion
-is the one that matches the extrapolation the design performs.
+## Leave-one-out
+
+`cdd_cv(type = "loo")` is a different criterion. It drops each survey of
+the window in turn, fits the extrapolant through the others with the
+kernel weights of the window, and compares the dropped survey’s mean
+with the fitted value. This is interpolation inside the window, whereas
+forward cross-validation extrapolates beyond it, which is what the
+estimator does; curvature that would throw off an extrapolation is
+largely absorbed when the fit has surveys on both sides, so
+leave-one-out tends to favor long windows and the forward criterion is
+the one to rely on.
+[`cdd_bandwidth_table()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_bandwidth_table.md)
+shows both, as two rows in each extrapolant’s block.
+
+``` r
+
+lo1 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "loo",
+              order = 1, ages = seq(20, 70, by = 5), b = 5, levels = 1, controls = ctl)
+lo0 <- cdd_cv(d, "natrace", onset = 2015, grid = 3:8, type = "loo",
+              order = 0, ages = seq(20, 70, by = 5), b = 5, levels = 1, controls = ctl)
+knitr::kable(cdd_bandwidth_table(bw, cv = rbind(lo0, cv0, lo1, cv1), scale = 100), align = "llcccccc")
+```
+
+| Estimator | Quantity | H = 3 | H = 4 | H = 5 | H = 6 | H = 7 | H = 8 |
+|:---|:---|:--:|:--:|:--:|:--:|:--:|:--:|
+| Kernel mean | Worst-case bias | 2.0 | 2.5 | 3.1 | 3.7 | 4.3 | 4.9 |
+|  | Standard error | 4.6 | 4.5 | 4.3 | 4.2 | 4.2 | 4.1 |
+|  | Root mean squared error | **5.0** | 5.1 | 5.3 | 5.6 | 6.0 | 6.4 |
+|  | Leave-one-out error | 4.4 | 5.1 | 5.0 | 4.7 | 4.7 | 4.7 |
+|  | Forward cross-validation error | 5.1 | 4.8 | 4.6 | 4.4 | 4.4 | 4.7 |
+| Local-linear fit | Worst-case bias | 0.3 | 0.4 | 0.6 | 0.8 | 1.0 | 1.1 |
+|  | Standard error | 7.2 | 6.3 | 5.7 | 5.4 | 5.2 | 5.1 |
+|  | Root mean squared error | 7.2 | 6.3 | 5.7 | 5.5 | 5.3 | **5.2** |
+|  | Leave-one-out error | 9.2 | 7.7 | 5.7 | 5.0 | 4.8 | 4.4 |
+|  | Forward cross-validation error | 8.3 | 7.1 | 6.0 | 5.3 | 5.3 | 5.0 |
 
 ## The comparison in an idealized design
 

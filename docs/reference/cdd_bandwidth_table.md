@@ -39,9 +39,13 @@ cdd_bandwidth_table(
 - cv:
 
   Optional output of
-  [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md)
-  with `type = "forward"`; adds the root mean squared forward prediction
-  error under the local-linear block.
+  [`cdd_cv()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_cv.md),
+  or several outputs stacked with
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) (both types, both
+  values of `order`). Each extrapolant's block then gains a
+  leave-one-out row and a forward cross-validation row, the root mean
+  squared prediction error of each criterion, for the rows that are
+  present.
 
 - level:
 

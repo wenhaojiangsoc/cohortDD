@@ -15,7 +15,7 @@ errors can be added as further rows."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,8 +84,11 @@ estimate and its sampling interval under each block.</p></dd>
 
 
 <dt id="arg-cv">cv<a class="anchor" aria-label="anchor" href="#arg-cv"></a></dt>
-<dd><p>Optional output of <code><a href="cdd_cv.html">cdd_cv()</a></code> with <code>type = "forward"</code>; adds the
-root mean squared forward prediction error under the local-linear block.</p></dd>
+<dd><p>Optional output of <code><a href="cdd_cv.html">cdd_cv()</a></code>, or several outputs stacked with
+<code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> (both types, both values of <code>order</code>). Each extrapolant's block
+then gains a leave-one-out row and a forward cross-validation row, the
+root mean squared prediction error of each criterion, for the rows that
+are present.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>

@@ -14,13 +14,13 @@ Source:
 [`DESCRIPTION`](https://github.com/wenhaojiangsoc/cohortDD/blob/HEAD/DESCRIPTION)
 
 Jiang W, Mark N, Wu L (2026). *cohortDD: Cohort Discontinuity Design for
-Dated Events in Repeated Cross-Sections*. R package version 0.2.2,
+Dated Events in Repeated Cross-Sections*. R package version 0.2.3,
 <https://wenhaojiangsoc.github.io/cohortDD/>.
 
     @Manual{,
       title = {cohortDD: Cohort Discontinuity Design for Dated Events in Repeated Cross-Sections},
       author = {Wenhao Jiang and Nicholas Mark and Lawrence L. Wu},
       year = {2026},
-      note = {R package version 0.2.2},
+      note = {R package version 0.2.3},
       url = {https://wenhaojiangsoc.github.io/cohortDD/},
     }

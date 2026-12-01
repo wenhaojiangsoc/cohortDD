@@ -26,6 +26,13 @@ cdd_cv(
 )
 }
 \arguments{
+\item{data}{A data frame of repeated cross-sections.}
+
+\item{outcome}{Name of the outcome column. Categorical outcomes are expanded
+into one linear probability equation per level unless \code{continuous = TRUE}.}
+
+\item{onset}{Onset year of the event. Pre-event waves are those strictly before it.}
+
 \item{grid}{Candidate \code{H} values.}
 
 \item{type}{\code{"forward"} or \code{"loo"}.}
@@ -37,6 +44,23 @@ window and the predicted wave (1 = predict the next wave).}
 waves as training and holdout material (default \code{2 * max(grid)}), so that
 the criterion describes extrapolation in the period near the event rather
 than over the whole history of the survey. \code{Inf} uses every pre-event wave.}
+
+\item{b}{Age half-width; respondents aged \code{a - b} to \code{a + b} are pooled.}
+
+\item{ages}{Integer vector of target ages.}
+
+\item{order}{0 for the kernel-weighted mean, 1 for the local-linear extrapolant.}
+
+\item{kernel}{Kernel over wave rank, see \code{\link[=cdd_kernel]{cdd_kernel()}}.}
+
+\item{controls}{Character vector of regression terms (e.g. \code{c("factor(race)", "educ")})
+entering the extrapolation additively. \code{NULL} for none.}
+
+\item{continuous}{Logical; treat the outcome as continuous (single equation).}
+
+\item{levels}{Optional subset of outcome levels to estimate.}
+
+\item{year, age, weight}{Names of the survey-year, age, and survey-weight columns.}
 
 \item{...}{Further arguments passed to \code{\link[=cdd]{cdd()}} for \code{"forward"}.}
 }

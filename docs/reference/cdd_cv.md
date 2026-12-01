@@ -4,9 +4,12 @@ Two criteria. `"forward"` holds out the last `gap` pre-event waves, fits
 on the `H` waves that precede them, and records the squared
 extrapolation error at the held-out wave; it targets the design's own
 risk, extrapolation `gap` waves ahead, and is computed for every
-feasible holdout position. `"loo"` leaves one wave inside the window out
-at a time and predicts it from the others (interpolation), as in the
-earlier applications.
+feasible holdout position. `"loo"` drops each of the `H` window surveys
+in turn, fits the extrapolant (`order`) through the other `H - 1` with
+the kernel weights of the window, and compares the dropped survey's mean
+with the fitted value there; the criterion is the mean squared
+difference over surveys. It measures interpolation inside the window,
+whereas `"forward"` measures the extrapolation the estimator performs.
 
 ## Usage
 
@@ -112,9 +115,9 @@ cdd_cv(
 
 ## Value
 
-A data frame with `H`, `type`, `level`, `age`, the held-out wave
-(`forward`) and the mean squared prediction error `mse`; the attribute
-`"summary"` averages over ages and holdouts.
+A data frame with `H`, `type`, `order`, `level`, `age`, the held-out
+wave (`forward`) and the mean squared prediction error `mse`; the
+attribute `"summary"` averages over ages and holdouts.
 
 ## Examples
 

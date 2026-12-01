@@ -210,6 +210,7 @@ cdd_risk_ideal <- function(h, k = 0, beta, M, sigma2, rho) {
 #' surveys. It measures interpolation inside the window, whereas `"forward"` measures
 #' the extrapolation the estimator performs.
 #'
+#' @inheritParams cdd
 #' @param grid Candidate `H` values.
 #' @param type `"forward"` or `"loo"`.
 #' @param gap For `"forward"`, number of waves held out between the training

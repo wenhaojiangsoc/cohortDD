@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -393,18 +393,18 @@ sampling noise. The criterion is the average of the squared
 differences.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
-<span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
 <span><span class="va">cv0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
-<span>              order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<span>              order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cv1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   H    type level age holdout k     mse</span></span>
-<span><span class="co">#&gt; 1 3 forward     1  25    1991 1 0.00140</span></span>
-<span><span class="co">#&gt; 2 3 forward     1  30    1991 1 0.00863</span></span>
-<span><span class="co">#&gt; 3 3 forward     1  35    1991 1 0.00684</span></span>
-<span><span class="co">#&gt; 4 3 forward     1  40    1991 1 0.01314</span></span>
-<span><span class="co">#&gt; 5 3 forward     1  45    1991 1 0.00678</span></span>
-<span><span class="co">#&gt; 6 3 forward     1  50    1991 1 0.01945</span></span></code></pre></div>
+<span><span class="co">#&gt;   H    type order level age holdout k     mse</span></span>
+<span><span class="co">#&gt; 1 3 forward     1     1  20    1991 1 0.04155</span></span>
+<span><span class="co">#&gt; 2 3 forward     1     1  25    1991 1 0.00140</span></span>
+<span><span class="co">#&gt; 3 3 forward     1     1  30    1991 1 0.00863</span></span>
+<span><span class="co">#&gt; 4 3 forward     1     1  35    1991 1 0.00684</span></span>
+<span><span class="co">#&gt; 5 3 forward     1     1  40    1991 1 0.01314</span></span>
+<span><span class="co">#&gt; 6 3 forward     1     1  45    1991 1 0.00678</span></span></code></pre></div>
 <p>Each row is one held-out survey (<code>holdout</code>), target age,
 and window, and <code>mse</code> is the squared prediction error. The
 attribute <code>"summary"</code> averages over ages and held-out
@@ -414,18 +414,18 @@ surveys.</p>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>extrapolant <span class="op">=</span> <span class="st">"Kernel mean"</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cv0</span>, <span class="st">"summary"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cv</span></span>
 <span><span class="co">#&gt;         extrapolant H    type level     mse</span></span>
-<span><span class="co">#&gt; 1  Local-linear fit 3 forward     1 0.00611</span></span>
-<span><span class="co">#&gt; 2  Local-linear fit 4 forward     1 0.00450</span></span>
-<span><span class="co">#&gt; 3  Local-linear fit 5 forward     1 0.00331</span></span>
-<span><span class="co">#&gt; 4  Local-linear fit 6 forward     1 0.00254</span></span>
-<span><span class="co">#&gt; 5  Local-linear fit 7 forward     1 0.00252</span></span>
-<span><span class="co">#&gt; 6  Local-linear fit 8 forward     1 0.00222</span></span>
-<span><span class="co">#&gt; 7       Kernel mean 3 forward     1 0.00235</span></span>
-<span><span class="co">#&gt; 8       Kernel mean 4 forward     1 0.00200</span></span>
-<span><span class="co">#&gt; 9       Kernel mean 5 forward     1 0.00202</span></span>
-<span><span class="co">#&gt; 10      Kernel mean 6 forward     1 0.00176</span></span>
-<span><span class="co">#&gt; 11      Kernel mean 7 forward     1 0.00173</span></span>
-<span><span class="co">#&gt; 12      Kernel mean 8 forward     1 0.00194</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  Local-linear fit 3 forward     1 0.00685</span></span>
+<span><span class="co">#&gt; 2  Local-linear fit 4 forward     1 0.00509</span></span>
+<span><span class="co">#&gt; 3  Local-linear fit 5 forward     1 0.00359</span></span>
+<span><span class="co">#&gt; 4  Local-linear fit 6 forward     1 0.00283</span></span>
+<span><span class="co">#&gt; 5  Local-linear fit 7 forward     1 0.00277</span></span>
+<span><span class="co">#&gt; 6  Local-linear fit 8 forward     1 0.00254</span></span>
+<span><span class="co">#&gt; 7       Kernel mean 3 forward     1 0.00258</span></span>
+<span><span class="co">#&gt; 8       Kernel mean 4 forward     1 0.00226</span></span>
+<span><span class="co">#&gt; 9       Kernel mean 5 forward     1 0.00213</span></span>
+<span><span class="co">#&gt; 10      Kernel mean 6 forward     1 0.00195</span></span>
+<span><span class="co">#&gt; 11      Kernel mean 7 forward     1 0.00197</span></span>
+<span><span class="co">#&gt; 12      Kernel mean 8 forward     1 0.00217</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ttl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_bandwidth.html">plot_bandwidth</a></span><span class="op">(</span><span class="va">bw</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
@@ -453,12 +453,12 @@ noisier.</li>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">cv1</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">H</span>, <span class="va">holdout</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    holdout</span></span>
 <span><span class="co">#&gt; H   1991 1993 1994 1996 1998 2000 2002 2004 2006 2008 2010 2012 2014</span></span>
-<span><span class="co">#&gt;   3    9    9    9    9    9    9    9    9    9    9    9    9    9</span></span>
-<span><span class="co">#&gt;   4    0    9    9    9    9    9    9    9    9    9    9    9    9</span></span>
-<span><span class="co">#&gt;   5    0    0    9    9    9    9    9    9    9    9    9    9    9</span></span>
-<span><span class="co">#&gt;   6    0    0    0    9    9    9    9    9    9    9    9    9    9</span></span>
-<span><span class="co">#&gt;   7    0    0    0    0    9    9    9    9    9    9    9    9    9</span></span>
-<span><span class="co">#&gt;   8    0    0    0    0    0    9    9    9    9    9    9    9    9</span></span></code></pre></div>
+<span><span class="co">#&gt;   3   11   11   11   11   11   11   11   11   11   11   11   11   11</span></span>
+<span><span class="co">#&gt;   4    0   11   11   11   11   11   11   11   11   11   11   11   11</span></span>
+<span><span class="co">#&gt;   5    0    0   11   11   11   11   11   11   11   11   11   11   11</span></span>
+<span><span class="co">#&gt;   6    0    0    0   11   11   11   11   11   11   11   11   11   11</span></span>
+<span><span class="co">#&gt;   7    0    0    0    0   11   11   11   11   11   11   11   11   11</span></span>
+<span><span class="co">#&gt;   8    0    0    0    0    0   11   11   11   11   11   11   11   11</span></span></code></pre></div>
 <ul>
 <li>The argument <code>gap</code> sets how far ahead the prediction is
 made, counted in surveys. The default <code>gap = 1</code> predicts the
@@ -467,11 +467,150 @@ the event. The argument <code>max_pre</code> limits the exercise to the
 most recent pre-event surveys so that the criterion describes the period
 near the event.</li>
 </ul>
-<p><code>cdd_cv(type = "loo")</code> is a different criterion. It leaves
-out one survey inside the window and predicts it from the others, which
-is interpolation. It is provided for comparison, and the forward
-criterion is the one that matches the extrapolation the design
-performs.</p>
+</div>
+<div class="section level2">
+<h2 id="leave-one-out">Leave-one-out<a class="anchor" aria-label="anchor" href="#leave-one-out"></a>
+</h2>
+<p><code>cdd_cv(type = "loo")</code> is a different criterion. It drops
+each survey of the window in turn, fits the extrapolant through the
+others with the kernel weights of the window, and compares the dropped
+survey’s mean with the fitted value. This is interpolation inside the
+window, whereas forward cross-validation extrapolates beyond it, which
+is what the estimator does; curvature that would throw off an
+extrapolation is largely absorbed when the fit has surveys on both
+sides, so leave-one-out tends to favor long windows and the forward
+criterion is the one to rely on. <code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code>
+shows both, as two rows in each extrapolant’s block.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lo1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"loo"</span>,</span>
+<span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<span><span class="va">lo0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"loo"</span>,</span>
+<span>              order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">lo0</span>, <span class="va">cv0</span>, <span class="va">lo1</span>, <span class="va">cv1</span><span class="op">)</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>, align <span class="op">=</span> <span class="st">"llcccccc"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="18%">
+<col width="32%">
+<col width="9%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="9%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Estimator</th>
+<th align="left">Quantity</th>
+<th align="center">H = 3</th>
+<th align="center">H = 4</th>
+<th align="center">H = 5</th>
+<th align="center">H = 6</th>
+<th align="center">H = 7</th>
+<th align="center">H = 8</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Kernel mean</td>
+<td align="left">Worst-case bias</td>
+<td align="center">2.0</td>
+<td align="center">2.5</td>
+<td align="center">3.1</td>
+<td align="center">3.7</td>
+<td align="center">4.3</td>
+<td align="center">4.9</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">4.6</td>
+<td align="center">4.5</td>
+<td align="center">4.3</td>
+<td align="center">4.2</td>
+<td align="center">4.2</td>
+<td align="center">4.1</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center"><strong>5.0</strong></td>
+<td align="center">5.1</td>
+<td align="center">5.3</td>
+<td align="center">5.6</td>
+<td align="center">6.0</td>
+<td align="center">6.4</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Leave-one-out error</td>
+<td align="center">4.4</td>
+<td align="center">5.1</td>
+<td align="center">5.0</td>
+<td align="center">4.7</td>
+<td align="center">4.7</td>
+<td align="center">4.7</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Forward cross-validation error</td>
+<td align="center">5.1</td>
+<td align="center">4.8</td>
+<td align="center">4.6</td>
+<td align="center">4.4</td>
+<td align="center">4.4</td>
+<td align="center">4.7</td>
+</tr>
+<tr class="even">
+<td align="left">Local-linear fit</td>
+<td align="left">Worst-case bias</td>
+<td align="center">0.3</td>
+<td align="center">0.4</td>
+<td align="center">0.6</td>
+<td align="center">0.8</td>
+<td align="center">1.0</td>
+<td align="center">1.1</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Standard error</td>
+<td align="center">7.2</td>
+<td align="center">6.3</td>
+<td align="center">5.7</td>
+<td align="center">5.4</td>
+<td align="center">5.2</td>
+<td align="center">5.1</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Root mean squared error</td>
+<td align="center">7.2</td>
+<td align="center">6.3</td>
+<td align="center">5.7</td>
+<td align="center">5.5</td>
+<td align="center">5.3</td>
+<td align="center"><strong>5.2</strong></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Leave-one-out error</td>
+<td align="center">9.2</td>
+<td align="center">7.7</td>
+<td align="center">5.7</td>
+<td align="center">5.0</td>
+<td align="center">4.8</td>
+<td align="center">4.4</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Forward cross-validation error</td>
+<td align="center">8.3</td>
+<td align="center">7.1</td>
+<td align="center">6.0</td>
+<td align="center">5.3</td>
+<td align="center">5.3</td>
+<td align="center">5.0</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="the-comparison-in-an-idealized-design">The comparison in an idealized design<a class="anchor" aria-label="anchor" href="#the-comparison-in-an-idealized-design"></a>
@@ -483,7 +622,7 @@ best window responds to the slope <code>beta</code>, the curvature bound
 <code>M</code>, the error variance <code>sigma2</code>, the number of
 observations per cohort-year <code>rho</code>, and the extrapolation
 distance <code>k</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_risk_ideal.html">cdd_risk_ideal</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">1</span>, beta <span class="op">=</span> <span class="fl">0.005</span>, M <span class="op">=</span> <span class="fl">0.002</span>,</span>
 <span>                    sigma2 <span class="op">=</span> <span class="fl">0.2</span>, rho <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">r</span>, <span class="st">"h_star"</span><span class="op">)</span></span>

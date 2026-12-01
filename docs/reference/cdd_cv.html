@@ -3,13 +3,19 @@
 the H waves that precede them, and records the squared extrapolation error
 at the held-out wave; it targets the design's own risk, extrapolation gap
 waves ahead, and is computed for every feasible holdout position. &quot;loo&quot;
-leaves one wave inside the window out at a time and predicts it from the
-others (interpolation), as in the earlier applications."><meta property="og:description" content="Two criteria. &quot;forward&quot; holds out the last gap pre-event waves, fits on
+drops each of the H window surveys in turn, fits the extrapolant (order) through the
+other H - 1 with the kernel weights of the window, and compares the dropped survey's
+mean with the fitted value there; the criterion is the mean squared difference over
+surveys. It measures interpolation inside the window, whereas &quot;forward&quot; measures
+the extrapolation the estimator performs."><meta property="og:description" content="Two criteria. &quot;forward&quot; holds out the last gap pre-event waves, fits on
 the H waves that precede them, and records the squared extrapolation error
 at the held-out wave; it targets the design's own risk, extrapolation gap
 waves ahead, and is computed for every feasible holdout position. &quot;loo&quot;
-leaves one wave inside the window out at a time and predicts it from the
-others (interpolation), as in the earlier applications."><meta property="og:image" content="https://wenhaojiangsoc.github.io/cohortDD/logo.svg"></head><body>
+drops each of the H window surveys in turn, fits the extrapolant (order) through the
+other H - 1 with the kernel weights of the window, and compares the dropped survey's
+mean with the fitted value there; the criterion is the mean squared difference over
+surveys. It measures interpolation inside the window, whereas &quot;forward&quot; measures
+the extrapolation the estimator performs."><meta property="og:image" content="https://wenhaojiangsoc.github.io/cohortDD/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +23,7 @@ others (interpolation), as in the earlier applications."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,8 +61,11 @@ others (interpolation), as in the earlier applications."><meta property="og:imag
 the <code>H</code> waves that precede them, and records the squared extrapolation error
 at the held-out wave; it targets the design's own risk, extrapolation <code>gap</code>
 waves ahead, and is computed for every feasible holdout position. <code>"loo"</code>
-leaves one wave inside the window out at a time and predicts it from the
-others (interpolation), as in the earlier applications.</p>
+drops each of the <code>H</code> window surveys in turn, fits the extrapolant (<code>order</code>) through the
+other <code>H - 1</code> with the kernel weights of the window, and compares the dropped survey's
+mean with the fitted value there; the criterion is the mean squared difference over
+surveys. It measures interpolation inside the window, whereas <code>"forward"</code> measures
+the extrapolation the estimator performs.</p>
     </div>
 
     <div class="section level2">
@@ -159,7 +168,7 @@ entering the extrapolation additively. <code>NULL</code> for none.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with <code>H</code>, <code>type</code>, <code>level</code>, <code>age</code>, the held-out wave
+    <p>A data frame with <code>H</code>, <code>type</code>, <code>order</code>, <code>level</code>, <code>age</code>, the held-out wave
 (<code>forward</code>) and the mean squared prediction error <code>mse</code>; the attribute
 <code>"summary"</code> averages over ages and holdouts.</p>
     </div>

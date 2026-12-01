@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cohortDD</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -247,14 +247,18 @@ to eight surveys and is least precise with three.</p>
 surveys alone. For each window and each extrapolant it estimates the
 mean squared error, which adds the squared worst-case bias to the
 variance, and <code><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table()</a></code> lays the result out
-with the estimates beside it. <code><a href="../reference/cdd_cv.html">cdd_cv()</a></code> adds a check that
-uses no model of the bias: it predicts each pre-event survey from the
-surveys before it.</p>
+with the estimates beside it. <code><a href="../reference/cdd_cv.html">cdd_cv()</a></code> adds two checks that
+use no model of the bias. Leave-one-out drops each survey of the window
+in turn and predicts it from the others, which is interpolation inside
+the window, whereas forward cross-validation predicts each pre-event
+survey from the surveys before it, which is the extrapolation the
+estimator performs and therefore the one to rely on.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, orders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                    ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span>, reweight <span class="op">=</span> <span class="va">comp</span><span class="op">)</span></span>
-<span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="st">"forward"</span>,</span>
-<span>             ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span><span class="op">)</span></span>
+<span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loo"</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forward"</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loo"</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"forward"</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/cdd_cv.html">cdd_cv</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, grid <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">8</span>, type <span class="op">=</span> <span class="va">v</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">v</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>         ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">70</span>, <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctrl</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_bandwidth_table.html">cdd_bandwidth_table</a></span><span class="op">(</span><span class="va">bw</span>, estimates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">km</span>, <span class="va">ll</span><span class="op">)</span>, cv <span class="op">=</span> <span class="va">cv</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
 <span>             align <span class="op">=</span> <span class="st">"llcccccc"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -330,6 +334,26 @@ surveys before it.</p>
 <td align="center">(11.5, 19.3)</td>
 </tr>
 <tr class="even">
+<td align="left"></td>
+<td align="left">Leave-one-out error</td>
+<td align="center">4.4</td>
+<td align="center">5.1</td>
+<td align="center">5.0</td>
+<td align="center">4.7</td>
+<td align="center">4.7</td>
+<td align="center">4.7</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Forward cross-validation error</td>
+<td align="center">5.1</td>
+<td align="center">4.8</td>
+<td align="center">4.6</td>
+<td align="center">4.4</td>
+<td align="center">4.4</td>
+<td align="center">4.7</td>
+</tr>
+<tr class="even">
 <td align="left">Local-linear fit</td>
 <td align="left">Worst-case bias</td>
 <td align="center">0.3</td>
@@ -381,6 +405,16 @@ surveys before it.</p>
 </tr>
 <tr class="odd">
 <td align="left"></td>
+<td align="left">Leave-one-out error</td>
+<td align="center">9.2</td>
+<td align="center">7.7</td>
+<td align="center">5.7</td>
+<td align="center">5.0</td>
+<td align="center">4.8</td>
+<td align="center">4.4</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
 <td align="left">Forward cross-validation error</td>
 <td align="center">8.3</td>
 <td align="center">7.1</td>
@@ -394,7 +428,9 @@ surveys before it.</p>
 <p>All entries are in percentage points. The bias, standard error, and
 root mean squared error refer to a single target age, which is why they
 are larger than the standard error of the population estimate, and bold
-marks the smallest error for each extrapolant. The rows show the
+marks the smallest error for each extrapolant. The two cross-validation
+rows are root mean squared prediction errors, and they include the
+sampling error of the survey being predicted. The rows show the
 trade-off: the kernel mean has the smaller standard error at every
 window but a bias that grows as surveys are added, whereas the
 local-linear fit has almost no bias and a standard error that falls with
