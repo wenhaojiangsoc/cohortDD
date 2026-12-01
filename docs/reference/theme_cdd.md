@@ -1,6 +1,6 @@
-# Minimal grayscale theme used by the package plots
+# Minimal theme used by the package plots
 
-Minimal grayscale theme used by the package plots
+Minimal theme used by the package plots
 
 ## Usage
 

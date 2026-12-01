@@ -60,15 +60,17 @@ average.
 - [`plot_dynamics()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_dynamics.md)
   : Plot the dynamic profile: effect by elapsed time, one line per
   cohort group
+- [`plot_estimates()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_estimates.md)
+  : Plot a set of estimates with sampling and bias-aware intervals
 - [`plot_profile()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_profile.md)
   : Plot an age profile of effects
 - [`theme_cdd()`](https://wenhaojiangsoc.github.io/cohortDD/reference/theme_cdd.md)
-  : Minimal grayscale theme used by the package plots
+  : Minimal theme used by the package plots
 
 ## Data
 
 - [`gss_culture`](https://wenhaojiangsoc.github.io/cohortDD/reference/gss_culture.md)
-  : General Social Survey extract for cultural attitudes, 1985-2018
+  : General Social Survey extract for cultural attitudes, 1972-2024
 - [`ces_police`](https://wenhaojiangsoc.github.io/cohortDD/reference/ces_police.md)
   : Cooperative Election Study extract on attitudes toward the police,
   2016-2022

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{theme_cdd}
 \alias{theme_cdd}
-\title{Minimal grayscale theme used by the package plots}
+\title{Minimal theme used by the package plots}
 \usage{
 theme_cdd(base_size = 10, base_family = "")
 }
@@ -15,5 +15,5 @@ theme_cdd(base_size = 10, base_family = "")
 A ggplot2 theme.
 }
 \description{
-Minimal grayscale theme used by the package plots
+Minimal theme used by the package plots
 }

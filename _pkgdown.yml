@@ -45,6 +45,7 @@ articles:
   - articles/tests
   - articles/visualization
   - articles/groups
+  - articles/floyd
 
 reference:
 - title: Estimation

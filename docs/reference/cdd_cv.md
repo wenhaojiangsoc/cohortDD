@@ -124,7 +124,7 @@ cv <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 3:5, type = "forward",
              ages = c(30, 50), b = 5, levels = 1)
 attr(cv, "summary")
 #>   H    type level         mse
-#> 1 3 forward     1 0.004982149
-#> 2 4 forward     1 0.002665619
-#> 3 5 forward     1 0.001354708
+#> 1 3 forward     1 0.004667424
+#> 2 4 forward     1 0.002948638
+#> 3 5 forward     1 0.001705318
 ```

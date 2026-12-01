@@ -23,6 +23,7 @@
     <li><a class="dropdown-item" href="../articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="../articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="../articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><form class="form-inline" role="search">
@@ -45,7 +46,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_bandwidth</span><span class="op">(</span><span class="va">bw</span>, level <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_bandwidth</span><span class="op">(</span><span class="va">bw</span>, level <span class="op">=</span> <span class="cn">NULL</span>, scale <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#00539B"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -58,6 +59,14 @@
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Outcome level.</p></dd>
+
+
+<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dd><p>Multiply the root mean squared error by this (100 for percentage points).</p></dd>
+
+
+<dt id="arg-col">col<a class="anchor" aria-label="anchor" href="#arg-col"></a></dt>
+<dd><p>Colour of the lines and markers.</p></dd>
 
 </dl></div>
     <div class="section level2">

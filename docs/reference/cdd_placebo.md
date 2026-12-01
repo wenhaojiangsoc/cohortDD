@@ -42,8 +42,10 @@ A data frame with the columns of a `cdd` object plus `onset` and `wave`.
 data(gss_culture)
 pl <- cdd_placebo(gss_culture, "homosex", dates = list(c(1988, 1988), c(1989, 1989)),
                   H = 4, ages = c(30, 50), levels = 1)
-#> Warning: placebo 1988/1988 skipped: only 2 pre-shock waves available; H = 4
-#> Warning: placebo 1989/1989 skipped: only 3 pre-shock waves available; H = 4
 pl[, c("onset", "wave", "age", "ate", "se")]
-#> NULL
+#>   onset wave age         ate         se
+#> 1  1988 1988  30 -0.01497366 0.04502709
+#> 2  1988 1988  50 -0.01290362 0.05196538
+#> 3  1989 1989  30 -0.02048604 0.04798298
+#> 4  1989 1989  50 -0.08226652 0.05468452
 ```

@@ -19,16 +19,16 @@ data(gss_culture)
 ## Setup at one target age
 
 The running example is the 1992-93 shock and the outcome `homosex`,
-level 1 (“always wrong”). The George Floyd example of the [get-started
-article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one
-pre-shock survey, which leaves no cohort trend to fit; this article
-therefore uses a General Social Survey example with five pre-shock
-surveys. The onset is 1992 and the exposed survey is 1993, one year
-later (`k = 1`). Take the target age 45 with age half-width `b = 5`. The
-age band then contains respondents aged 40 to 50 in every survey. In the
-1993 survey these respondents were born around 1948. In an earlier
-survey the respondents of the same ages were born earlier by the number
-of years between the two surveys.
+level 1 (“always wrong”). The George Floyd example of the [replication
+article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
+has one pre-shock survey, which leaves no cohort trend to fit; this
+article therefore uses a General Social Survey example with five
+pre-shock surveys. The onset is 1992 and the exposed survey is 1993, one
+year later (`k = 1`). Take the target age 45 with age half-width
+`b = 5`. The age band then contains respondents aged 40 to 50 in every
+survey. In the 1993 survey these respondents were born around 1948. In
+an earlier survey the respondents of the same ages were born earlier by
+the number of years between the two surveys.
 
 Measure each survey by its distance in years from the exposed survey,
 which the code below calls `u`. The pre-shock surveys of 1987 to 1991
@@ -338,8 +338,8 @@ it.
 
 as.data.frame(fit1)[, c("age", "ate", "se", "lower", "higher", "bb", "curv",
                         "honest_lower", "honest_higher")]
-#>   age    ate     se  lower  higher   bb    curv honest_lower honest_higher
-#> 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.00287       -0.304       0.00807
+#>   age    ate     se  lower  higher   bb     curv honest_lower honest_higher
+#> 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.000458       -0.268       -0.0287
 
 fit1_M <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
               order = 1, ages = 45, levels = 1, M = 0.001)
@@ -371,10 +371,10 @@ adds it as the column `M0`.
 fit3 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
             order = 1, ages = c(25, 45, 65), levels = 1)
 as.data.frame(cdd_breakdown(fit3))[, c("age", "ate", "se", "bb", "curv", "M0")]
-#>   age     ate     se   bb    curv      M0
-#> 1  25 -0.1692 0.0595 15.2 0.00271 0.00345
-#> 2  45 -0.1481 0.0574 15.2 0.00287 0.00234
-#> 3  65 -0.0353 0.0693 16.1 0.00190 0.00000
+#>   age     ate     se   bb     curv      M0
+#> 1  25 -0.1692 0.0595 15.2 0.001129 0.00345
+#> 2  45 -0.1481 0.0574 15.2 0.000458 0.00234
+#> 3  65 -0.0353 0.0693 16.1 0.000468 0.00000
 ```
 
 Compare `M0` with `curv`. When `M0` exceeds the rule-of-thumb curvature,
@@ -408,9 +408,9 @@ fit_cov <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
                reweight = c("factor(race)", "factor(sex)"))
 as.data.frame(fit_cov)[, c("age", "ate", "se", "bb")]
 #>   age     ate     se   bb
-#> 1  25 -0.1361 0.0590 15.7
-#> 2  45 -0.1569 0.0540 15.5
-#> 3  65 -0.0438 0.0696 16.8
+#> 1  25 -0.1343 0.0591 15.7
+#> 2  45 -0.1482 0.0544 15.5
+#> 3  65 -0.0353 0.0661 16.8
 ```
 
 ## Summary of the output columns

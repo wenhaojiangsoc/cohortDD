@@ -5,10 +5,11 @@ articles:
   articles/bandwidth: bandwidth.html
   cohortDD: cohortDD.html
   articles/estimator: estimator.html
+  articles/floyd: floyd.html
   articles/groups: groups.html
   articles/tests: tests.html
   articles/visualization: visualization.html
-last_built: 2026-12-01T03:32Z
+last_built: 2026-12-01T05:54Z
 urls:
   reference: https://wenhaojiangsoc.github.io/cohortDD/reference
   article: https://wenhaojiangsoc.github.io/cohortDD/articles

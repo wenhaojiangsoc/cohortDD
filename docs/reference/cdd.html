@@ -57,6 +57,7 @@ sum of squared smoother weights."><meta property="og:image" content="https://wen
     <li><a class="dropdown-item" href="../articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="../articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="../articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><form class="form-inline" role="search">
@@ -234,10 +235,10 @@ stored in <code>attr(x, "settings")</code>.</p>
 <span class="r-in"><span>           ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>           reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">[</span><span class="va">fit</span><span class="op">$</span><span class="va">level</span> <span class="op">==</span> <span class="st">"1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  age      ate      se    bb</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   25 -0.13607 0.05895 15.69</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   45 -0.15688 0.05396 15.49</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   65 -0.04379 0.06960 16.76</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age     ate      se    bb</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   25 -0.1343 0.05907 15.66</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   45 -0.1482 0.05442 15.54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   65 -0.0353 0.06614 16.80</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

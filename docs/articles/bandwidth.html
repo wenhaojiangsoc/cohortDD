@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="../articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="../articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -88,10 +89,9 @@ surveys.</p>
 <span></span>
 <span><span class="va">ctl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span></span></code></pre></div>
 <p>The choice exists only when there are several pre-shock surveys. The
-George Floyd example of the <a href="../cohortDD.html">get-started
-article</a> has one, so this article uses the 1992-93 shock in the
-General Social Survey, outcome <code>homosex</code>, level 1 (“always
-wrong”).</p>
+George Floyd example of the <a href="floyd.html">replication article</a>
+has one, so this article uses the 1992-93 shock in the General Social
+Survey, outcome <code>homosex</code>, level 1 (“always wrong”).</p>
 <div class="section level2">
 <h2 id="the-trade-off">The trade-off<a class="anchor" aria-label="anchor" href="#the-trade-off"></a>
 </h2>
@@ -140,8 +140,8 @@ derivations are in the article that accompanies the package.</p>
 <p>The function runs <code><a href="../reference/cdd.html">cdd()</a></code> for every <code>H</code> in
 <code>grid</code> and both extrapolants, and averages the estimated MSE
 over the target ages. The grid cannot exceed the number of pre-shock
-surveys in the data. In the running example the outcome was asked in six
-surveys before 1992, so the largest feasible <code>H</code> is 6.</p>
+surveys in the data. In the running example the grid stops at six
+surveys, which reach back to 1985.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>,</span>
 <span>                    grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>, orders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -150,22 +150,22 @@ surveys before 1992, so the largest feasible <code>H</code> is 6.</p>
 <span><span class="co">#&gt; Estimated mean squared error by number of pre-shock surveys H (averaged over ages; column `risk`)</span></span>
 <span><span class="co">#&gt;   local-linear fit (order 1): worst-case curvature bias (M B)^2 + variance</span></span>
 <span><span class="co">#&gt;   kernel mean (order 0): (|slope| |ubar| + M B)^2 + variance; slope = slope at the target of a quadratic fitted to the pre-shock series</span></span>
-<span><span class="co">#&gt;  H order level    bias2      var     risk</span></span>
-<span><span class="co">#&gt;  2     0     1 0.002228 0.002090 0.004318</span></span>
-<span><span class="co">#&gt;  3     0     1 0.003221 0.001902 0.005123</span></span>
-<span><span class="co">#&gt;  4     0     1 0.004405 0.001809 0.006215</span></span>
-<span><span class="co">#&gt;  5     0     1 0.006590 0.001720 0.008310</span></span>
-<span><span class="co">#&gt;  6     0     1 0.009694 0.001663 0.011357</span></span>
-<span><span class="co">#&gt;  2     1     1 0.002915 0.015535 0.018450</span></span>
-<span><span class="co">#&gt;  3     1     1 0.001956 0.006790 0.008745</span></span>
-<span><span class="co">#&gt;  4     1     1 0.002568 0.004613 0.007181</span></span>
-<span><span class="co">#&gt;  5     1     1 0.003267 0.003380 0.006646</span></span>
-<span><span class="co">#&gt;  6     1     1 0.005091 0.002740 0.007831</span></span>
+<span><span class="co">#&gt;  H order level     bias2      var     risk</span></span>
+<span><span class="co">#&gt;  2     0     1 5.572e-04 0.002090 0.002647</span></span>
+<span><span class="co">#&gt;  3     0     1 7.646e-04 0.001902 0.002667</span></span>
+<span><span class="co">#&gt;  4     0     1 1.003e-03 0.001809 0.002812</span></span>
+<span><span class="co">#&gt;  5     0     1 1.406e-03 0.001720 0.003126</span></span>
+<span><span class="co">#&gt;  6     0     1 1.935e-03 0.001663 0.003598</span></span>
+<span><span class="co">#&gt;  2     1     1 1.295e-04 0.015535 0.015664</span></span>
+<span><span class="co">#&gt;  3     1     1 8.745e-05 0.006790 0.006877</span></span>
+<span><span class="co">#&gt;  4     1     1 1.132e-04 0.004613 0.004727</span></span>
+<span><span class="co">#&gt;  5     1     1 1.445e-04 0.003380 0.003524</span></span>
+<span><span class="co">#&gt;  6     1     1 2.245e-04 0.002740 0.002965</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Selected:</span></span>
-<span><span class="co">#&gt;  H order level    bias2     var     risk  best</span></span>
-<span><span class="co">#&gt;  2     0     1 0.002228 0.00209 0.004318  TRUE</span></span>
-<span><span class="co">#&gt;  5     1     1 0.003267 0.00338 0.006646 FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;  H order level     bias2     var     risk  best</span></span>
+<span><span class="co">#&gt;  2     0     1 0.0005572 0.00209 0.002647  TRUE</span></span>
+<span><span class="co">#&gt;  6     1     1 0.0002245 0.00274 0.002965 FALSE</span></span></code></pre></div>
 <p>The first table has one row per window and extrapolant. The column
 <code>order</code> is 0 for the kernel mean and 1 for the local-linear
 fit, <code>bias2</code> is the squared estimated bias, <code>var</code>
@@ -177,12 +177,12 @@ with <code>best = TRUE</code> is the extrapolant whose minimized
 estimated MSE is smaller.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw</span><span class="op">$</span><span class="va">selected</span></span>
-<span><span class="co">#&gt;   H order level   bias2     var    risk  best</span></span>
-<span><span class="co">#&gt; 1 2     0     1 0.00223 0.00209 0.00432  TRUE</span></span>
-<span><span class="co">#&gt; 2 5     1     1 0.00327 0.00338 0.00665 FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;   H order level    bias2     var    risk  best</span></span>
+<span><span class="co">#&gt; 1 2     0     1 0.000557 0.00209 0.00265  TRUE</span></span>
+<span><span class="co">#&gt; 2 6     1     1 0.000224 0.00274 0.00296 FALSE</span></span></code></pre></div>
 <p>Here the estimated MSE of the kernel mean is smallest at
 <code>H =</code> 2, that of the local-linear fit is smallest at
-<code>H =</code> 5, and the smaller of the two belongs to the kernel
+<code>H =</code> 6, and the smaller of the two belongs to the kernel
 mean.</p>
 <p><code><a href="../reference/plot_bandwidth.html">plot_bandwidth()</a></code> draws the first table.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -229,11 +229,11 @@ directly.</p>
 <span>           kernel_mean <span class="op">=</span> <span class="va">f_mean</span><span class="op">$</span><span class="va">ate</span>, se_mean <span class="op">=</span> <span class="va">f_mean</span><span class="op">$</span><span class="va">se</span>,</span>
 <span>           local_linear <span class="op">=</span> <span class="va">f_lin</span><span class="op">$</span><span class="va">ate</span>, se_linear <span class="op">=</span> <span class="va">f_lin</span><span class="op">$</span><span class="va">se</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   age kernel_mean se_mean local_linear se_linear</span></span>
-<span><span class="co">#&gt; 1  25     -0.1194  0.0462      -0.1375    0.0588</span></span>
-<span><span class="co">#&gt; 2  35     -0.0616  0.0404      -0.0605    0.0517</span></span>
-<span><span class="co">#&gt; 3  45     -0.1409  0.0398      -0.1665    0.0533</span></span>
-<span><span class="co">#&gt; 4  55     -0.1321  0.0473      -0.1421    0.0592</span></span>
-<span><span class="co">#&gt; 5  65     -0.0575  0.0575      -0.0325    0.0680</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  25     -0.1194  0.0462      -0.1259    0.0528</span></span>
+<span><span class="co">#&gt; 2  35     -0.0616  0.0404      -0.0772    0.0467</span></span>
+<span><span class="co">#&gt; 3  45     -0.1409  0.0398      -0.1701    0.0474</span></span>
+<span><span class="co">#&gt; 4  55     -0.1321  0.0473      -0.1321    0.0536</span></span>
+<span><span class="co">#&gt; 5  65     -0.0575  0.0575      -0.0191    0.0625</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="results-by-age">Results by age<a class="anchor" aria-label="anchor" href="#results-by-age"></a>
@@ -246,18 +246,18 @@ across the age range.</p>
 <span>                 select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">H</span>, <span class="va">order</span>, <span class="va">bias2</span>, <span class="va">var</span>, <span class="va">risk</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">by_age</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">by_age</span><span class="op">$</span><span class="va">age</span>, <span class="va">by_age</span><span class="op">$</span><span class="va">order</span>, <span class="va">by_age</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;    age H order    bias2     var    risk</span></span>
-<span><span class="co">#&gt; 19  25 3     0 0.003413 0.00195 0.00536</span></span>
-<span><span class="co">#&gt; 55  25 5     0 0.006871 0.00173 0.00860</span></span>
-<span><span class="co">#&gt; 28  25 3     1 0.000994 0.00674 0.00773</span></span>
-<span><span class="co">#&gt; 64  25 5     1 0.001584 0.00346 0.00505</span></span>
-<span><span class="co">#&gt; 23  45 3     0 0.000376 0.00143 0.00180</span></span>
-<span><span class="co">#&gt; 59  45 5     0 0.000860 0.00133 0.00218</span></span>
-<span><span class="co">#&gt; 32  45 3     1 0.000773 0.00632 0.00709</span></span>
-<span><span class="co">#&gt; 68  45 5     1 0.001250 0.00284 0.00410</span></span>
-<span><span class="co">#&gt; 27  65 3     0 0.000173 0.00301 0.00318</span></span>
-<span><span class="co">#&gt; 63  65 5     0 0.000485 0.00278 0.00327</span></span>
-<span><span class="co">#&gt; 36  65 3     1 0.001061 0.00802 0.00908</span></span>
-<span><span class="co">#&gt; 72  65 5     1 0.001832 0.00463 0.00646</span></span></code></pre></div>
+<span><span class="co">#&gt; 19  25 3     0 4.56e-05 0.00195 0.00199</span></span>
+<span><span class="co">#&gt; 55  25 5     0 1.29e-04 0.00173 0.00186</span></span>
+<span><span class="co">#&gt; 28  25 3     1 1.97e-04 0.00674 0.00693</span></span>
+<span><span class="co">#&gt; 64  25 5     1 3.14e-04 0.00346 0.00378</span></span>
+<span><span class="co">#&gt; 23  45 3     0 1.31e-04 0.00143 0.00156</span></span>
+<span><span class="co">#&gt; 59  45 5     0 2.25e-04 0.00133 0.00155</span></span>
+<span><span class="co">#&gt; 32  45 3     1 1.92e-06 0.00632 0.00632</span></span>
+<span><span class="co">#&gt; 68  45 5     1 3.11e-06 0.00284 0.00285</span></span>
+<span><span class="co">#&gt; 27  65 3     0 1.76e-04 0.00301 0.00318</span></span>
+<span><span class="co">#&gt; 63  65 5     0 3.32e-04 0.00278 0.00311</span></span>
+<span><span class="co">#&gt; 36  65 3     1 4.50e-05 0.00802 0.00807</span></span>
+<span><span class="co">#&gt; 72  65 5     1 7.77e-05 0.00463 0.00471</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="setting-the-curvature-bound">Setting the curvature bound<a class="anchor" aria-label="anchor" href="#setting-the-curvature-bound"></a>
@@ -272,7 +272,7 @@ selected <code>H</code> down.</p>
 <span>                      ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">5</span>, levels <span class="op">=</span> <span class="fl">1</span>, controls <span class="op">=</span> <span class="va">ctl</span><span class="op">)</span></span>
 <span><span class="va">bw_M</span><span class="op">$</span><span class="va">selected</span></span>
 <span><span class="co">#&gt;   H order level   bias2     var    risk  best</span></span>
-<span><span class="co">#&gt; 1 2     0     1 0.00240 0.00209 0.00449  TRUE</span></span>
+<span><span class="co">#&gt; 1 2     0     1 0.00119 0.00209 0.00328  TRUE</span></span>
 <span><span class="co">#&gt; 2 4     1     1 0.00498 0.00461 0.00959 FALSE</span></span></code></pre></div>
 </div>
 </div>
@@ -299,12 +299,12 @@ differences.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cv1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   H    type level age holdout k      mse</span></span>
-<span><span class="co">#&gt; 1 2 forward     1  25    1988 1 0.004650</span></span>
-<span><span class="co">#&gt; 2 2 forward     1  30    1988 1 0.000927</span></span>
-<span><span class="co">#&gt; 3 2 forward     1  35    1988 1 0.000240</span></span>
-<span><span class="co">#&gt; 4 2 forward     1  40    1988 1 0.001276</span></span>
-<span><span class="co">#&gt; 5 2 forward     1  45    1988 1 0.001292</span></span>
-<span><span class="co">#&gt; 6 2 forward     1  50    1988 1 0.001307</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 2 forward     1  25    1982 2 1.01e-02</span></span>
+<span><span class="co">#&gt; 2 2 forward     1  30    1982 2 3.45e-04</span></span>
+<span><span class="co">#&gt; 3 2 forward     1  35    1982 2 7.08e-05</span></span>
+<span><span class="co">#&gt; 4 2 forward     1  40    1982 2 4.89e-05</span></span>
+<span><span class="co">#&gt; 5 2 forward     1  45    1982 2 1.06e-04</span></span>
+<span><span class="co">#&gt; 6 2 forward     1  50    1982 2 7.13e-05</span></span></code></pre></div>
 <p>Each row is one held-out survey (<code>holdout</code>), target age,
 and window, and <code>mse</code> is the squared prediction error. The
 attribute <code>"summary"</code> averages over ages and held-out
@@ -314,14 +314,14 @@ surveys.</p>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>extrapolant <span class="op">=</span> <span class="st">"Kernel mean"</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cv0</span>, <span class="st">"summary"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cv</span></span>
 <span><span class="co">#&gt;        extrapolant H    type level     mse</span></span>
-<span><span class="co">#&gt; 1 Local-linear fit 2 forward     1 0.00576</span></span>
-<span><span class="co">#&gt; 2 Local-linear fit 3 forward     1 0.00346</span></span>
-<span><span class="co">#&gt; 3 Local-linear fit 4 forward     1 0.00269</span></span>
-<span><span class="co">#&gt; 4 Local-linear fit 5 forward     1 0.00241</span></span>
-<span><span class="co">#&gt; 5      Kernel mean 2 forward     1 0.00164</span></span>
-<span><span class="co">#&gt; 6      Kernel mean 3 forward     1 0.00162</span></span>
-<span><span class="co">#&gt; 7      Kernel mean 4 forward     1 0.00167</span></span>
-<span><span class="co">#&gt; 8      Kernel mean 5 forward     1 0.00116</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 Local-linear fit 2 forward     1 0.00683</span></span>
+<span><span class="co">#&gt; 2 Local-linear fit 3 forward     1 0.00310</span></span>
+<span><span class="co">#&gt; 3 Local-linear fit 4 forward     1 0.00220</span></span>
+<span><span class="co">#&gt; 4 Local-linear fit 5 forward     1 0.00181</span></span>
+<span><span class="co">#&gt; 5      Kernel mean 2 forward     1 0.00166</span></span>
+<span><span class="co">#&gt; 6      Kernel mean 3 forward     1 0.00147</span></span>
+<span><span class="co">#&gt; 7      Kernel mean 4 forward     1 0.00151</span></span>
+<span><span class="co">#&gt; 8      Kernel mean 5 forward     1 0.00146</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cv</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">H</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">mse</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="va">extrapolant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span> <span class="op">+</span></span>
@@ -343,11 +343,11 @@ noisier.</li>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">cv1</span>, <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">H</span>, <span class="va">holdout</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    holdout</span></span>
-<span><span class="co">#&gt; H   1988 1989 1990 1991</span></span>
-<span><span class="co">#&gt;   2    9    9    9    9</span></span>
-<span><span class="co">#&gt;   3    0    9    9    9</span></span>
-<span><span class="co">#&gt;   4    0    0    9    9</span></span>
-<span><span class="co">#&gt;   5    0    0    0    9</span></span></code></pre></div>
+<span><span class="co">#&gt; H   1982 1984 1985 1987 1988 1989 1990 1991</span></span>
+<span><span class="co">#&gt;   2    9    9    9    9    9    9    9    9</span></span>
+<span><span class="co">#&gt;   3    0    9    9    9    9    9    9    9</span></span>
+<span><span class="co">#&gt;   4    0    0    9    9    9    9    9    9</span></span>
+<span><span class="co">#&gt;   5    0    0    0    9    9    9    9    9</span></span></code></pre></div>
 <ul>
 <li>The argument <code>gap</code> sets how far ahead the prediction is
 made, counted in surveys. The default <code>gap = 1</code> predicts the

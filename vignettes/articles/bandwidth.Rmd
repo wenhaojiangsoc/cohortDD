@@ -18,7 +18,7 @@ data(gss_culture)
 ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
-The choice exists only when there are several pre-shock surveys. The George Floyd example of the [get-started article](../cohortDD.html) has one, so this article uses the 1992-93 shock in the General Social Survey, outcome `homosex`, level 1 ("always wrong").
+The choice exists only when there are several pre-shock surveys. The George Floyd example of the [replication article](floyd.html) has one, so this article uses the 1992-93 shock in the General Social Survey, outcome `homosex`, level 1 ("always wrong").
 
 ## The trade-off
 
@@ -51,7 +51,7 @@ The derivations are in the article that accompanies the package.
 
 The function runs `cdd()` for every `H` in `grid` and both extrapolants, and averages the estimated MSE over the target ages.
 The grid cannot exceed the number of pre-shock surveys in the data.
-In the running example the outcome was asked in six surveys before 1992, so the largest feasible `H` is 6.
+In the running example the grid stops at six surveys, which reach back to 1985.
 
 ```{r bw}
 bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,

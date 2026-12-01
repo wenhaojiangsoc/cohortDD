@@ -11,3 +11,5 @@
 - [Visualization](https://wenhaojiangsoc.github.io/cohortDD/articles/visualization.md):
 - [Groups, trajectories and population
   averages](https://wenhaojiangsoc.github.io/cohortDD/articles/groups.md):
+- [Replicating a
+  difference-in-differences](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md):

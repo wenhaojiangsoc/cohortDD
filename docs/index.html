@@ -52,6 +52,7 @@
     <li><a class="dropdown-item" href="articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -82,43 +83,41 @@
 <div class="section level2">
 <h2 id="a-minimal-example">A minimal example<a class="anchor" aria-label="anchor" href="#a-minimal-example"></a>
 </h2>
-<p>The running example is the killing of George Floyd on May 25, 2020 and its effect on how safe the police make people feel. Keskintürk (2026) studied it with a difference-in-differences between young and older respondents, and the example here estimates the response of every cohort. The bundled extract of the Cooperative Election Study, <code>ces_police</code>, contains non-Hispanic White respondents of 2016, 2018, 2020 and 2022. The outcome <code>unsafe</code> is the answer to “Do the police make you feel safe?”, coded from 0 (mostly safe) to 1 (mostly unsafe).</p>
-<p>The item was asked once before the shock, in 2016, and then in 2020 and 2022. With one pre-shock survey (<code>H = 1</code>) the only available extrapolant is the kernel mean (<code>order = 0</code>): each cohort in 2020 is compared with respondents who were the same age in 2016. The call below estimates the effect on each cohort aged 20 to 70 in 2020, pooling respondents within two years of each target age (<code>b = 2</code>).</p>
+<p>The example is the killing of Michael Brown in Ferguson, Missouri, on August 9, 2014, and the share of Americans who say the country spends too little on improving the conditions of Blacks. The data are the bundled extract of the General Social Survey, <code>gss_culture</code>. The call below drops the 2014 interviews conducted after August 9 and estimates the effect on each cohort aged 20 to 70 in 2016, from a local-linear fit (<code>order = 1</code>) through the five surveys before the event (<code>H = 5</code>, the surveys of 2006 to 2014), pooling respondents within five years of each target age (<code>b = 5</code>).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wenhaojiangsoc.github.io/cohortDD/">cohortDD</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ces_police</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">84</span> <span class="op">&amp;</span> <span class="va">post_ferguson14</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">ces_police</span>, outcome <span class="op">=</span> <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, wave <span class="op">=</span> <span class="fl">2020</span>,</span>
-<span>           H <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">2</span>, order <span class="op">=</span> <span class="fl">0</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, continuous <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>           controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(sex)"</span>, <span class="st">"factor(educ)"</span><span class="op">)</span>,</span>
-<span>           reweight <span class="op">=</span> <span class="st">"factor(sex)"</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>,</span>
+<span>           H <span class="op">=</span> <span class="fl">5</span>, order <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">5</span>, ages <span class="op">=</span> <span class="fl">20</span><span class="op">:</span><span class="fl">70</span>, levels <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>           controls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span>, <span class="st">"educ"</span><span class="op">)</span>,</span>
+<span>           reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   age cohort    ate     se  lower higher</span></span>
-<span><span class="co">#&gt; 1  20   2000 0.1073 0.0170 0.0741  0.141</span></span>
-<span><span class="co">#&gt; 2  21   1999 0.1078 0.0161 0.0763  0.139</span></span>
-<span><span class="co">#&gt; 3  22   1998 0.0996 0.0148 0.0706  0.129</span></span>
-<span><span class="co">#&gt; 4  23   1997 0.0966 0.0133 0.0704  0.123</span></span>
-<span><span class="co">#&gt; 5  24   1996 0.0950 0.0123 0.0709  0.119</span></span>
-<span><span class="co">#&gt; 6  25   1995 0.0915 0.0117 0.0685  0.114</span></span></code></pre></div>
-<p>Each row is one cohort. The column <code>ate</code> is the estimated effect on the 0-1 scale, <code>se</code> is its standard error, and <code>lower</code> and <code>higher</code> bound the 95 percent confidence interval.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"cohort"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   age cohort   ate     se  lower higher</span></span>
+<span><span class="co">#&gt; 1  20   1996 0.213 0.0762 0.0638  0.363</span></span>
+<span><span class="co">#&gt; 2  21   1995 0.226 0.0704 0.0876  0.363</span></span>
+<span><span class="co">#&gt; 3  22   1994 0.219 0.0653 0.0908  0.347</span></span>
+<span><span class="co">#&gt; 4  23   1993 0.218 0.0613 0.0975  0.338</span></span></code></pre></div>
+<p>Each row is one cohort. The column <code>ate</code> is the estimated effect on the share saying too little, <code>se</code> is its standard error, and <code>lower</code> and <code>higher</code> bound the 95 percent sampling interval.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>, wave <span class="op">=</span> <span class="fl">2020</span>, H <span class="op">=</span> <span class="fl">1</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2016</span>, <span class="fl">2020</span>, <span class="fl">2022</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Feeling unsafe (0-1 scale)"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_design.html">plot_design</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">year</span> <span class="op">&lt;=</span> <span class="fl">2018</span><span class="op">)</span>, <span class="st">"natrace"</span>, onset <span class="op">=</span> <span class="fl">2015</span>, wave <span class="op">=</span> <span class="fl">2016</span>, H <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>            from <span class="op">=</span> <span class="fl">2000</span>, level <span class="op">=</span> <span class="fl">1</span>, scale <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>y <span class="op">=</span> <span class="st">"Too little spent on Blacks (%)"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, honest <span class="op">=</span> <span class="cn">FALSE</span>, ylab <span class="op">=</span> <span class="st">"Effect on feeling unsafe (0-1 scale)"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_profile.html">plot_profile</a></span><span class="op">(</span><span class="va">fit</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Effect (points)"</span><span class="op">)</span></span></code></pre></div>
 <div class="cdd-figs">
 <table class="table"><tr>
 <td width="50%" valign="top">
-<img src="reference/figures/README-design-1.png" alt="Mean of the outcome by survey year for respondents aged 20 to 70, with the pre-shock survey and the exposed survey marked." width="100%"><br><em>The design.</em> Survey means for ages 20 to 70. The shaded band is the pre-shock survey, and the arrow is the gap between its level and the exposed survey.
+<img src="reference/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%"><br><em>The design.</em> Survey means for ages 20 to 70. The shaded band covers the five pre-event surveys, the line is the fit through them, and the arrow is the gap between its extension and the first survey after the event.
 </td>
 <td width="50%" valign="top">
-<img src="reference/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%"><br><em>The age profile.</em> The estimated effect for each cohort by age in 2020, with the 95 percent confidence interval as the band.
+<img src="reference/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%"><br><em>The age profile.</em> The estimated effect for each cohort by age in 2016. The darker band is the 95 percent sampling interval and the lighter band the bias-aware interval.
 </td>
 </tr></table>
 </div>
-<p><code><a href="reference/plot_design.html">plot_design()</a></code> shows the comparison for all ages pooled, and <code><a href="reference/plot_profile.html">plot_profile()</a></code> shows it cohort by cohort. Cohorts younger than about 45 moved toward feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a pre-shock standard deviation), and older cohorts did not move. A young-versus-old difference-in-differences reports one number for this pattern; the profile shows where the response stops.</p>
+<p><code><a href="reference/plot_design.html">plot_design()</a></code> shows the comparison for all ages pooled, and <code><a href="reference/plot_profile.html">plot_profile()</a></code> shows it cohort by cohort. The share saying too little was about 17 points above the extrapolated trend in 2016, and the profile is positive at every age: adults in their sixties moved as much as adults in their twenties. A comparison of the young with the old would report a difference near zero for this pattern, the same number it would report had nobody moved. The <a href="articles/cohortDD.html">Get started</a> article goes through this case one specification at a time.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -136,10 +135,10 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>How do I run the design from start to finish?</td>
+<td>What does each specification do, on one worked case?</td>
 <td><a href="articles/cohortDD.html">Get started</a></td>
 <td>
-<code><a href="reference/cdd.html">cdd()</a></code>, <code><a href="reference/plot_design.html">plot_design()</a></code>, <code><a href="reference/plot_profile.html">plot_profile()</a></code>
+<code><a href="reference/cdd.html">cdd()</a></code>, <code><a href="reference/cdd_popavg.html">cdd_popavg()</a></code>, <code><a href="reference/cdd_bandwidth.html">cdd_bandwidth()</a></code>, <code><a href="reference/plot_estimates.html">plot_estimates()</a></code>
 </td>
 </tr>
 <tr>
@@ -167,7 +166,7 @@
 <td>Which figures does the package draw?</td>
 <td><a href="articles/visualization.html">Visualization</a></td>
 <td>
-<code><a href="reference/plot_design.html">plot_design()</a></code>, <code><a href="reference/plot_profile.html">plot_profile()</a></code>, <code><a href="reference/plot_dynamics.html">plot_dynamics()</a></code>, <code><a href="reference/plot_bandwidth.html">plot_bandwidth()</a></code>
+<code><a href="reference/plot_design.html">plot_design()</a></code>, <code><a href="reference/plot_profile.html">plot_profile()</a></code>, <code><a href="reference/plot_estimates.html">plot_estimates()</a></code>, <code><a href="reference/plot_dynamics.html">plot_dynamics()</a></code>, <code><a href="reference/plot_bandwidth.html">plot_bandwidth()</a></code>
 </td>
 </tr>
 <tr>
@@ -175,6 +174,13 @@
 <td><a href="articles/groups.html">Groups, trajectories and population averages</a></td>
 <td>
 <code><a href="reference/cdd_groups.html">cdd_groups()</a></code>, <code><a href="reference/cdd_popavg.html">cdd_popavg()</a></code>, <code><a href="reference/cdd_design.html">cdd_design()</a></code>
+</td>
+</tr>
+<tr>
+<td>How does the design relate to a difference-in-differences?</td>
+<td><a href="articles/floyd.html">Replicating a difference-in-differences</a></td>
+<td>
+<code><a href="reference/cdd.html">cdd()</a></code>, <code><a href="reference/cdd_groups.html">cdd_groups()</a></code>
 </td>
 </tr>
 </tbody>

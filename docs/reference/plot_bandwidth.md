@@ -6,7 +6,7 @@ surveys
 ## Usage
 
 ``` r
-plot_bandwidth(bw, level = NULL)
+plot_bandwidth(bw, level = NULL, scale = 1, col = "#00539B")
 ```
 
 ## Arguments
@@ -19,6 +19,15 @@ plot_bandwidth(bw, level = NULL)
 - level:
 
   Outcome level.
+
+- scale:
+
+  Multiply the root mean squared error by this (100 for percentage
+  points).
+
+- col:
+
+  Colour of the lines and markers.
 
 ## Value
 

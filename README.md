@@ -27,53 +27,46 @@ remotes::install_github("wenhaojiangsoc/cohortDD")
 
 ## A minimal example
 
-The running example is the killing of George Floyd on May 25, 2020 and
-its effect on how safe the police make people feel. Keskintürk (2026)
-studied it with a difference-in-differences between young and older
-respondents, and the example here estimates the response of every
-cohort. The bundled extract of the Cooperative Election Study,
-`ces_police`, contains non-Hispanic White respondents of 2016, 2018,
-2020 and 2022. The outcome `unsafe` is the answer to “Do the police make
-you feel safe?”, coded from 0 (mostly safe) to 1 (mostly unsafe).
-
-The item was asked once before the shock, in 2016, and then in 2020 and
-2022. With one pre-shock survey (`H = 1`) the only available extrapolant
-is the kernel mean (`order = 0`): each cohort in 2020 is compared with
-respondents who were the same age in 2016. The call below estimates the
-effect on each cohort aged 20 to 70 in 2020, pooling respondents within
-two years of each target age (`b = 2`).
+The example is the killing of Michael Brown in Ferguson, Missouri, on
+August 9, 2014, and the share of Americans who say the country spends
+too little on improving the conditions of Blacks. The data are the
+bundled extract of the General Social Survey, `gss_culture`. The call
+below drops the 2014 interviews conducted after August 9 and estimates
+the effect on each cohort aged 20 to 70 in 2016, from a local-linear fit
+(`order = 1`) through the five surveys before the event (`H = 5`, the
+surveys of 2006 to 2014), pooling respondents within five years of each
+target age (`b = 5`).
 
 ``` r
 library(cohortDD)
-data(ces_police)
+data(gss_culture)
+d <- subset(gss_culture, age <= 84 & post_ferguson14 == 0)
 
-fit <- cdd(ces_police, outcome = "unsafe", onset = 2020, wave = 2020,
-           H = 1, b = 2, order = 0, ages = 20:70, continuous = TRUE,
-           controls = c("factor(sex)", "factor(educ)"),
-           reweight = "factor(sex)")
+fit <- cdd(d, outcome = "natrace", onset = 2015, wave = 2016,
+           H = 5, order = 1, b = 5, ages = 20:70, levels = 1,
+           controls = c("factor(race)", "factor(sex)", "educ"),
+           reweight = c("factor(race)", "factor(sex)"))
 
-head(as.data.frame(fit)[, c("age", "cohort", "ate", "se", "lower", "higher")])
-#>   age cohort    ate     se  lower higher
-#> 1  20   2000 0.1073 0.0170 0.0741  0.141
-#> 2  21   1999 0.1078 0.0161 0.0763  0.139
-#> 3  22   1998 0.0996 0.0148 0.0706  0.129
-#> 4  23   1997 0.0966 0.0133 0.0704  0.123
-#> 5  24   1996 0.0950 0.0123 0.0709  0.119
-#> 6  25   1995 0.0915 0.0117 0.0685  0.114
+head(as.data.frame(fit)[, c("age", "cohort", "ate", "se", "lower", "higher")], 4)
+#>   age cohort   ate     se  lower higher
+#> 1  20   1996 0.213 0.0762 0.0638  0.363
+#> 2  21   1995 0.226 0.0704 0.0876  0.363
+#> 3  22   1994 0.219 0.0653 0.0908  0.347
+#> 4  23   1993 0.218 0.0613 0.0975  0.338
 ```
 
 Each row is one cohort. The column `ate` is the estimated effect on the
-0-1 scale, `se` is its standard error, and `lower` and `higher` bound
-the 95 percent confidence interval.
+share saying too little, `se` is its standard error, and `lower` and
+`higher` bound the 95 percent sampling interval.
 
 ``` r
-plot_design(ces_police, "unsafe", onset = 2020, wave = 2020, H = 1, digits = 3) +
-  ggplot2::scale_x_continuous(breaks = c(2016, 2020, 2022)) +
-  ggplot2::labs(y = "Feeling unsafe (0-1 scale)")
+plot_design(subset(d, year <= 2018), "natrace", onset = 2015, wave = 2016, H = 5,
+            from = 2000, level = 1, scale = 100) +
+  ggplot2::labs(y = "Too little spent on Blacks (%)")
 ```
 
 ``` r
-plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
+plot_profile(fit, scale = 100, ylab = "Effect (points)")
 ```
 
 <div class="cdd-figs">
@@ -84,17 +77,18 @@ plot_profile(fit, honest = FALSE, ylab = "Effect on feeling unsafe (0-1 scale)")
 
 <td width="50%" valign="top">
 
-<img src="man/figures/README-design-1.png" alt="Mean of the outcome by survey year for respondents aged 20 to 70, with the pre-shock survey and the exposed survey marked." width="100%" /><br /><em>The
-design.</em> Survey means for ages 20 to 70. The shaded band is the
-pre-shock survey, and the arrow is the gap between its level and the
-exposed survey.
+<img src="man/figures/README-design-1.png" alt="Share saying too little is spent on Blacks by survey year for respondents aged 20 to 70, with the fit through the five pre-event surveys extended to 2016." width="100%" /><br /><em>The
+design.</em> Survey means for ages 20 to 70. The shaded band covers the
+five pre-event surveys, the line is the fit through them, and the arrow
+is the gap between its extension and the first survey after the event.
 </td>
 
 <td width="50%" valign="top">
 
-<img src="man/figures/README-profile-1.png" alt="Estimated effect of the killing of George Floyd on feeling unsafe with the police, by age in 2020." width="100%" /><br /><em>The
-age profile.</em> The estimated effect for each cohort by age in 2020,
-with the 95 percent confidence interval as the band.
+<img src="man/figures/README-profile-1.png" alt="Estimated effect of Ferguson on the share saying too little is spent on Blacks, by age in 2016." width="100%" /><br /><em>The
+age profile.</em> The estimated effect for each cohort by age in 2016.
+The darker band is the 95 percent sampling interval and the lighter band
+the bias-aware interval.
 </td>
 
 </tr>
@@ -104,22 +98,25 @@ with the 95 percent confidence interval as the band.
 </div>
 
 `plot_design()` shows the comparison for all ages pooled, and
-`plot_profile()` shows it cohort by cohort. Cohorts younger than about
-45 moved toward feeling unsafe, by up to 0.1 on the 0-1 scale (0.4 of a
-pre-shock standard deviation), and older cohorts did not move. A
-young-versus-old difference-in-differences reports one number for this
-pattern; the profile shows where the response stops.
+`plot_profile()` shows it cohort by cohort. The share saying too little
+was about 17 points above the extrapolated trend in 2016, and the
+profile is positive at every age: adults in their sixties moved as much
+as adults in their twenties. A comparison of the young with the old
+would report a difference near zero for this pattern, the same number it
+would report had nobody moved. The [Get started](articles/cohortDD.html)
+article goes through this case one specification at a time.
 
 ## Where to go next
 
 | Question | Article | Main functions |
 |----|----|----|
-| How do I run the design from start to finish? | [Get started](articles/cohortDD.html) | `cdd()`, `plot_design()`, `plot_profile()` |
+| What does each specification do, on one worked case? | [Get started](articles/cohortDD.html) | `cdd()`, `cdd_popavg()`, `cdd_bandwidth()`, `plot_estimates()` |
 | What does the estimator compute, and how are the intervals built? | [The estimator and its inference](articles/estimator.html) | `cdd()`, `cdd_breakdown()`, `wave_weights()` |
 | Kernel mean or local-linear fit, and how many pre-shock surveys? | [Choosing the extrapolant and the window](articles/bandwidth.html) | `cdd_bandwidth()`, `cdd_cv()`, `cdd_risk_ideal()` |
 | Could the estimate arise without a shock? | [Tests and falsification](articles/tests.html) | `cdd_placebo()`, `cdd_adjust()`, `cdd_placebo_summary()` |
-| Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_dynamics()`, `plot_bandwidth()` |
+| Which figures does the package draw? | [Visualization](articles/visualization.html) | `plot_design()`, `plot_profile()`, `plot_estimates()`, `plot_dynamics()`, `plot_bandwidth()` |
 | How do I summarize by age group or follow cohorts over time? | [Groups, trajectories and population averages](articles/groups.html) | `cdd_groups()`, `cdd_popavg()`, `cdd_design()` |
+| How does the design relate to a difference-in-differences? | [Replicating a difference-in-differences](articles/floyd.html) | `cdd()`, `cdd_groups()` |
 
 ## References
 

@@ -28,10 +28,10 @@ ctl <- c("factor(race)", "factor(sex)", "educ")
 The running example is the 1992-93 shock with outcome `homosex`, level 1
 (“always wrong”), onset 1992, and exposed survey 1993. Most of these
 checks need several pre-shock surveys, which the George Floyd example of
-the [get-started
-article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) does not
-have, so this article uses a General Social Survey example. The
-get-started article shows the one check that example allows, a null-date
+the [replication
+article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
+does not have, so this article uses a General Social Survey example. The
+replication article shows the one check that example allows, a null-date
 estimate on a related item.
 
 ## Placebo shocks
@@ -410,10 +410,10 @@ explained by extrapolation bias alone?
 fit3 <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
             order = 1, ages = c(25, 45, 65), levels = 1, controls = ctl)
 as.data.frame(cdd_breakdown(fit3))[, c("age", "ate", "se", "bb", "curv", "M0")]
-#>   age     ate     se   bb    curv      M0
-#> 1  25 -0.1375 0.0588 15.6 0.00254 0.00141
-#> 2  45 -0.1665 0.0533 15.5 0.00228 0.00399
-#> 3  65 -0.0325 0.0680 16.5 0.00259 0.00000
+#>   age     ate     se   bb     curv      M0
+#> 1  25 -0.1375 0.0588 15.6 0.001133 0.00141
+#> 2  45 -0.1665 0.0533 15.5 0.000114 0.00399
+#> 3  65 -0.0325 0.0680 16.5 0.000533 0.00000
 ```
 
 Compare `M0` with `curv`, the curvature estimated from the pre-shock

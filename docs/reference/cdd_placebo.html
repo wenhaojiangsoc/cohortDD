@@ -27,6 +27,7 @@ pseudo-effects. Each element of dates is a pair c(onset, wave)."><meta property=
     <li><a class="dropdown-item" href="../articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="../articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="../articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><form class="form-inline" role="search">
@@ -85,10 +86,12 @@ into one linear probability equation per level unless <code>continuous = TRUE</c
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gss_culture</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="fu">cdd_placebo</span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, dates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1988</span>, <span class="fl">1988</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1989</span>, <span class="fl">1989</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  H <span class="op">=</span> <span class="fl">4</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">50</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>placebo 1988/1988 skipped: only 2 pre-shock waves available; H = 4</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>placebo 1989/1989 skipped: only 3 pre-shock waves available; H = 4</span>
 <span class="r-in"><span><span class="va">pl</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"onset"</span>, <span class="st">"wave"</span>, <span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   onset wave age         ate         se</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1988 1988  30 -0.01497366 0.04502709</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1988 1988  50 -0.01290362 0.05196538</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1989 1989  30 -0.02048604 0.04798298</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1989 1989  50 -0.08226652 0.05468452</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

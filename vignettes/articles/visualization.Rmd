@@ -26,7 +26,7 @@ data(gss_culture)
 ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
-All examples use the 1992-93 shock and the outcome `homosex`, level 1 ("always wrong"), with onset 1992 and first exposed survey 1993. The George Floyd example of the [get-started article](../cohortDD.html) has one pre-shock survey, which leaves no cohort trend to fit; this article therefore uses a General Social Survey example with five pre-shock surveys.
+All examples use the 1992-93 shock and the outcome `homosex`, level 1 ("always wrong"), with onset 1992 and first exposed survey 1993. The George Floyd example of the [replication article](floyd.html) has one pre-shock survey, which leaves no cohort trend to fit; this article therefore uses a General Social Survey example with five pre-shock surveys.
 
 ## `plot_design()`: the design in one picture
 
@@ -165,6 +165,21 @@ Change `focal` to highlight another group.
 plot_dynamics(traj, level = "1", focal = "45-59", scale = 100,
               ylab = "Effect (percentage points)")
 ```
+
+## `plot_estimates()`: estimates with both intervals
+
+`plot_estimates()` draws a set of estimates that differ by group, date, or specification.
+Each estimate is a point with two vertical bars, a thick one for the 95 percent sampling interval and a thin one for the bias-aware interval.
+Its input is any stack of rows returned by `cdd_groups()`, `cdd_popavg()`, or `cdd()`, and `by` names the column on the horizontal axis.
+
+```{r estimates, fig.height = 3.8, fig.alt = "Cohort-group estimates in 1993 and 1994 with sampling and bias-aware intervals."}
+plot_estimates(subset(traj, wave %in% c(1993, 1994)), by = "group", series = "wave",
+               scale = 100, xlab = "Cohort group (age at onset)",
+               ylab = "Effect (percentage points)")
+```
+
+The argument `series` splits the estimates into series drawn side by side in shades of one colour, `open` marks estimates to be drawn with open grey markers, such as placebo dates, and `ref` adds a reference estimate as a dashed line with a band.
+The [Get started](cohortDD.html) article uses all three.
 
 ## `plot_bandwidth()`: estimated mean squared error by window
 

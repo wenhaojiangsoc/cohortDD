@@ -4,12 +4,16 @@
 \alias{plot_bandwidth}
 \title{Plot estimated mean squared error against the number of pre-shock surveys}
 \usage{
-plot_bandwidth(bw, level = NULL)
+plot_bandwidth(bw, level = NULL, scale = 1, col = "#00539B")
 }
 \arguments{
 \item{bw}{Output of \code{\link[=cdd_bandwidth]{cdd_bandwidth()}}.}
 
 \item{level}{Outcome level.}
+
+\item{scale}{Multiply the root mean squared error by this (100 for percentage points).}
+
+\item{col}{Colour of the lines and markers.}
 }
 \value{
 A ggplot object with one line per extrapolant, the selected \code{H} marked.

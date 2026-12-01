@@ -23,11 +23,11 @@ ctl <- c("factor(race)", "factor(sex)", "educ")
 
 All examples use the 1992-93 shock and the outcome `homosex`, level 1
 (“always wrong”), with onset 1992 and first exposed survey 1993. The
-George Floyd example of the [get-started
-article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one
-pre-shock survey, which leaves no cohort trend to fit; this article
-therefore uses a General Social Survey example with five pre-shock
-surveys.
+George Floyd example of the [replication
+article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
+has one pre-shock survey, which leaves no cohort trend to fit; this
+article therefore uses a General Social Survey example with five
+pre-shock surveys.
 
 ## `plot_design()`: the design in one picture
 

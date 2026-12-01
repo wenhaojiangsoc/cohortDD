@@ -195,9 +195,9 @@ similar size in every group is what a drift of the item at fixed age
 would also produce, and with one pre-shock survey the design cannot
 separate the two. The gap between the young and the old groups is about
 the same in both years (0.11 and then 0.12 between the youngest and the
-oldest), and that gap does not depend on the drift. The [get-started
-article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) sizes
-the drift with a related item.
+oldest), and that gap does not depend on the drift. The [replication
+article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
+sizes the drift with a related item.
 
 ## Population average
 

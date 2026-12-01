@@ -97,6 +97,6 @@ bw <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
                     grid = 3:6, ages = c(30, 50), b = 5, levels = 1)
 bw$selected
 #>   H order level        bias2         var        risk  best
-#> 1 3     0     1 0.0003749071 0.001788093 0.002163000  TRUE
-#> 2 5     1     1 0.0013415528 0.003348768 0.004690321 FALSE
+#> 1 3     0     1 0.0009639951 0.001788093 0.002752088  TRUE
+#> 2 6     1     1 0.0002230689 0.002703161 0.002926230 FALSE
 ```

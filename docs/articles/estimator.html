@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/tests.html">Tests and falsification</a></li>
     <li><a class="dropdown-item" href="../articles/visualization.html">Visualization</a></li>
     <li><a class="dropdown-item" href="../articles/groups.html">Groups, trajectories and population averages</a></li>
+    <li><a class="dropdown-item" href="../articles/floyd.html">Replicating a difference-in-differences</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -89,11 +90,11 @@ are in the article that accompanies the package.</p>
 </h2>
 <p>The running example is the 1992-93 shock and the outcome
 <code>homosex</code>, level 1 (“always wrong”). The George Floyd example
-of the <a href="../cohortDD.html">get-started article</a> has one
-pre-shock survey, which leaves no cohort trend to fit; this article
-therefore uses a General Social Survey example with five pre-shock
-surveys. The onset is 1992 and the exposed survey is 1993, one year
-later (<code>k = 1</code>). Take the target age 45 with age half-width
+of the <a href="floyd.html">replication article</a> has one pre-shock
+survey, which leaves no cohort trend to fit; this article therefore uses
+a General Social Survey example with five pre-shock surveys. The onset
+is 1992 and the exposed survey is 1993, one year later
+(<code>k = 1</code>). Take the target age 45 with age half-width
 <code>b = 5</code>. The age band then contains respondents aged 40 to 50
 in every survey. In the 1993 survey these respondents were born around
 1948. In an earlier survey the respondents of the same ages were born
@@ -361,8 +362,8 @@ bound directly. The units are outcome units per year squared.</li>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"lower"</span>, <span class="st">"higher"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>,</span>
 <span>                        <span class="st">"honest_lower"</span>, <span class="st">"honest_higher"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age    ate     se  lower  higher   bb    curv honest_lower honest_higher</span></span>
-<span><span class="co">#&gt; 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.00287       -0.304       0.00807</span></span>
+<span><span class="co">#&gt;   age    ate     se  lower  higher   bb     curv honest_lower honest_higher</span></span>
+<span><span class="co">#&gt; 1  45 -0.148 0.0574 -0.261 -0.0356 15.2 0.000458       -0.268       -0.0287</span></span>
 <span></span>
 <span><span class="va">fit1_M</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>              order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fl">45</span>, levels <span class="op">=</span> <span class="fl">1</span>, M <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span></span>
@@ -391,10 +392,10 @@ effect is not zero survives any curvature below it.
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd.html">cdd</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>, H <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>            order <span class="op">=</span> <span class="fl">1</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">45</span>, <span class="fl">65</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/cdd_breakdown.html">cdd_breakdown</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span>, <span class="st">"curv"</span>, <span class="st">"M0"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;   age     ate     se   bb    curv      M0</span></span>
-<span><span class="co">#&gt; 1  25 -0.1692 0.0595 15.2 0.00271 0.00345</span></span>
-<span><span class="co">#&gt; 2  45 -0.1481 0.0574 15.2 0.00287 0.00234</span></span>
-<span><span class="co">#&gt; 3  65 -0.0353 0.0693 16.1 0.00190 0.00000</span></span></code></pre></div>
+<span><span class="co">#&gt;   age     ate     se   bb     curv      M0</span></span>
+<span><span class="co">#&gt; 1  25 -0.1692 0.0595 15.2 0.001129 0.00345</span></span>
+<span><span class="co">#&gt; 2  45 -0.1481 0.0574 15.2 0.000458 0.00234</span></span>
+<span><span class="co">#&gt; 3  65 -0.0353 0.0693 16.1 0.000468 0.00000</span></span></code></pre></div>
 <p>Compare <code>M0</code> with <code>curv</code>. When <code>M0</code>
 exceeds the rule-of-thumb curvature, the bias-aware interval at that
 curvature excludes zero. When <code>M0</code> is zero, the ordinary
@@ -424,9 +425,9 @@ life course, such as sex and race, belong here.</p>
 <span>               reweight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor(race)"</span>, <span class="st">"factor(sex)"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit_cov</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"ate"</span>, <span class="st">"se"</span>, <span class="st">"bb"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   age     ate     se   bb</span></span>
-<span><span class="co">#&gt; 1  25 -0.1361 0.0590 15.7</span></span>
-<span><span class="co">#&gt; 2  45 -0.1569 0.0540 15.5</span></span>
-<span><span class="co">#&gt; 3  65 -0.0438 0.0696 16.8</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  25 -0.1343 0.0591 15.7</span></span>
+<span><span class="co">#&gt; 2  45 -0.1482 0.0544 15.5</span></span>
+<span><span class="co">#&gt; 3  65 -0.0353 0.0661 16.8</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="summary-of-the-output-columns">Summary of the output columns<a class="anchor" aria-label="anchor" href="#summary-of-the-output-columns"></a>

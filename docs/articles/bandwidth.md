@@ -20,10 +20,10 @@ ctl <- c("factor(race)", "factor(sex)", "educ")
 ```
 
 The choice exists only when there are several pre-shock surveys. The
-George Floyd example of the [get-started
-article](https://wenhaojiangsoc.github.io/cohortDD/cohortDD.md) has one,
-so this article uses the 1992-93 shock in the General Social Survey,
-outcome `homosex`, level 1 (“always wrong”).
+George Floyd example of the [replication
+article](https://wenhaojiangsoc.github.io/cohortDD/articles/floyd.md)
+has one, so this article uses the 1992-93 shock in the General Social
+Survey, outcome `homosex`, level 1 (“always wrong”).
 
 ## The trade-off
 
@@ -86,22 +86,22 @@ bw
 #> Estimated mean squared error by number of pre-shock surveys H (averaged over ages; column `risk`)
 #>   local-linear fit (order 1): worst-case curvature bias (M B)^2 + variance
 #>   kernel mean (order 0): (|slope| |ubar| + M B)^2 + variance; slope = slope at the target of a quadratic fitted to the pre-shock series
-#>  H order level    bias2      var     risk
-#>  2     0     1 0.002228 0.002090 0.004318
-#>  3     0     1 0.003221 0.001902 0.005123
-#>  4     0     1 0.004405 0.001809 0.006215
-#>  5     0     1 0.006590 0.001720 0.008310
-#>  6     0     1 0.009694 0.001663 0.011357
-#>  2     1     1 0.002915 0.015535 0.018450
-#>  3     1     1 0.001956 0.006790 0.008745
-#>  4     1     1 0.002568 0.004613 0.007181
-#>  5     1     1 0.003267 0.003380 0.006646
-#>  6     1     1 0.005091 0.002740 0.007831
+#>  H order level     bias2      var     risk
+#>  2     0     1 5.572e-04 0.002090 0.002647
+#>  3     0     1 7.646e-04 0.001902 0.002667
+#>  4     0     1 1.003e-03 0.001809 0.002812
+#>  5     0     1 1.406e-03 0.001720 0.003126
+#>  6     0     1 1.935e-03 0.001663 0.003598
+#>  2     1     1 1.295e-04 0.015535 0.015664
+#>  3     1     1 8.745e-05 0.006790 0.006877
+#>  4     1     1 1.132e-04 0.004613 0.004727
+#>  5     1     1 1.445e-04 0.003380 0.003524
+#>  6     1     1 2.245e-04 0.002740 0.002965
 #> 
 #> Selected:
-#>  H order level    bias2     var     risk  best
-#>  2     0     1 0.002228 0.00209 0.004318  TRUE
-#>  5     1     1 0.003267 0.00338 0.006646 FALSE
+#>  H order level     bias2     var     risk  best
+#>  2     0     1 0.0005572 0.00209 0.002647  TRUE
+#>  6     1     1 0.0002245 0.00274 0.002965 FALSE
 ```
 
 The first table has one row per window and extrapolant. The column
@@ -118,13 +118,13 @@ smaller.
 ``` r
 
 bw$selected
-#>   H order level   bias2     var    risk  best
-#> 1 2     0     1 0.00223 0.00209 0.00432  TRUE
-#> 2 5     1     1 0.00327 0.00338 0.00665 FALSE
+#>   H order level    bias2     var    risk  best
+#> 1 2     0     1 0.000557 0.00209 0.00265  TRUE
+#> 2 6     1     1 0.000224 0.00274 0.00296 FALSE
 ```
 
 Here the estimated MSE of the kernel mean is smallest at `H =` 2, that
-of the local-linear fit is smallest at `H =` 5, and the smaller of the
+of the local-linear fit is smallest at `H =` 6, and the smaller of the
 two belongs to the kernel mean.
 
 [`plot_bandwidth()`](https://wenhaojiangsoc.github.io/cohortDD/reference/plot_bandwidth.md)
@@ -182,11 +182,11 @@ data.frame(age = ages,
            kernel_mean = f_mean$ate, se_mean = f_mean$se,
            local_linear = f_lin$ate, se_linear = f_lin$se)
 #>   age kernel_mean se_mean local_linear se_linear
-#> 1  25     -0.1194  0.0462      -0.1375    0.0588
-#> 2  35     -0.0616  0.0404      -0.0605    0.0517
-#> 3  45     -0.1409  0.0398      -0.1665    0.0533
-#> 4  55     -0.1321  0.0473      -0.1421    0.0592
-#> 5  65     -0.0575  0.0575      -0.0325    0.0680
+#> 1  25     -0.1194  0.0462      -0.1259    0.0528
+#> 2  35     -0.0616  0.0404      -0.0772    0.0467
+#> 3  45     -0.1409  0.0398      -0.1701    0.0474
+#> 4  55     -0.1321  0.0473      -0.1321    0.0536
+#> 5  65     -0.0575  0.0575      -0.0191    0.0625
 ```
 
 ### Results by age
@@ -201,18 +201,18 @@ by_age <- subset(bw$risk, age %in% c(25, 45, 65) & H %in% c(3, 5),
                  select = c(age, H, order, bias2, var, risk))
 by_age[order(by_age$age, by_age$order, by_age$H), ]
 #>    age H order    bias2     var    risk
-#> 19  25 3     0 0.003413 0.00195 0.00536
-#> 55  25 5     0 0.006871 0.00173 0.00860
-#> 28  25 3     1 0.000994 0.00674 0.00773
-#> 64  25 5     1 0.001584 0.00346 0.00505
-#> 23  45 3     0 0.000376 0.00143 0.00180
-#> 59  45 5     0 0.000860 0.00133 0.00218
-#> 32  45 3     1 0.000773 0.00632 0.00709
-#> 68  45 5     1 0.001250 0.00284 0.00410
-#> 27  65 3     0 0.000173 0.00301 0.00318
-#> 63  65 5     0 0.000485 0.00278 0.00327
-#> 36  65 3     1 0.001061 0.00802 0.00908
-#> 72  65 5     1 0.001832 0.00463 0.00646
+#> 19  25 3     0 4.56e-05 0.00195 0.00199
+#> 55  25 5     0 1.29e-04 0.00173 0.00186
+#> 28  25 3     1 1.97e-04 0.00674 0.00693
+#> 64  25 5     1 3.14e-04 0.00346 0.00378
+#> 23  45 3     0 1.31e-04 0.00143 0.00156
+#> 59  45 5     0 2.25e-04 0.00133 0.00155
+#> 32  45 3     1 1.92e-06 0.00632 0.00632
+#> 68  45 5     1 3.11e-06 0.00284 0.00285
+#> 27  65 3     0 1.76e-04 0.00301 0.00318
+#> 63  65 5     0 3.32e-04 0.00278 0.00311
+#> 36  65 3     1 4.50e-05 0.00802 0.00807
+#> 72  65 5     1 7.77e-05 0.00463 0.00471
 ```
 
 ### Setting the curvature bound
@@ -228,7 +228,7 @@ bw_M <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,
                       ages = seq(25, 65, by = 5), b = 5, levels = 1, controls = ctl)
 bw_M$selected
 #>   H order level   bias2     var    risk  best
-#> 1 2     0     1 0.00240 0.00209 0.00449  TRUE
+#> 1 2     0     1 0.00119 0.00209 0.00328  TRUE
 #> 2 4     1     1 0.00498 0.00461 0.00959 FALSE
 ```
 
@@ -257,12 +257,12 @@ cv0 <- cdd_cv(gss_culture, "homosex", onset = 1992, grid = 2:5, type = "forward"
 
 head(cv1)
 #>   H    type level age holdout k      mse
-#> 1 2 forward     1  25    1988 1 0.004650
-#> 2 2 forward     1  30    1988 1 0.000927
-#> 3 2 forward     1  35    1988 1 0.000240
-#> 4 2 forward     1  40    1988 1 0.001276
-#> 5 2 forward     1  45    1988 1 0.001292
-#> 6 2 forward     1  50    1988 1 0.001307
+#> 1 2 forward     1  25    1982 2 1.01e-02
+#> 2 2 forward     1  30    1982 2 3.45e-04
+#> 3 2 forward     1  35    1982 2 7.08e-05
+#> 4 2 forward     1  40    1982 2 4.89e-05
+#> 5 2 forward     1  45    1982 2 1.06e-04
+#> 6 2 forward     1  50    1982 2 7.13e-05
 ```
 
 Each row is one held-out survey (`holdout`), target age, and window, and
@@ -275,14 +275,14 @@ cv <- rbind(cbind(extrapolant = "Local-linear fit", attr(cv1, "summary")),
             cbind(extrapolant = "Kernel mean", attr(cv0, "summary")))
 cv
 #>        extrapolant H    type level     mse
-#> 1 Local-linear fit 2 forward     1 0.00576
-#> 2 Local-linear fit 3 forward     1 0.00346
-#> 3 Local-linear fit 4 forward     1 0.00269
-#> 4 Local-linear fit 5 forward     1 0.00241
-#> 5      Kernel mean 2 forward     1 0.00164
-#> 6      Kernel mean 3 forward     1 0.00162
-#> 7      Kernel mean 4 forward     1 0.00167
-#> 8      Kernel mean 5 forward     1 0.00116
+#> 1 Local-linear fit 2 forward     1 0.00683
+#> 2 Local-linear fit 3 forward     1 0.00310
+#> 3 Local-linear fit 4 forward     1 0.00220
+#> 4 Local-linear fit 5 forward     1 0.00181
+#> 5      Kernel mean 2 forward     1 0.00166
+#> 6      Kernel mean 3 forward     1 0.00147
+#> 7      Kernel mean 4 forward     1 0.00151
+#> 8      Kernel mean 5 forward     1 0.00146
 ```
 
 ``` r
@@ -312,11 +312,11 @@ features of the criterion matter when reading it.
 
 with(cv1, table(H, holdout))
 #>    holdout
-#> H   1988 1989 1990 1991
-#>   2    9    9    9    9
-#>   3    0    9    9    9
-#>   4    0    0    9    9
-#>   5    0    0    0    9
+#> H   1982 1984 1985 1987 1988 1989 1990 1991
+#>   2    9    9    9    9    9    9    9    9
+#>   3    0    9    9    9    9    9    9    9
+#>   4    0    0    9    9    9    9    9    9
+#>   5    0    0    0    9    9    9    9    9
 ```
 
 - The argument `gap` sets how far ahead the prediction is made, counted

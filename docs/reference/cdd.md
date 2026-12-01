@@ -164,8 +164,8 @@ fit <- cdd(gss_culture, "homosex", onset = 1992, wave = 1993, H = 5, b = 5,
            ages = c(25, 45, 65), controls = c("factor(race)", "factor(sex)", "educ"),
            reweight = c("factor(race)", "factor(sex)"))
 fit[fit$level == "1", c("age", "ate", "se", "bb")]
-#>  age      ate      se    bb
-#>   25 -0.13607 0.05895 15.69
-#>   45 -0.15688 0.05396 15.49
-#>   65 -0.04379 0.06960 16.76
+#>  age     ate      se    bb
+#>   25 -0.1343 0.05907 15.66
+#>   45 -0.1482 0.05442 15.54
+#>   65 -0.0353 0.06614 16.80
 ```

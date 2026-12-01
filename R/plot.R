@@ -118,24 +118,101 @@ plot_design <- function(data, outcome, onset, wave, H = 5, lo = 20, hi = 70, fro
     ggplot2::labs(x = "Survey year", y = outcome) + theme_cdd()
 }
 
+#' Plot a set of estimates with sampling and bias-aware intervals
+#'
+#' A coefficient plot for estimates that differ by group, date, or
+#' specification. Each estimate is a point with two vertical bars: a thick bar
+#' for the sampling interval (`lower`, `higher`) and a thin bar for the
+#' bias-aware interval (`honest_lower`, `honest_higher`). Use it for cohort
+#' groups ([cdd_groups()]), for placebo dates next to the exposed surveys
+#' ([cdd_placebo()], [cdd_popavg()]), or for a grid of specifications.
+#'
+#' @param x A data frame of estimates with columns `ate, lower, higher` and,
+#'   for the thin bars, `honest_lower, honest_higher`; for example the rows
+#'   returned by [cdd_groups()] or [cdd_popavg()], stacked with `rbind()`.
+#' @param by Name of the column placed on the horizontal axis. A numeric
+#'   column (survey year, number of surveys) gives a continuous axis; any
+#'   other column gives a discrete one in the order of appearance.
+#' @param series Optional name of a column that splits the estimates into
+#'   series drawn side by side in shades of `col` (for example the exposed
+#'   survey or the extrapolant).
+#' @param open Optional name of a logical column; estimates for which it is
+#'   `TRUE` are drawn in grey with open markers (for example placebo dates).
+#' @param level Outcome level to plot (default: first).
+#' @param scale Multiply effects by this (100 for percentage points).
+#' @param honest Logical; draw the thin bias-aware bars.
+#' @param ref Optional single-row data frame (for example the population
+#'   estimate) drawn as a dashed line with a band for its sampling interval.
+#' @param vline Optional position of a dashed vertical line (for example the
+#'   onset on a year axis).
+#' @param xlab,ylab Axis labels.
+#' @param col Base colour. Further series use lighter shades of it.
+#' @param dodge Horizontal offset between series.
+#' @return A ggplot object.
+#' @examples
+#' data(gss_culture)
+#' g <- cdd_groups(gss_culture, "homosex", onset = 1992, waves = 1993, H = 5, levels = 1)
+#' plot_estimates(g, by = "group", scale = 100, ylab = "Effect (points)")
+#' @export
+plot_estimates <- function(x, by = "group", series = NULL, open = NULL, level = NULL, scale = 1, honest = TRUE, ref = NULL, vline = NULL,
+                           xlab = NULL, ylab = "Effect", col = "#00539B", dodge = 0.5) {
+  d <- as.data.frame(x)
+  miss <- setdiff(c(by, "ate", "lower", "higher", series, open), names(d))
+  if (length(miss)) stop("`x` lacks the column(s): ", paste(miss, collapse = ", "))
+  if ("level" %in% names(d)) { if (is.null(level)) level <- d$level[1]; d <- d[d$level == level, ] }
+  d <- d[!is.na(d$ate), ]
+  honest <- honest && all(c("honest_lower", "honest_higher") %in% names(d))
+  num <- is.numeric(d[[by]])
+  d$.x <- if (num) d[[by]] else factor(d[[by]], levels = unique(d[[by]]))
+  d$.s <- if (is.null(series)) "all" else factor(d[[series]], levels = unique(d[[series]]))
+  d$.open <- if (is.null(open)) FALSE else as.logical(d[[open]])
+  ns <- length(unique(d$.s))
+  shades <- grDevices::colorRampPalette(c(col, "white"))(2 * ns + 1)[seq(1, by = 2, length.out = ns)]   # the base colour, then lighter shades of it
+  d$.col <- ifelse(d$.open, "grey45", shades[as.integer(factor(d$.s))])
+  d$.fill <- ifelse(d$.open, "white", ifelse(as.integer(factor(d$.s)) > 1, "white", d$.col))
+  width <- if (ns > 1) dodge * (if (num) min(c(diff(sort(unique(d$.x))), 1)) else 1) else 0
+  pos <- ggplot2::position_dodge(width = width)
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$.x, y = scale * .data$ate, group = .data$.s)) + ggplot2::geom_blank()
+  if (!is.null(ref)) {
+    r <- as.data.frame(ref)[1, ]
+    p <- p + ggplot2::annotate("rect", xmin = -Inf, xmax = Inf, ymin = scale * r$lower, ymax = scale * r$higher, fill = col, alpha = 0.10) +
+      ggplot2::geom_hline(yintercept = scale * r$ate, colour = col, linewidth = 0.35, linetype = "dashed")
+  }
+  p <- p + ggplot2::geom_hline(yintercept = 0, colour = "grey55", linewidth = 0.35)
+  if (!is.null(vline)) p <- p + ggplot2::geom_vline(xintercept = vline, colour = "grey55", linewidth = 0.35, linetype = "dashed")
+  if (honest) p <- p + ggplot2::geom_linerange(ggplot2::aes(ymin = scale * .data$honest_lower, ymax = scale * .data$honest_higher, colour = .data$.col), position = pos, linewidth = 0.35)
+  p <- p + ggplot2::geom_linerange(ggplot2::aes(ymin = scale * .data$lower, ymax = scale * .data$higher, colour = .data$.col), position = pos, linewidth = 1.1) +
+    ggplot2::geom_point(ggplot2::aes(colour = .data$.col, fill = .data$.fill), position = pos, shape = 21, size = 2.1, stroke = 0.6) +
+    ggplot2::scale_colour_identity() + ggplot2::scale_fill_identity() +
+    ggplot2::labs(x = if (is.null(xlab)) by else xlab, y = ylab) + theme_cdd()
+  if (ns > 1) {   # a small key for the series, drawn with the same colours
+    key <- data.frame(.s = factor(levels(d$.s), levels = levels(d$.s)), .col = shades, .fill = c(shades[1], rep("white", ns - 1)))
+    p <- p + ggplot2::geom_point(data = key, ggplot2::aes(x = d$.x[1], y = scale * d$ate[1], shape = .data$.s), alpha = 0, inherit.aes = FALSE) +
+      ggplot2::scale_shape_manual(NULL, values = rep(21, ns), guide = ggplot2::guide_legend(override.aes = list(alpha = 1, colour = key$.col, fill = key$.fill, size = 2.4, stroke = 0.7)))
+  }
+  p
+}
+
 #' Plot estimated mean squared error against the number of pre-shock surveys
 #'
 #' @param bw Output of [cdd_bandwidth()].
 #' @param level Outcome level.
+#' @param scale Multiply the root mean squared error by this (100 for percentage points).
+#' @param col Colour of the lines and markers.
 #' @return A ggplot object with one line per extrapolant, the selected `H` marked.
 #' @export
-plot_bandwidth <- function(bw, level = NULL) {
+plot_bandwidth <- function(bw, level = NULL, scale = 1, col = "#00539B") {
   s <- bw$summary; if (is.null(level)) level <- s$level[1]
   s <- s[s$level == level, ]; s$order <- factor(s$order, labels = c("kernel mean", "local-linear fit")[sort(unique(s$order)) + 1])
   sel <- bw$selected[bw$selected$level == level, ]; sel$order <- factor(sel$order, levels = c(0, 1), labels = c("kernel mean", "local-linear fit"))
-  ggplot2::ggplot(s, ggplot2::aes(.data$H, sqrt(.data$risk), linetype = .data$order)) +
-    ggplot2::geom_line(colour = "black") + ggplot2::geom_point(colour = "black", size = 1.6) +
-    ggplot2::geom_point(data = sel, shape = 21, fill = "white", size = 3) +
+  ggplot2::ggplot(s, ggplot2::aes(.data$H, scale * sqrt(.data$risk), linetype = .data$order)) +
+    ggplot2::geom_line(colour = col) + ggplot2::geom_point(colour = col, size = 1.6) +
+    ggplot2::geom_point(data = sel, shape = 21, fill = "white", colour = col, size = 3, stroke = 0.7) +
     ggplot2::labs(x = "Number of pre-shock surveys H", y = "Root estimated mean squared error", linetype = NULL) +
     theme_cdd() + ggplot2::theme(legend.position = "bottom")
 }
 
-#' Minimal grayscale theme used by the package plots
+#' Minimal theme used by the package plots
 #' @param base_size Base font size.
 #' @param base_family Font family (default system sans).
 #' @return A ggplot2 theme.
