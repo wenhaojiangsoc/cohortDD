@@ -3,13 +3,13 @@
 #' For each number of pre-shock waves `H` in `grid` and each polynomial order,
 #' runs [cdd()] and evaluates the estimated mean squared error of the effect at
 #' each target age. For the local-linear extrapolant (order 1) the bias term is
-#' the exact worst-case bias over the curvature class, \eqn{(M B_\ell)^2}{(M * B_ell)^2}, so the
+#' the squared worst-case bias over the curvature class, the square of `M` times the bias factor, so the
 #' minimizer is the minimax-MSE window. For the kernel-weighted mean (order 0)
-#' the leading bias is \eqn{\beta\,\bar u_\ell}{beta * ubar_ell}, proportional to the slope of the cohort
-#' trend, which the smoothness class does not bound; it is therefore estimated
+#' the leading bias is the slope of the cohort trend times the weighted mean distance of the window from the target,
+#' which the smoothness class does not bound; it is therefore estimated
 #' by plugging in a pilot slope, the slope at the target wave of the global
 #' quadratic fitted to all pre-shock waves (the same fit that supplies `M`), and
-#' the worst-case remainder \eqn{M B_\ell}{M * B_ell} is added. Taking the slope at the target
+#' the worst-case curvature remainder, `M` times the bias factor, is added. Taking the slope at the target
 #' rather than over the window matters when the trend is curved, since the
 #' window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
 #' variance of the effect in both cases.
@@ -86,18 +86,22 @@ print.cdd_bandwidth <- function(x, ...) {
 #' Evaluates the mean squared error of the two extrapolants in the evenly
 #' spread design of the paper: errors with common variance `sigma2`, equal
 #' weights, and `rho` comparison respondents per year spread evenly over a
-#' window of `h` years that ends `k` years before the exposed survey. For the
-#' kernel mean the bias is \eqn{\beta (k + h/2)}{beta (k + h/2)} plus a curvature term of at most
-#' \eqn{M \{(k + h/2)^2 + h^2/12\}/2}{M ((k + h/2)^2 + h^2/12)/2}, and the variance is \eqn{\sigma^2/(\rho h)}{sigma2/(rho h)}. For the
-#' local-linear fit the worst-case bias is \eqn{M (k^2/2 + kh/2 + h^2/12)}{M (k^2/2 + k h/2 + h^2/12)} and the
-#' variance is \eqn{(\sigma^2/\rho)(4/h + 12k/h^2 + 12k^2/h^3)}{sigma2 (4/h + 12 k/h^2 + 12 k^2/h^3)/rho}. The variance of the
-#' exposed mean is the same for both and is left out.
+#' window of `h` years that ends `k` years before the exposed survey. For each
+#' extrapolant the function returns the squared bias plus the variance of the
+#' extrapolated mean. For the kernel mean the bias is the slope `beta` times
+#' the distance from the centre of the window to the target, plus a curvature
+#' term bounded through `M`; its variance is that of a simple average of the
+#' window. For the local-linear fit the bias is the worst case under the
+#' curvature bound `M`, which grows with the square of `k` and with the window
+#' length, and the variance is that of a regression line predicted `k` years
+#' beyond the window, which grows quickly as the window shortens relative to
+#' `k`. The variance of the exposed mean is the same for both and is left out.
 #'
-#' The optimal windows solve the first-order conditions
-#' \eqn{h^4 (h^2 + 6kh + 6k^2) = 144\,\sigma^2 (h + 3k)/(\rho M^2)}{h^4 (h^2 + 6 k h + 6 k^2) = 144 sigma2 (h + 3k)/(rho M^2)} (local-linear
-#' fit, worst case) and \eqn{h^2 (h + 2k) = 2\sigma^2/(\rho \beta^2)}{h^2 (h + 2k) = 2 sigma2/(rho beta^2)} (kernel mean,
-#' linear trend). At \eqn{k = 0}{k = 0} these give \eqn{\{144\,\sigma^2/(\rho M^2)\}^{1/5}}{(144 sigma2/(rho M^2))^(1/5)} and
-#' \eqn{\{2\sigma^2/(\rho \beta^2)\}^{1/3}}{(2 sigma2/(rho beta^2))^(1/3)}.
+#' The attributes of the result give the window that minimizes each expression. A
+#' longer window is optimal when the errors are noisy, respondents are few, or
+#' the trend is close to flat (kernel mean) or close to linear (local-linear
+#' fit). The closed-form expressions and their derivation are in the article
+#' that accompanies the package.
 #'
 #' @param h Vector of window lengths (years).
 #' @param k Extrapolation distance (years).

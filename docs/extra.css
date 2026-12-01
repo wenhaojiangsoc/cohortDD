@@ -95,16 +95,6 @@ aside .links, aside .license, aside .citation, aside .developers, aside .dev-sta
 footer { border-top: 1px solid var(--cdd-divider); font-size: 0.85rem; color: var(--cdd-light); margin-top: 3rem; }
 footer a { color: #000; }
 
-/* Formulas: KaTeX with sans letters, digits and operators in Computer Modern Sans (KaTeX_SansSerif), the look of
-   beamer's default math. Greek, big operators, delimiters and AMS symbols keep KaTeX's own fonts, either because KaTeX
-   gives them explicit font classes or because the sans font lacks the glyph and the stack falls back. Roboto itself is
-   not used for math: its taller x-height breaks KaTeX's accent placement (hats and bars collide with the letters). */
-.katex { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-size: 1.06em; }
-.katex .mathnormal, .katex .mathit { font-family: KaTeX_SansSerif, KaTeX_Math, sans-serif; font-style: italic; }
-.katex .mathrm, .katex .textrm, .katex .text, .katex .mop:not(.op-symbol) { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-style: normal; }
-.katex .mathbf, .katex .textbf { font-family: KaTeX_SansSerif, KaTeX_Main, sans-serif; font-weight: 700; }
-.katex-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
-
 /* Home: the two README figures side by side, captions underneath, stacked on phones */
 .cdd-figs table { width: 100%; margin: 1.25rem 0 0.75rem; table-layout: fixed; }
 .cdd-figs td { border: none !important; padding: 0 0.6rem 0.4rem 0 !important; font-size: 0.8rem; color: var(--cdd-light); text-align: left; }

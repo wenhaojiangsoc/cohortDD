@@ -11,8 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
@@ -99,12 +98,11 @@ one call.</li>
 the outcome <code>unsafe</code> (“Do the police make you feel safe?”,
 from 0 mostly safe to 1 mostly unsafe) among non-Hispanic Whites in the
 Cooperative Election Study, the case studied by Keskintürk (2026). The
-onset is <span class="math inline">t_0 = 2020</span> and the exposed
-surveys are 2020 (<span class="math inline">k = 0</span>) and 2022
-(<span class="math inline">k = 2</span>). The item has one pre-shock
-survey, 2016, so every call uses the kernel mean with <code>H = 1</code>
-and <code>order = 0</code>: each group is compared with respondents who
-were the same age in 2016.</p>
+onset is 2020 and the exposed surveys are 2020 (<code>k = 0</code>) and
+2022 (<code>k = 2</code>). The item has one pre-shock survey, 2016, so
+every call uses the kernel mean with <code>H = 1</code> and
+<code>order = 0</code>: each group is compared with respondents who were
+the same age in 2016.</p>
 <div class="section level2">
 <h2 id="how-a-group-estimate-is-computed">How a group estimate is computed<a class="anchor" aria-label="anchor" href="#how-a-group-estimate-is-computed"></a>
 </h2>
@@ -193,9 +191,9 @@ cohorts over 45, who did not.</p>
 people in each survey: the respondents aged 20 to 30 in 2022 are not the
 cohorts who were 20 to 30 in 2020. To follow the same cohorts, define
 the groups by age at onset. With <code>align = "onset"</code> the labels
-refer to age at <span class="math inline">t_0</span>, and the target age
-is advanced by <span class="math inline">k</span> years in the survey
-taken <span class="math inline">k</span> years since onset.</p>
+refer to age at the onset, and the target age is advanced by
+<code>k</code> years in the survey taken <code>k</code> years since
+onset.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_groups.html">cdd_groups</a></span><span class="op">(</span><span class="va">ces_police</span>, <span class="st">"unsafe"</span>, onset <span class="op">=</span> <span class="fl">2020</span>,</span>
 <span>                   waves <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2022</span><span class="op">)</span>, H <span class="op">=</span> <span class="fl">1</span>, order <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -213,12 +211,12 @@ taken <span class="math inline">k</span> years since onset.</p>
 <p>The column <code>cohort</code> is constant within a group, which
 confirms that the same birth cohorts are followed, and <code>age</code>
 rises with <code>k</code>. The sequence of estimates for one group is
-the trajectory <span class="math inline">\hat\Delta_c(k)</span> of that
-group over <span class="math inline">k</span>.</p>
+the trajectory of that group’s effect over <code>k</code>.</p>
 <p>In every row the counterfactual comes from the same pre-shock survey,
 2016. What changes with <code>wave</code> is the distance of the
 extrapolation, four years for 2020 and six for 2022. The bias factor
-<code>bb</code> grows with that distance, from <span class="math inline">\tfrac12 4^2 = 8</span> to <span class="math inline">\tfrac12 6^2 = 18</span>.</p>
+<code>bb</code> grows with that distance, from 8 at four years to 18 at
+six: with one pre-shock survey it is half the squared distance.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">traj</span>, <span class="va">group</span> <span class="op">==</span> <span class="st">"20-30"</span>, select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">wave</span>, <span class="va">k</span>, <span class="va">ate</span>, <span class="va">se</span>, <span class="va">bb</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   wave k    ate      se bb</span></span>
@@ -230,17 +228,17 @@ extrapolation, four years for 2020 and six for 2022. The bias factor
 <p><img src="groups_files/figure-html/dynamics-1.png" class="r-plt" alt="Trajectories of the effect by years since onset for four cohort groups." width="672"></p>
 <p>The black line with confidence bars is the group named in
 <code>focal</code> and the grey lines are the other groups. A trajectory
-that moves further from zero as <span class="math inline">k</span> grows
-indicates a response that continued after the shock, and a flat
-trajectory indicates a shift that was retained without further change.
-Here every group is higher in 2022 than in 2020, including the two older
-groups that had not moved in 2020. A rise of similar size in every group
-is what a drift of the item at fixed age would also produce, and with
-one pre-shock survey the design cannot separate the two. The gap between
-the young and the old groups is about the same in both years (0.11 and
-then 0.12 between the youngest and the oldest), and that gap does not
-depend on the drift. The <a href="../cohortDD.html">get-started
-article</a> sizes the drift with a related item.</p>
+that moves further from zero as <code>k</code> grows indicates a
+response that continued after the shock, and a flat trajectory indicates
+a shift that was retained without further change. Here every group is
+higher in 2022 than in 2020, including the two older groups that had not
+moved in 2020. A rise of similar size in every group is what a drift of
+the item at fixed age would also produce, and with one pre-shock survey
+the design cannot separate the two. The gap between the young and the
+old groups is about the same in both years (0.11 and then 0.12 between
+the youngest and the oldest), and that gap does not depend on the drift.
+The <a href="../cohortDD.html">get-started article</a> sizes the drift
+with a related item.</p>
 </div>
 <div class="section level2">
 <h2 id="population-average">Population average<a class="anchor" aria-label="anchor" href="#population-average"></a>
@@ -258,13 +256,13 @@ the natural statistic for placebo comparisons across dates.</p>
 <span><span class="co">#&gt; 1 20-70 2020 0 0.0352 0.00290 0.0295 0.0409</span></span>
 <span><span class="co">#&gt; 2 20-70 2022 2 0.0727 0.00302 0.0668 0.0786</span></span></code></pre></div>
 <p>The population average is defined by age in the exposed survey, so
-the cohorts it covers shift by <span class="math inline">k</span> years
-from one survey to the next. It has the smallest standard error of all
-the summaries because it uses every respondent in the age range. Pooling
-ages does not reduce the bias factor, which depends on the spacing of
-the surveys, so the population average is no less exposed to drift than
-a group estimate. Here it is 0.035 in 2020, an average of a clear
-response under 45 and none above.</p>
+the cohorts it covers shift by <code>k</code> years from one survey to
+the next. It has the smallest standard error of all the summaries
+because it uses every respondent in the age range. Pooling ages does not
+reduce the bias factor, which depends on the spacing of the surveys, so
+the population average is no less exposed to drift than a group
+estimate. Here it is 0.035 in 2020, an average of a clear response under
+45 and none above.</p>
 </div>
 <div class="section level2">
 <h2 id="everything-in-one-call-cdd_design">Everything in one call: <code>cdd_design()</code><a class="anchor" aria-label="anchor" href="#everything-in-one-call-cdd_design"></a>

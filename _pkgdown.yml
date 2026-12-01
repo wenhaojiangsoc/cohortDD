@@ -4,7 +4,6 @@ title: cohortDD
 
 template:
   bootstrap: 5
-  math-rendering: katex
   light-switch: false
   bslib:
     primary: "#00539B"

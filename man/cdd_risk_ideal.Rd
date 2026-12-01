@@ -30,19 +30,23 @@ when \code{beta = 0} or \code{M = 0}, where the optimal window is unbounded).
 Evaluates the mean squared error of the two extrapolants in the evenly
 spread design of the paper: errors with common variance \code{sigma2}, equal
 weights, and \code{rho} comparison respondents per year spread evenly over a
-window of \code{h} years that ends \code{k} years before the exposed survey. For the
-kernel mean the bias is \eqn{\beta (k + h/2)}{beta (k + h/2)} plus a curvature term of at most
-\eqn{M \{(k + h/2)^2 + h^2/12\}/2}{M ((k + h/2)^2 + h^2/12)/2}, and the variance is \eqn{\sigma^2/(\rho h)}{sigma2/(rho h)}. For the
-local-linear fit the worst-case bias is \eqn{M (k^2/2 + kh/2 + h^2/12)}{M (k^2/2 + k h/2 + h^2/12)} and the
-variance is \eqn{(\sigma^2/\rho)(4/h + 12k/h^2 + 12k^2/h^3)}{sigma2 (4/h + 12 k/h^2 + 12 k^2/h^3)/rho}. The variance of the
-exposed mean is the same for both and is left out.
+window of \code{h} years that ends \code{k} years before the exposed survey. For each
+extrapolant the function returns the squared bias plus the variance of the
+extrapolated mean. For the kernel mean the bias is the slope \code{beta} times
+the distance from the centre of the window to the target, plus a curvature
+term bounded through \code{M}; its variance is that of a simple average of the
+window. For the local-linear fit the bias is the worst case under the
+curvature bound \code{M}, which grows with the square of \code{k} and with the window
+length, and the variance is that of a regression line predicted \code{k} years
+beyond the window, which grows quickly as the window shortens relative to
+\code{k}. The variance of the exposed mean is the same for both and is left out.
 }
 \details{
-The optimal windows solve the first-order conditions
-\eqn{h^4 (h^2 + 6kh + 6k^2) = 144\,\sigma^2 (h + 3k)/(\rho M^2)}{h^4 (h^2 + 6 k h + 6 k^2) = 144 sigma2 (h + 3k)/(rho M^2)} (local-linear
-fit, worst case) and \eqn{h^2 (h + 2k) = 2\sigma^2/(\rho \beta^2)}{h^2 (h + 2k) = 2 sigma2/(rho beta^2)} (kernel mean,
-linear trend). At \eqn{k = 0}{k = 0} these give \eqn{\{144\,\sigma^2/(\rho M^2)\}^{1/5}}{(144 sigma2/(rho M^2))^(1/5)} and
-\eqn{\{2\sigma^2/(\rho \beta^2)\}^{1/3}}{(2 sigma2/(rho beta^2))^(1/3)}.
+The attributes of the result give the window that minimizes each expression. A
+longer window is optimal when the errors are noisy, respondents are few, or
+the trend is close to flat (kernel mean) or close to linear (local-linear
+fit). The closed-form expressions and their derivation are in the article
+that accompanies the package.
 }
 \examples{
 r <- cdd_risk_ideal(h = seq(2, 20, by = 0.5), k = 2, beta = 0.01, M = 0.002, sigma2 = 0.2, rho = 50)

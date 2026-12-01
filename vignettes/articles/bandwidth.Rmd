@@ -36,18 +36,16 @@ The mean squared error (MSE), the squared bias plus the variance, puts the two o
 The MSE is unknown because the bias depends on the unknown cohort trend.
 `cdd_bandwidth()` replaces the bias by an estimate built from quantities introduced in [The estimator and its inference](estimator.html).
 
-For the local-linear fit the bias is at most $M \times B$, where $M$ bounds the curvature and $B$ is the bias factor, so
+For the local-linear fit the bias is at most the curvature bound `M` times the bias factor `bb`, so its estimated MSE is the square of that bound plus the squared standard error.
 
-$$\widehat{\text{MSE}}_{\text{linear}}(H) = (M B)^2 + \widehat{\operatorname{se}}^2 .$$
+For the kernel mean the leading bias is the slope of the cohort trend times the mean distance `ubar` of the window from the target.
+Its estimated MSE is the square of that slope bias plus the curvature bound, plus the squared standard error.
 
-For the kernel mean the leading bias is the slope of the cohort trend times the mean distance $\bar u$ of the window from the target, and the curvature remainder is added:
-
-$$\widehat{\text{MSE}}_{\text{mean}}(H) = \bigl(|\hat\beta|\,|\bar u| + M B\bigr)^2 + \widehat{\operatorname{se}}^2 .$$
-
-The slope $\hat\beta$ is a pilot estimate.
+The slope is a pilot estimate.
 It is the slope, at the exposed survey, of a quadratic in survey year fitted to all pre-shock surveys in the age band.
-The same quadratic supplies the rule-of-thumb curvature used for $M$ when `M = NULL`.
-The pilot values do not depend on `H`, so the comparison across windows is driven by $B$, $\bar u$, and the standard error.
+The same quadratic supplies the rule-of-thumb curvature used for `M` when `M = NULL`.
+The pilot values do not depend on `H`, so the comparison across windows is driven by the bias factor, the mean distance, and the standard error.
+The derivations are in the article that accompanies the package.
 
 ## Running `cdd_bandwidth()`
 
@@ -98,7 +96,7 @@ For the kernel mean the variance is small at every `H`, and the estimated MSE ri
 The selection is a guide and not a rule that must be followed mechanically.
 Three points help in using it.
 
-1. The ranking of the two extrapolants depends on the pilot slope $\hat\beta$. If the pre-shock trend is flat, the kernel mean is selected. If one has substantive reasons to expect a sloping cohort trend, the local-linear fit is the safer choice even when its estimated MSE is somewhat larger, because its bias bound does not depend on the slope.
+1. The ranking of the two extrapolants depends on the pilot slope. If the pre-shock trend is flat, the kernel mean is selected. If one has substantive reasons to expect a sloping cohort trend, the local-linear fit is the safer choice even when its estimated MSE is somewhat larger, because its bias bound does not depend on the slope.
 2. A flat stretch of the curve means that neighbouring windows are about equally good. Prefer a window in the flat stretch over one at the edge of the grid.
 3. Report the estimate under both extrapolants at their selected windows. Agreement between them is evidence that the choice does not drive the conclusion.
 
@@ -130,7 +128,7 @@ by_age[order(by_age$age, by_age$order, by_age$H), ]
 
 With `M = NULL` the curvature is the rule-of-thumb value at each age.
 Passing a number fixes the bound for all ages.
-A larger $M$ penalizes long windows more heavily and moves the selected `H` down.
+A larger `M` penalizes long windows more heavily and moves the selected `H` down.
 
 ```{r bw-M}
 bw_M <- cdd_bandwidth(gss_culture, "homosex", onset = 1992, wave = 1993,

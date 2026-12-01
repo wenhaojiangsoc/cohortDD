@@ -9,10 +9,12 @@
 #' kernel-weighted mean of the pre-shock outcomes. Both are linear smoothers,
 #' and the function returns the quantities the theory needs: the effect, its
 #' plug-in standard error (treated-mean variance plus the variance of the
-#' extrapolated counterfactual), the bias factor `bb`, \eqn{B_\ell = \tfrac12 \sum_j |\ell_j| u_j^2}{1/2 sum |ell_j| u_j^2}
-#' (a bound valid for any weights, used for the bias-aware interval), the exact
-#' worst-case factor of the local-linear fit `bb_star`, \eqn{B^*_\ell = \tfrac12 |\sum_j \ell_j u_j^2|}{1/2 |sum ell_j u_j^2|}
-#' (attained by a trend of constant curvature; `bb_star <= bb`),
+#' extrapolated counterfactual), the bias factor `bb` (half the sum, over
+#' pre-shock surveys, of the absolute smoother weight times the squared
+#' distance of the survey from the target; a bound valid for any weights and
+#' the one used for the bias-aware interval), the exact worst-case factor of
+#' the local-linear fit `bb_star` (the same sum taken with signed weights,
+#' attained by a trend of constant curvature; `bb_star <= bb`),
 #' a rule-of-thumb curvature `M` from a global quadratic, the weighted mean
 #' cohort distance of the smoother weights (zero for order 1), and the
 #' sum of squared smoother weights.

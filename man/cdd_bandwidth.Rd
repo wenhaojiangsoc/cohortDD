@@ -52,13 +52,13 @@ minimized risk flagged by \code{best}).
 For each number of pre-shock waves \code{H} in \code{grid} and each polynomial order,
 runs \code{\link[=cdd]{cdd()}} and evaluates the estimated mean squared error of the effect at
 each target age. For the local-linear extrapolant (order 1) the bias term is
-the exact worst-case bias over the curvature class, \eqn{(M B_\ell)^2}{(M * B_ell)^2}, so the
+the squared worst-case bias over the curvature class, the square of \code{M} times the bias factor, so the
 minimizer is the minimax-MSE window. For the kernel-weighted mean (order 0)
-the leading bias is \eqn{\beta\,\bar u_\ell}{beta * ubar_ell}, proportional to the slope of the cohort
-trend, which the smoothness class does not bound; it is therefore estimated
+the leading bias is the slope of the cohort trend times the weighted mean distance of the window from the target,
+which the smoothness class does not bound; it is therefore estimated
 by plugging in a pilot slope, the slope at the target wave of the global
 quadratic fitted to all pre-shock waves (the same fit that supplies \code{M}), and
-the worst-case remainder \eqn{M B_\ell}{M * B_ell} is added. Taking the slope at the target
+the worst-case curvature remainder, \code{M} times the bias factor, is added. Taking the slope at the target
 rather than over the window matters when the trend is curved, since the
 window's average slope then understates the slope the kernel mean confronts. The variance is the plug-in
 variance of the effect in both cases.

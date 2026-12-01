@@ -53,11 +53,11 @@ How to read the figure:
 - Filled black points are survey means before the shock and open points
   are survey means after it.
 - The shaded region covers the `H` pre-shock surveys used in the fit.
-- The vertical dashed line marks the onset t_0.
+- The vertical dashed line marks the onset.
 - The solid line is the kernel-weighted local-linear fit and the dotted
   segment is its extrapolation to the exposed survey.
 - The grey point is the extrapolated counterfactual, the estimate of
-  m(0).
+  what the exposed cohort would have reported without the shock.
 - The arrow is the gap between the observed mean and the counterfactual,
   labelled with its value. This is the estimate for the pooled age
   range.
@@ -109,9 +109,9 @@ bands.](visualization_files/figure-html/profile-1.png)
 
 How to read the figure:
 
-- The black line is the estimated effect \hat\Delta_c(k) for the cohort
-  that has the age on the horizontal axis in the exposed survey. Younger
-  cohorts are on the left.
+- The black line is the estimated effect for the cohort that has the age
+  on the horizontal axis in the exposed survey. Younger cohorts are on
+  the left.
 - The dark band is the 95 percent confidence interval (`lower`,
   `higher`).
 - The light band is the bias-aware interval (`honest_lower`,
@@ -222,8 +222,8 @@ highlighted.](visualization_files/figure-html/dynamics-1.png)
 
 How to read the figure:
 
-- The horizontal axis is k, the years since onset. The exposed surveys
-  of 1993, 1994, 1996, and 1998 are at k = 1, 2, 4, 6.
+- The horizontal axis is `k`, the years since onset. The exposed surveys
+  of 1993, 1994, 1996, and 1998 are at `k` of 1, 2, 4, and 6.
 - Each line is one cohort group, labelled by its age range at onset.
 - The group named in `focal` is drawn in black with 95 percent
   confidence bars. The other groups are drawn in grey without bars.
@@ -231,9 +231,9 @@ How to read the figure:
   moves away from zero indicates an effect that keeps growing, and a
   line that returns to zero indicates one that fades.
 
-The confidence bars lengthen with k because the counterfactual is
+The confidence bars lengthen with `k` because the counterfactual is
 extrapolated further from the same pre-shock surveys. Estimates at large
-k therefore say less, and the bias factor `bb` in the
+`k` therefore say less, and the bias factor `bb` in the
 [`cdd_groups()`](https://wenhaojiangsoc.github.io/cohortDD/reference/cdd_groups.md)
 output shows how quickly the possible curvature bias grows.
 

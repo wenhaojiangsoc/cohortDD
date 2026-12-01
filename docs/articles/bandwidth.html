@@ -11,8 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
@@ -120,21 +119,20 @@ two on one scale.</p>
 trend. <code><a href="../reference/cdd_bandwidth.html">cdd_bandwidth()</a></code> replaces the bias by an estimate
 built from quantities introduced in <a href="estimator.html">The
 estimator and its inference</a>.</p>
-<p>For the local-linear fit the bias is at most <span class="math inline">M \times B</span>, where <span class="math inline">M</span> bounds the curvature and <span class="math inline">B</span> is the bias factor, so</p>
-<p><span class="math display">\widehat{\text{MSE}}_{\text{linear}}(H) =
-(M B)^2 + \widehat{\operatorname{se}}^2 .</span></p>
+<p>For the local-linear fit the bias is at most the curvature bound
+<code>M</code> times the bias factor <code>bb</code>, so its estimated
+MSE is the square of that bound plus the squared standard error.</p>
 <p>For the kernel mean the leading bias is the slope of the cohort trend
-times the mean distance <span class="math inline">\bar u</span> of the
-window from the target, and the curvature remainder is added:</p>
-<p><span class="math display">\widehat{\text{MSE}}_{\text{mean}}(H) =
-\bigl(|\hat\beta|\,|\bar u| + M B\bigr)^2 +
-\widehat{\operatorname{se}}^2 .</span></p>
-<p>The slope <span class="math inline">\hat\beta</span> is a pilot
-estimate. It is the slope, at the exposed survey, of a quadratic in
-survey year fitted to all pre-shock surveys in the age band. The same
-quadratic supplies the rule-of-thumb curvature used for <span class="math inline">M</span> when <code>M = NULL</code>. The pilot
-values do not depend on <code>H</code>, so the comparison across windows
-is driven by <span class="math inline">B</span>, <span class="math inline">\bar u</span>, and the standard error.</p>
+times the mean distance <code>ubar</code> of the window from the target.
+Its estimated MSE is the square of that slope bias plus the curvature
+bound, plus the squared standard error.</p>
+<p>The slope is a pilot estimate. It is the slope, at the exposed
+survey, of a quadratic in survey year fitted to all pre-shock surveys in
+the age band. The same quadratic supplies the rule-of-thumb curvature
+used for <code>M</code> when <code>M = NULL</code>. The pilot values do
+not depend on <code>H</code>, so the comparison across windows is driven
+by the bias factor, the mean distance, and the standard error. The
+derivations are in the article that accompanies the package.</p>
 </div>
 <div class="section level2">
 <h2 id="running-cdd_bandwidth">Running <code>cdd_bandwidth()</code><a class="anchor" aria-label="anchor" href="#running-cdd_bandwidth"></a>
@@ -206,11 +204,11 @@ on average.</p>
 <p>The selection is a guide and not a rule that must be followed
 mechanically. Three points help in using it.</p>
 <ol style="list-style-type: decimal">
-<li>The ranking of the two extrapolants depends on the pilot slope <span class="math inline">\hat\beta</span>. If the pre-shock trend is flat,
-the kernel mean is selected. If one has substantive reasons to expect a
-sloping cohort trend, the local-linear fit is the safer choice even when
-its estimated MSE is somewhat larger, because its bias bound does not
-depend on the slope.</li>
+<li>The ranking of the two extrapolants depends on the pilot slope. If
+the pre-shock trend is flat, the kernel mean is selected. If one has
+substantive reasons to expect a sloping cohort trend, the local-linear
+fit is the safer choice even when its estimated MSE is somewhat larger,
+because its bias bound does not depend on the slope.</li>
 <li>A flat stretch of the curve means that neighbouring windows are
 about equally good. Prefer a window in the flat stretch over one at the
 edge of the grid.</li>
@@ -266,8 +264,8 @@ across the age range.</p>
 </h3>
 <p>With <code>M = NULL</code> the curvature is the rule-of-thumb value
 at each age. Passing a number fixes the bound for all ages. A larger
-<span class="math inline">M</span> penalizes long windows more heavily
-and moves the selected <code>H</code> down.</p>
+<code>M</code> penalizes long windows more heavily and moves the
+selected <code>H</code> down.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bw_M</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cdd_bandwidth.html">cdd_bandwidth</a></span><span class="op">(</span><span class="va">gss_culture</span>, <span class="st">"homosex"</span>, onset <span class="op">=</span> <span class="fl">1992</span>, wave <span class="op">=</span> <span class="fl">1993</span>,</span>
 <span>                      grid <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>, M <span class="op">=</span> <span class="fl">0.005</span>,</span>
