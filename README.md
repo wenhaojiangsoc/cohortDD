@@ -104,8 +104,14 @@ article goes through this case one specification at a time.
 
 ## References
 
-Jiang, W., Mark, N., and Wu, L. L. The Cohort Discontinuity Design.
-Working paper.
+Jiang, W., Mark, N., and Wu, L. L. Who Responds to an Unsettled Time,
+and for How Long? The Cohort Discontinuity Design and the Age Profile of
+Cultural Change. Working paper.
+[PDF](https://wenhaojiangsoc.github.io/assets/pdf/Jiang%20Mark%20Wu%20Cohort%20Discontinuity%20Design.pdf)
 
 Keskintürk, T. (2026). Generational imprinting: How political events
 shape cohorts. *Social Forces*. <doi:10.1093/sf/soag143>
+
+Wu, L. L., Mark, N. D. E., and Hill, J. (2026). The effect of the Great
+Recession on U.S. fertility: Causal estimates from a novel cohort
+discontinuity design. *Demography* 63(3): 813–841.
